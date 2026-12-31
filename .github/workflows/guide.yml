@@ -1,0 +1,35 @@
+name: Unity guide
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node tests/guide.mjs
+
+  # The standard pull_request_target and workflow_run listeners only become
+  # available after this first caller lands on main. Run the same evaluator
+  # for the onboarding PR, after the browser check, without checking out code.
+  gatekeeper:
+    if: always() && github.event.number == 2 && github.event.pull_request.head.repo.full_name == github.repository
+    needs: guide
+    permissions:
+      actions: read
+      checks: write
+      statuses: read
+      pull-requests: read
+      contents: read
+    uses: seankoji-com/.github/.github/workflows/reusable-pr-gatekeeper.yml@main
+    with:
+      head_sha: ${{ github.event.pull_request.head.sha }}
+      runner-json: '["ubuntu-latest"]'
+      sweep: event

@@ -1100,7 +1100,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       function mountTargeting(container) {
         createCanvasDemo(container,`
           <input aria-label="Aim between the door and key" type="range" min="0" max="100" value="46">
-          <button class="demo-btn active">Steady aim on</button>
+          <button class="demo-btn active" aria-label="Steady aim" aria-pressed="true">Steady aim on</button>
           <button class="demo-btn action">Use door</button>
           <output aria-live="polite"></output>`,({ctx},el)=>{
           const aim=el.querySelector('input');
@@ -1121,6 +1121,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           toggle.onclick=()=>{
             steady=!steady;
             toggle.classList.toggle('active',steady);
+            toggle.setAttribute('aria-pressed',String(steady));
             toggle.textContent=steady?'Steady aim on':'Steady aim off';
             select();
           };

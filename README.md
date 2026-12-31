@@ -6,15 +6,13 @@ Explore 44 Unity concepts with nine interactive demos and C# prompts you can ada
 
 ## Try a late jump
 
-Watch the runner jump just after leaving the ledge. Switch off **Coyote time** and replay the same jump. Use **Slow motion** to see when the input arrives.
-
-Choose **View Unity prompt** for the implementation notes. Use the arrows to try the other demos, from hitstop to network interpolation.
+Choose **Demos only**, open **Coyote time and queued jumps**, then select **Play demo**. Watch the runner jump just after leaving the ledge. Switch off coyote time and replay the jump to see why it fails. Use **Slow motion** to see when the input arrives.
 
 ## Find a prompt
 
 - Search for a problem or API, or choose a category. **Build early** highlights decisions that affect the rest of the project. **Polish** covers refinements.
 - Open **Unity settings** to choose the render pipeline, input system and networking library. Turn off the context header if you don’t need it.
-- Expand a concept to copy its prompt. Use **Add to bundle** to combine several, then open **Bundle** to review them before copying.
+- Expand a concept and click the prompt text to copy it. Paste it into your AI assistant with the relevant code. Use **Add to bundle** to combine several prompts, then open **Bundle** to review them before copying. Selected rows stay green when collapsed.
 
 ## Use offline
 

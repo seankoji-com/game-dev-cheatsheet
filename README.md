@@ -2,7 +2,9 @@
 
 [Open the interactive guide](https://seankoji-com.github.io/game-dev-cheatsheet/)
 
-Explore 44 Unity concepts with nine interactive demos and C# prompts you can adapt to your project.
+Explore 56 illustrated Unity concepts with 12 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+
+Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
 
 ## Try a late jump
 

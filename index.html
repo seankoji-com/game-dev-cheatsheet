@@ -2439,7 +2439,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         frame=requestAnimationFrame(tick);
       }
       item.onpointerenter=e=>{if(e.pointerType!=='touch') play()};
-      item.onpointerleave=stop;
+      item.onpointerleave=e=>{if(e.pointerType!=='touch') stop()};
       const summary=item.querySelector('summary');
       summary.onfocus=play;
       summary.onblur=stop;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 44 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 56 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -102,6 +102,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
   .demo-controls button { flex:auto }
   #pause { min-width:74px }
 }
+.playtest { margin-top:14px; border-left:3px solid var(--mint); padding:2px 12px; font-size:15px }
+.playtest strong { display:block; color:var(--mint) }
+.demo-controls input[type=range] { width:100%; padding:0; accent-color:var(--mint) }
+.demo-controls output { color:var(--mint); font-size:14px }
 </style>
 </head>
 <body>
@@ -112,7 +116,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 44 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 56 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -174,6 +178,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <script>
     const CATEGORIES = [
       'All',
+      'Player experience',
       'Visuals & Camera',
       'Game Feel & Combat',
       'Movement & Physics',
@@ -184,6 +189,141 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     ];
 
     const CARDS = [
+      {
+        id: "retry",
+        category: "Player experience",
+        timing: "early",
+        title: "Fast retries",
+        blurb: "Get back to the tricky part with one press.",
+        idea: "After missing a jump, you want another go while the timing is fresh. Put the checkpoint near the challenge and skip the speech you already heard.",
+        prompt: "Add a single Retry action to the Unity failure screen. Restore the last safe checkpoint, reset enemies, hazards, camera and temporary effects, and skip previously seen intros. Preserve earned unlocks without duplicating rewards. Ignore repeated presses during the reset and restore control only when the scene is ready.",
+        test: "Fail twice and press Retry rapidly. Do you return to the same safe spot with no repeated speech or extra rewards?",
+        art: "M9 12A12 12 0 1 1 10 23M9 5V12H16M18 11L26 16L18 21Z"
+      },
+      {
+        id: "saves",
+        category: "Player experience",
+        timing: "early",
+        title: "Trustworthy saves",
+        blurb: "Show when it’s safe to quit and protect the last good save.",
+        idea: "A power cut during an autosave shouldn’t cost an evening’s progress. Keep a working copy until its replacement is ready and tell the player if saving fails.",
+        prompt: "Adapt my Unity save system to write versioned snapshots using the target platform’s supported storage. Validate a new snapshot before switching to it, keep a last-known-good backup and recover from an incomplete write. Serialise overlapping saves. Show saving, saved and failed states accurately. Test interrupted writes and full storage with disposable saves.",
+        test: "Interrupt a save in a test profile. Can you still load the previous checkpoint without losing the original file?",
+        art: "M6 4H29L34 9V28H6ZM12 4V13H26V4M12 28V18H28V28M20 7V10"
+      },
+      {
+        id: "resume",
+        category: "Player experience",
+        timing: "early",
+        title: "Picking up where you left off",
+        blurb: "Put a place, a picture and a goal on the Continue screen.",
+        idea: "After a week away, “Slot 3” tells you very little. A picture of the harbour and “Find the ferry captain” put you straight back in the story.",
+        prompt: "Build a Unity Continue panel from the most recent valid save. Show its location, last played time, small screenshot and current objective. Capture these together at the checkpoint. Provide a fallback image for older saves and disable Continue with a clear reason if nothing can be loaded.",
+        test: "Ask someone to choose between two saves. Can they tell where they’ll appear and what to do next?",
+        art: "M4 5H36V27H4ZM4 23L13 14L21 21L26 16L36 25M25 10H28V13H25Z"
+      },
+      {
+        id: "controls",
+        category: "Player experience",
+        timing: "early",
+        title: "Controls that follow you",
+        blurb: "Keep button hints correct when you remap keys or switch devices.",
+        idea: "Pick up a controller and “Press E” should become the right button. Plugging it in or brushing a stick shouldn’t make the hints flicker.",
+        prompt: "Use my Unity input setup to drive tutorial and menu hints from the player’s actual action bindings. Switch glyphs on meaningful device input, ignore stick drift, handle disconnection and show text if an icon is missing. Support rebinding with conflict resolution, cancellation, reset and saved overrides.",
+        test: "Rebind Jump, unplug the controller and open the tutorial. Does it show the new key?",
+        art: "M9 8H31L36 24L31 26L25 20H15L9 26L4 24ZM10 14H16M13 11V17M25 15H26M29 12H30"
+      },
+      {
+        id: "menus",
+        category: "Player experience",
+        timing: "early",
+        title: "Menus that remember",
+        blurb: "Go back to the item you were looking at, even in a long list.",
+        idea: "If you inspect the 40th sword in a shop, Back should return to that sword. Starting again at the top turns shopping into a chore.",
+        prompt: "Add focus restoration to my Unity menus. Store a stable item ID and scroll position per screen. On Back, wait for layout, restore the selection and keep it visible. If the item is gone, focus the nearest valid neighbour. Support full keyboard and controller navigation with a visible focus indicator.",
+        test: "Using only a controller, inspect an item far down a list, sell it and go back. Is a nearby item selected?",
+        art: "M5 5H35V27H5ZM11 10H24M9 14H27V20H9ZM11 24H24M31 10V18"
+      },
+      {
+        id: "pacing",
+        category: "Player experience",
+        timing: "early",
+        title: "Smooth frame pacing",
+        blurb: "Keep movement steady even when the average frame rate looks fine.",
+        idea: "Two games can draw the same number of pictures in a second. If several pictures arrive in a rush after a pause, a smooth camera pan still looks jerky.",
+        prompt: "Profile a repeatable camera pan in a Unity player build on the target device. Record frame times and long frames alongside average FPS. Identify the largest recurring spike in the CPU or GPU timeline, fix its cause and repeat the same pan. Recommend a sustainable frame cap and display sync settings for that device.",
+        test: "Pan past a row of evenly spaced posts. Do they slide past at a steady rhythm, including when new scenery loads?",
+        art: "M4 6H36M5 10V16M12 10V16M19 10V16M26 10V16M33 10V16M5 22V28M8 22V28M11 22V28M26 22V28M33 22V28",
+        demoId: "pacing"
+      },
+      {
+        id: "readable",
+        category: "Player experience",
+        timing: "early",
+        title: "Readable from the sofa",
+        blurb: "Make text, dialogue and warning signs easy to follow at a distance.",
+        idea: "A red circle on a green floor can be hard to spot. Give it a distinct outline or pattern too. A speaker name and a caption can carry a warning when the sound is off.",
+        prompt: "Make Unity menus and subtitles scalable with wrapping and safe margins. Add adjustable caption size, contrast and background opacity, speaker labels and captions for important sounds. Pair colour cues with shapes or text. Save preferences and test the largest size with long translations and narrow screens.",
+        test: "Sit farther away, mute the sound and enlarge the text. Can you follow a conversation and spot a warning without clipping?",
+        art: "M4 5H36V23H20L14 28V23H4ZM9 12H16M20 12H31M9 17H22M26 17H31"
+      },
+      {
+        id: "safe-settings",
+        category: "Player experience",
+        timing: "early",
+        title: "Safe settings changes",
+        blurb: "Try a new display mode without getting stuck on a blank screen.",
+        idea: "A new resolution might make the confirmation button impossible to reach. Let the old picture come back automatically if the player doesn’t confirm.",
+        prompt: "Add a Unity settings preview with live brightness and audio feedback. Keep the last confirmed display mode, show a Keep or Revert dialog with a 15-second unscaled countdown and restore on timeout or cancellation. Persist only confirmed modes and recover safely on relaunch. Hide unsupported settings per platform.",
+        test: "Pause the game, change resolution and leave the countdown alone. Does the previous picture return on time?",
+        art: "M4 5H36V22H4ZM20 22V27M13 27H27M15 13L19 17L26 10"
+      },
+      {
+        id: "occlusion",
+        category: "Player experience",
+        timing: "early",
+        title: "Keeping the player in view",
+        blurb: "See your character even when a pillar gets in the way.",
+        idea: "A pillar between you and the camera can hide the exact moment you need to dodge. Fade that pillar while it blocks your view, then bring it back as you pass.",
+        prompt: "In my Unity camera rig, detect scenery between the camera and the player’s head and torso. Fade only the blocking renderers with a compatible shader and restore them smoothly on exit or disable. Keep walls solid and prevent camera clipping with a collision probe. Avoid changing shared materials or revealing hidden rooms.",
+        test: "Walk behind two overlapping pillars, then back against a wall. Can you see the hero without seeing through the level?",
+        art: "M4 27V6H12V27M28 27V6H36V27M16 27V18H24V27M18 11H22V15H18Z",
+        demoId: "occlusion"
+      },
+      {
+        id: "targeting",
+        category: "Player experience",
+        timing: "early",
+        title: "Choosing what to interact with",
+        blurb: "Make it obvious whether you’ll grab the key or open the door.",
+        idea: "When two objects are close, a tiny movement can switch the target just as you press the button. Keep the highlight steady until the player clearly aims elsewhere.",
+        prompt: "Create a Unity interaction selector that ranks in-range visible objects by aim and distance. Keep the current target until a challenger wins by a tunable margin. Use one selection for the outline, action label and button press. Recheck range and visibility before acting and clear unavailable targets without activating a substitute.",
+        test: "Stand between a pickup and a door. Nudge the aim, then press Use. Does the highlighted action happen every time?",
+        art: "M5 12V5H12M28 5H35V12M35 20V27H28M12 27H5V20M15 11L27 17L22 19L19 24Z",
+        demoId: "targeting"
+      },
+      {
+        id: "surfaces",
+        category: "Player experience",
+        timing: "polish",
+        title: "Footprints, dust and splashes",
+        blurb: "Let the ground change the way each step looks and sounds.",
+        idea: "A boot leaves a print in mud, kicks up dust on gravel and sends ripples across a puddle. When the sound and splash land together, the character feels connected to the ground.",
+        prompt: "Use Unity foot contact events to sample the surface beneath each planted foot. Map terrain layers or collider materials to sound and pooled effects for mud, gravel and water. Align footprints to the slope, vary intensity by speed, cap active marks and avoid duplicate effects during animation blends or while airborne.",
+        test: "Cross from gravel into water and jump. Do the sounds and effects change under the right foot and stop in mid-air?",
+        art: "M4 23Q8 19 12 23T20 23T28 23T36 23M20 4Q9 17 20 18Q31 17 20 4ZM6 9L10 14M34 9L30 14"
+      },
+      {
+        id: "feedback",
+        category: "Player experience",
+        timing: "polish",
+        title: "When an action fails",
+        blurb: "Show why a button press didn’t do what the player expected.",
+        idea: "Try to heal with an empty bag and the empty slot can pulse with “No potions left”. The player knows the button worked and what’s missing.",
+        prompt: "Have my Unity action checks return a reason when an action is blocked. Map each reason to a brief localised hint beside the relevant control, such as no potions or time remaining. Pair it with optional sound and a reduced-motion alternative. Rate-limit repeated feedback and never consume resources on failure.",
+        test: "Try to heal with no potions, then with a potion during cooldown. Can you tell the two reasons apart?",
+        art: "M6 8H34V28H6ZM14 8V4H26V8M20 12V19M20 23V24"
+      },
       // ---------------- CATEGORY 1: Visuals & Camera ----------------
       {
         id: 'pbr-imperfections',
@@ -195,6 +335,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
         idea: "A sword looks freshly moulded when every part shines equally. Let the grip darken with use and the blade catch the light along its worn edge.",
+        test: "Rotate a worn prop under a lamp. Do the scratches catch the light differently from the grip?",
         prompt: 'Upgrade this material to use physically based surface breakup in Unity. Build a Shader Graph (or Lit material setup) that blends a tileable micro-roughness/scratch map, cavity dirt accumulation driven by ambient occlusion or curvature, and subtle edge-wear metallic/smoothness variation. Expose tiling, dirt intensity, and wear contrast as Material properties.'
       },
       {
@@ -207,6 +348,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Anchor props to the ground without rendering every shadow in real time.',
         idea: "A crate can look like it floats if the floor beneath it is too bright. A soft shadow at the base sells its weight, even when the room lighting is calculated ahead of time.",
+        test: "Place a box on the floor, then lift it slightly. Can you tell when it leaves the ground?",
         prompt: 'Set up an iGPU-friendly Unity lighting workflow for this scene: configure Baked Global Illumination with Ambient Occlusion enabled in Lighting Settings, add a neutral HDRI skybox with local Reflection Probes, and limit real-time shadows to the single main directional light while adding subtle contact-shadow decals or screen-space contact shadows under dynamic characters.'
       },
       {
@@ -219,6 +361,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Make nearby objects respond when the player passes.',
         idea: "A bush that bends as you brush past tells you how close you came. Let it spring back gently so it feels like a plant rather than a switch.",
+        test: "Brush past the same bush twice. Does it bend away and settle naturally each time?",
         prompt: 'Write a Unity C# SurfaceReactivity component that listens to OnCollisionEnter / OnTriggerStay and inspects collision.relativeVelocity.magnitude. Above a configurable impulse threshold, spawn pooled impact particles and decals scaled by impact force, and pass the actor world position into a shader global vector so nearby grass/foliage bends away cleanly.'
       },
       {
@@ -232,6 +375,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'camera',
         blurb: 'Soften sudden turns while keeping the path ahead in view.',
         idea: "A camera locked to your character mirrors every change of direction. Let it glide into turns and leave more room on the side you’re running towards.",
+        test: "Run left, stop, then turn right. Does the camera give you room to see ahead without a jolt?",
         prompt: 'Replace the rigid camera follow script with a Cinemachine Virtual Camera setup using Framing Transposer / Follow damping (soft dead-zone + look-ahead driven by player velocity). Pair it with a Global Volume configured with ACES Filmic Tonemapping, subtle velocity-based Motion Blur, and gentle Depth of Field—all exposed via a camera feel ScriptableObject.'
       },
       {
@@ -245,6 +389,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'silhouette',
         blurb: 'Keep the player visible against a busy background.',
         idea: "Imagine the scene in black and white. If the hero disappears into the scenery, change the brightness behind them or give them a more distinctive outline.",
+        test: "Turn the picture grey. Can you still pick out the hero and the nearest threat?",
         prompt: 'Help me enforce clean value hierarchy in Unity: create a lightweight debug Scene-view / Post-Processing grayscale & silhouette check toggle, and suggest a colour/value budget where environment materials stay within 25%–65% luminance and lower saturation, while interactive actors use higher contrast, rim lighting, and distinct silhouettes.'
       },
       {
@@ -257,6 +402,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Match texture sharpness across props of different sizes.',
         idea: "A crisp brick wall beside a blurry wooden door breaks the illusion. Give surfaces seen at the same distance a similar amount of detail.",
+        test: "Stand where two walls meet. Do their textures look equally sharp?",
         prompt: 'Write a small Unity Editor utility script that calculates approximate texel density (pixels per metre) for selected MeshRenderers based on mesh bounds, UV area, and main texture resolution, and flags assets that deviate significantly from our target density (e.g. 512 px/m).'
       },
 
@@ -272,6 +418,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'hitstop',
         blurb: 'Freeze the action briefly when a blow connects.',
         idea: "A split-second freeze where the sword connects gives your eye time to register the blow. A brief flash can tell you which enemy took damage.",
+        test: "Land a heavy hit and immediately move. Does the impact feel strong without swallowing your next input?",
         prompt: 'Implement a Unity C# Hitstop & HitFlash system. IMPORTANT: Do NOT set global Time.timeScale = 0 (which freezes UI and camera shake). Instead, pause only the affected entities\' Animator.speed and local movement/physics timers for 40–80 ms, swap the target MaterialPropertyBlock to a white hit-flash during the freeze, optionally trigger a 1-frame high-contrast impact overlay, and apply knockback on the first frame AFTER hitstop ends.'
       },
       {
@@ -284,6 +431,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Let small jolts fade and big impacts build.',
         idea: "A footstep should barely move the view. An explosion can jolt it hard, then settle quickly so you can aim again.",
+        test: "Set shake to zero and trigger an explosion. Does the view stay still?",
         prompt: 'Create a TraumaCameraShake C# component for Unity (compatible with Cinemachine Impulse or a child camera pivot). Expose AddTrauma(float amount) clamped 0..1, decay trauma linearly over time, and compute Perlin-noise positional/rotational offsets multiplied by trauma * trauma so shakes feel punchy and settle cleanly. Include a multiplier hooked to AccessibilitySettings.'
       },
       {
@@ -297,6 +445,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'easing',
         blurb: 'Give motion a quick start, a gentle stop or a little overshoot.',
         idea: "A menu can slide in quickly and slow down as it arrives. Let it go a little past its destination and bounce back for a playful feel.",
+        test: "Open and close the menu quickly. Does it finish exactly where it belongs?",
         prompt: 'Replace raw linear Mathf.Lerp transitions in this Unity script with a lightweight C# coroutine/struct tween helper that evaluates an Inspector-exposed AnimationCurve (defaulting to Ease-Out Cubic or Ease-Out Back). Use Time.unscaledDeltaTime for UI tweens so menus stay responsive during pause states.'
       },
       {
@@ -309,6 +458,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Show weight by compressing a character on landing.',
         idea: "Watch a rubber ball land. It flattens on impact and stretches as it takes off, yet it still looks like the same amount of rubber.",
+        test: "Watch a landing in slow motion. Do the feet stay planted as the body compresses?",
         prompt: 'Write a Unity C# SquashAndStretch component placed on a visual child GameObject (leaving the parent Collider untouched). On jump launch and landing impact, spring-interpolate localScale along Y while applying inverse-square-root scaling to X and Z to preserve volume, with stiffness and damping exposed in the Inspector.'
       },
       {
@@ -321,6 +471,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Tell the player exactly when a shot lands.',
         idea: "A small change to the crosshair or a short sound tells you that a shot connected, even when the target is far away.",
+        test: "Mute the audio and fire near a target, then hit it. Is the difference obvious?",
         prompt: 'Add a Unity C# HitConfirmation feedback manager that triggers a crisp reticle tick animation, layered impact audio, and directional damage indicator on confirmed hits. For melee combos, expose a configurable cancel-window timer after an attack connects so follow-up inputs only chain when the opener hits or is guarded as intended.'
       },
       {
@@ -333,6 +484,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Nudge near misses towards a valid target.',
         idea: "When a shot would just skim past a target, a small correction can make aiming with a controller feel fairer. Keep the correction subtle so it respects deliberate misses.",
+        test: "Aim between two targets. Can you still deliberately shoot through the gap?",
         prompt: 'Implement subtle Bullet Magnetism in Unity C# for projectile/hitscan weapons: perform a narrow Physics.SphereCast alongside the primary raycast; if the primary ray misses but a valid hurtbox lies within a small angular cone (e.g. 1.5°–3°), gently bend the projectile trajectory toward the nearest bone/centre-mass without moving the player\'s reticle.'
       },
       {
@@ -345,6 +497,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Give players a chance to recover from a single heavy hit.',
         idea: "A character at full health might survive a huge hit with one point left. A short period of protection gives the player a chance to dodge the next attack.",
+        test: "Take a huge hit at full health, then another at low health. Does protection trigger only when intended?",
         prompt: 'Add Oneshot Protection to our Unity C# HealthComponent: if currentHealth >= maxHealth * 0.9f and incoming damage would reduce health to <= 0, clamp health to 1, trigger a brief invulnerability window (e.g. 0.4s) with a distinct warning audio/vignette cue, and enforce a cooldown before protection can trigger again.'
       },
       {
@@ -357,6 +510,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Space out enemy attacks and show when one is coming.',
         idea: "If five enemies swing at once, there may be no way out. Let a few attack while the rest circle, and give each swing a visible wind-up.",
+        test: "Draw five enemies together. Can you spot an opening to dodge?",
         prompt: 'Build a Unity C# EnemyCombatDirector using an attack-token pool (configurable maxConcurrentAttackers, e.g. 2). Enemies must request a token before entering an Attack state; those without tokens orbit, posture, or play audio barks. Structure enemy attacks into explicit Anticipation (telegraph visual + audio), Active, and Recovery phases.'
       },
 
@@ -372,6 +526,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'coyote',
         blurb: 'Accept a jump just after a ledge or just before landing.',
         idea: "A jump can feel unfair if you miss the edge by a fraction of a second. Allow a late press after takeoff and remember an early press until your feet touch down.",
+        test: "Press jump just after leaving a ledge, then just before landing. Do both presses count once?",
         prompt: 'Add Coyote Time and Jump Input Buffering to this Unity character controller. Track coyoteTimer (reset to 0.12s while grounded, counting down in air) and jumpBufferTimer (set to 0.12s when Jump is pressed). Execute the jump whenever both timers are > 0, then zero both immediately to prevent double-jumps. Expose both durations in a config ScriptableObject.'
       },
       {
@@ -385,6 +540,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'gravity',
         blurb: 'Make falls faster and let a short tap produce a low hop.',
         idea: "Hold the button to clear a tall obstacle or tap it to hop. A quicker fall brings you back into control sooner.",
+        test: "Tap jump, then hold it. Can you clear a low obstacle without making the full leap?",
         prompt: 'Upgrade this Unity jump controller with asymmetric gravity and variable jump height: apply a fallGravityMultiplier (e.g. 1.9x) whenever vertical velocity < 0, and if the player releases the jump button while ascending, multiply upward velocity by a jumpCutMultiplier (e.g. 0.45x) or apply a higher lowJumpMultiplier. Keep all physics steps inside FixedUpdate.'
       },
       {
@@ -397,6 +553,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Tune how quickly a character stops and changes direction.',
         idea: "A sprinter takes a moment to build speed. Choose how much ground they cover before stopping or reversing to make movement feel nimble or heavy.",
+        test: "Reverse direction at full speed. Can you predict where you will stop?",
         prompt: 'Refine horizontal movement in this Unity C# controller: use separate acceleration, deceleration, and turnSpeed rates (with turnSpeed significantly higher when input direction opposes current velocity). Differentiate ground vs air control multipliers and expose all values in a MovementConfig ScriptableObject.'
       },
       {
@@ -409,6 +566,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Help a jumping player slide past an overhanging tile.',
         idea: "If only the corner of your head clips a platform, a tiny sideways nudge can let you finish the jump. A direct hit should still stop you.",
+        test: "Clip the edge of a block, then jump straight into its centre. Does only the glancing hit let you through?",
         prompt: 'Add overhead Corner Correction to this Unity platformer controller: while ascending, cast two outer-edge and two inner-edge upward rays/boxcasts. If only one outer corner hits a ceiling while the inner ray is clear, smoothly nudge the player\'s X position around the corner up to a configurable maxNudgeDistance (e.g. 0.25m) without killing vertical velocity.'
       },
       {
@@ -421,6 +579,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Carry speed through a jump without losing steering.',
         idea: "Jump from a sprint and you expect to keep moving forward. Decide how much you can steer before landing without losing that speed.",
+        test: "Jump while sprinting and release the stick. Does the character carry speed into the jump?",
         prompt: 'Design a Unity C# velocity-based movement controller that preserves horizontal momentum across state transitions (slide -> jump -> wall-run) instead of clamping to maxWalkSpeed. Implement Source/Quake-style air acceleration using Vector3.Dot(velocity, wishDir) so smooth camera turns paired with strafe inputs curve and build speed cleanly.'
       },
       {
@@ -433,6 +592,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Let drivers recover from a slide.',
         idea: "When a car slides, a gentle steering assist can help the tyres regain grip. Leave enough slip for the driver to hold a drift.",
+        test: "Enter the same bend at two speeds. Can you recover without the car steering itself?",
         prompt: 'Enhance this Unity vehicle controller with dynamic weight transfer (shifting Rigidbody.centerOfMass slightly and pitching visual suspension under braking/acceleration) plus arcade Drift Forgiveness: damp spin-outs within a forgiving slip-angle band, add gentle counter-steer assist, and give a short grace timer so clipping a kerb doesn\'t immediately break a drift boost.'
       },
       {
@@ -445,6 +605,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Blend animated poses with physical reactions.',
         idea: "A shove can knock a character off balance while they still try to stand. Let their joints follow the hit, then guide them back into their pose.",
+        test: "Bump a character on a slope. Do they regain their balance without snapping upright?",
         prompt: 'Create a Unity C# Active Ragdoll rig controller using ConfigurableJoints on a physics skeleton that mirrors a hidden animated target skeleton. Compute each joint\'s targetRotation from the animated pose each FixedUpdate, expose spring/damper muscle strength curves, and reduce spring strength smoothly when the character takes heavy impact.'
       },
 
@@ -459,6 +620,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Use landmarks to draw players towards the next discovery.',
         idea: "A distant tower gives you a reason to cross an empty field. Reveal something new before the walk starts to drag, adjusting the spacing to travel speed.",
+        test: "Walk towards the most interesting landmark. Is there another reason to keep moving when you reach it?",
         prompt: 'Write a Unity Editor Gizmo / Scene-view pacing overlay tool that marks placed PointOfInterest components with radius rings equal to 40 seconds of player sprint distance (configurable metres/sec), helping us spot dead zones or overcrowded clusters and verify clear sightlines to major horizon landmarks.'
       },
       {
@@ -471,6 +633,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Teach a mechanic through what the player can see.',
         idea: "A line of coins over a pit quietly suggests where to jump. Give players a safe chance to try the move before the stakes rise.",
+        test: "Let a new player try the first obstacle without instructions. What do they notice first?",
         prompt: 'Design a Unity level-onboarding trigger architecture for an "invisible tutorial": instead of blocking popup modals, use lightweight trigger zones that softly highlight interactive props, emit subtle diegetic audio cues, and only show a non-blocking contextual control glyph if the player hesitates past a configurable idle threshold.'
       },
       {
@@ -483,6 +646,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Let fire, water and other systems interact consistently.',
         idea: "If fire spreads through dry grass, players will expect rain to put it out. Apply the same rules wherever those elements meet.",
+        test: "Light dry grass, then repeat after rain. Does the same rule work in another area?",
         prompt: 'Architect a composable systemic interaction layer in Unity C# using small interfaces (IFlammable, IConductive, IWet, IWindAffected) and a lightweight ElementalEvent struct. Show how a FireSource, WaterPuddle, and ElectricArc interact purely through these interfaces via overlap queries—zero hard-coded cross-references between specific prefabs.'
       },
       {
@@ -495,6 +659,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Put information on objects inside the game world.',
         idea: "A glowing strip on a backpack can show health without a bar across the screen. Make sure it stays visible while the player moves.",
+        test: "Hide the screen overlay. Can you still read your health while turning and running?",
         prompt: 'Create a Unity diegetic weapon/suit display using a World-Space Canvas (or emissive Shader Graph fill bar driven via MaterialPropertyBlock) attached directly to the 3D prefab. Subscribe to weapon/health C# events to update the display cleanly without per-frame string allocations or GC spikes.'
       },
       {
@@ -507,6 +672,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Reveal options when players are ready to use them.',
         idea: "Start with the actions a new player needs. Keep deeper options a click away and give a hint about what’s inside.",
+        test: "Ask a first-time player to find an advanced option. Can they tell where to look?",
         prompt: 'Refactor this Unity UI Toolkit / uGUI menu to follow progressive disclosure: present a clean primary layer with clear icon + short outcome labels (strong information scent), and move advanced/expert controls into collapsible drawers with smooth unscaled-time transitions and full keyboard/gamepad navigation.'
       },
       {
@@ -520,6 +686,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'audio',
         blurb: 'Vary repeated sounds so footsteps feel less mechanical.',
         idea: "Playing exactly the same footstep six times sounds like a loop. Small changes in pitch suggest that each foot lands a little differently.",
+        test: "Run across the same floor for ten seconds. Does any repeated sound stand out?",
         prompt: 'Write a reusable Unity C# SoundCue ScriptableObject and AudioPlayer helper that accepts an array of AudioClips, avoids repeating the exact same clip twice in a row, and randomises pitch (e.g. 0.93–1.07) and volume (0.9–1.0) on every PlayOneShot call.'
       },
       {
@@ -532,6 +699,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Keep important cues audible in a crowded scene.',
         idea: "A closed door should muffle footsteps behind it. When someone speaks, lowering the music a touch can make the line easier to hear.",
+        test: "Start a conversation next to a loud machine. Can you follow every word?",
         prompt: 'Implement a Unity audio polish manager: (1) periodically raycast from key 3D AudioSources to the AudioListener to smoothly lerp an AudioLowPassFilter cutoff when occluded by walls; (2) assign gameplay priority tiers and cap concurrent voices per category; and (3) configure Unity AudioMixer Duck Volume on the Music group triggered by Dialogue and Warning SFX.'
       },
 
@@ -546,6 +714,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Limit how long a player can go without a useful drop.',
         idea: "After a long run of empty chests, the game can guarantee a rare reward. Reset the counter once the player finds one.",
+        test: "Simulate a long run of unlucky drops. Does the promised reward arrive on time and reset the count?",
         prompt: 'Build a Unity C# ScriptableObject LootTable with colour-coded RarityTier definitions and a hidden PityTimer system. Track consecutive non-rare rolls per player/table, escalate rare drop probability smoothly past a soft-pity threshold, and guarantee a rare drop at hard pity before resetting the counter.'
       },
       {
@@ -558,6 +727,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Balance surprise with protection against unlucky streaks.',
         idea: "A surprise drop feels exciting, but a long losing streak can spoil the fun. Gradually raising the odds after a miss can soften that streak.",
+        test: "Compare several reward histories. Are dry spells shorter without making every run feel identical?",
         prompt: 'Create a Unity C# UI helper for a non-linear "clutch" health bar curve (mapping the final 35% of real HP into the last 20% of visual bar width via an AnimationCurve) and an optional hit-chance smoother that prevents statistically brutal miss streaks on high-probability (>80%) actions.'
       },
       {
@@ -570,6 +740,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Keep currency useful by balancing income and spending.',
         idea: "If coins pile up faster than players can spend them, treasure loses its appeal. Compare what a typical quest earns with the cost of useful upgrades.",
+        test: "Play three quests and buy an upgrade. Do you still have a reason to collect coins?",
         prompt: 'Design a centralised Unity C# EconomyManager that routes all currency grants (faucets) and permanent spends (sinks) through typed EconomyTransaction structs with source/reason tags. Emit structured telemetry logs and an Editor summary window showing net currency flow per minute.'
       },
       {
@@ -582,6 +753,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Make carrying weight a meaningful choice.',
         idea: "Heavy gear might slow a sprint or drain stamina faster. Show the cost before players pick something up so they can decide what to leave behind.",
+        test: "Pick up one item over the weight limit. Did you know what would change before taking it?",
         prompt: 'Implement a Unity C# EncumbranceSystem tied to our Inventory ScriptableObject. Calculate total carried weight against configurable threshold tiers (Light, Normal, Heavy, Overencumbered), returning movement-speed and stamina-regen multipliers cleanly via events rather than polling every frame.'
       },
       {
@@ -594,6 +766,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Adapt pressure to the player’s recent performance.',
         idea: "A game can give a struggling team a breather or send a fresh challenge when they’re cruising. Make changes gradually so the rules still feel fair.",
+        test: "Repeat a tough encounter after several losses. Is there more breathing room without an obvious jump in difficulty?",
         prompt: 'Write a Unity C# AIDirector state machine (BuildUp -> Peak -> Relax) that tracks a decaying playerStress score based on damage taken, remaining ammo, and nearby enemies. Modulate enemy spawn cadence and supply drops accordingly, with optional gentle difficulty scaling clamped to invisible bounds.'
       },
 
@@ -609,6 +782,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'timestep',
         blurb: 'See how a slow frame can let a projectile skip a wall.',
         idea: "A game checks where a shot is at separate moments. If a frame takes too long, the shot can cross a wall between checks. Smaller steps can catch the collision.",
+        test: "Slow the game briefly as a fast shot approaches a wall. Does the wall still stop it?",
         prompt: 'Audit and refactor this Unity movement/projectile script for deterministic physics: read player input in Update(), apply all Rigidbody forces/velocities strictly inside FixedUpdate() using Time.fixedDeltaTime, enable Rigidbody.interpolation = Interpolate for smooth rendering, and use ContinuousDynamic collision detection for fast projectiles.'
       },
       {
@@ -621,6 +795,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Keep the game smooth when lots of objects appear at once.',
         idea: "Creating hundreds of bullets at once can cause a stutter. Keep a supply ready and reuse each bullet after it disappears.",
+        test: "Fire several waves of bullets. Do reused bullets start clean, with no old trails or damage left over?",
         prompt: 'Replace Instantiate/Destroy calls for bullets, VFX, and floating damage numbers with Unity\'s built-in UnityEngine.Pool.ObjectPool<T>. Pre-warm a configurable pool size on Awake, reset Rigidbody velocities and ParticleSystems cleanly on Get/Release, and guard against double-release bugs.'
       },
       {
@@ -633,6 +808,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Adjust game feel without editing a script.',
         idea: "Put values like jump height and dash speed together in a settings panel. You can try a change while playing and quickly compare it with the previous version.",
+        test: "Change jump height in one character’s settings. Do only the intended characters change?",
         prompt: 'Extract all magic numbers (jump height, coyote time, hitstop ms, gravity multipliers, camera damping) from this script into a dedicated [CreateAssetMenu] ScriptableObject config class organised with [Header] and [Range] attributes so I can tune game feel live in Unity Play Mode.'
       },
       {
@@ -645,6 +821,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Let players reduce flashes, shake and other effects.',
         idea: "Some players find flashes and camera movement uncomfortable. Give them separate controls so they can turn down one effect without losing the others.",
+        test: "Disable flashes and shake, then restart. Do your choices stick through the next explosion?",
         prompt: 'Create a Unity AccessibilitySettings ScriptableObject (persisted via PlayerPrefs/JSON) with toggles and sliders for screenShakeScale (0..1), disableHitFlash, disableImpactFrames, and disableMotionBlur. Wire our camera, combat VFX, and post-processing scripts to respect these settings immediately when changed.'
       },
 
@@ -659,6 +836,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Keep every player’s version of a match in sync.',
         idea: "In a shared match, the server keeps the official score. It checks actions like spending coins so every player sees the same result.",
+        test: "Have two players claim the same pickup together. Does exactly one get it on both screens?",
         prompt: 'Refactor this Unity multiplayer gameplay script to be strictly server-authoritative: have the client pack raw input structs and send them to the server (e.g. via ServerRpc / input tick), validate cooldowns, movement bounds, and damage exclusively on the server, and replicate authoritative state back via NetworkVariables or state snapshots.'
       },
       {
@@ -671,6 +849,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Respond to local input before the server replies.',
         idea: "Your character starts moving as soon as you press a key. When the server replies, the game gently corrects any difference in position.",
+        test: "Try a sudden turn with simulated network delay. Does movement begin immediately and settle smoothly?",
         prompt: 'Implement Client-Side Prediction and Server Reconciliation in Unity C#: run the exact same deterministic movement step on both client and server, buffer local inputs in a circular array tagged with tick numbers, and when an authoritative server state arrives that diverges beyond a small epsilon, snap to the server state and replay all unacknowledged buffered inputs.'
       },
       {
@@ -684,6 +863,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         demoId: 'interpolation',
         blurb: 'Smooth remote movement between network updates.',
         idea: "Other players’ positions arrive in bursts. Showing them a fraction of a second later lets the game fill in the movement between updates.",
+        test: "Watch a remote player turn while updates arrive unevenly. Do they glide instead of hopping?",
         prompt: 'Write a Unity C# SnapshotInterpolator for remote NetworkObjects: store incoming timestamped server transforms in a small ring buffer, compute renderTime = serverTime - interpolationDelay (e.g. 0.1s), and smoothly Vector3.Lerp / Quaternion.Slerp between the two bracketing snapshots with graceful clamping if a packet arrives late.'
       },
       {
@@ -696,6 +876,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Check a shot against the target the player actually saw.',
         idea: "A target can move while your shot travels over the network. The server can look back briefly to check what you saw when you fired.",
+        test: "Fire at a moving opponent under simulated delay. Does the result match what you saw within the allowed window?",
         prompt: 'Implement server-side Lag Compensation ("favour the shooter") in Unity C#: record a rolling 300 ms history buffer of player hitbox transforms on the server each network tick. When a fire input arrives, rewind target collider bounds to the shooter\'s ping-adjusted timestamp (clamped to a max rewind cap), run the hit raycast, and restore transforms immediately.'
       },
       {
@@ -708,6 +889,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Choose what to synchronise and how often.',
         idea: "A nearby opponent needs frequent updates. A distant prop may need very few. Decide which events can wait and which need an immediate response.",
+        test: "Watch a distant player approach. Does their movement become detailed before they can interact with you?",
         prompt: 'Set up our Unity multiplayer architecture foundations: configure a fixed network simulation tick rate decoupled from render FPS, add spatial distance-based interest management (NetworkObject visibility culling so clients only receive updates for nearby entities), and document whether this genre should use Server-Authoritative Prediction or Rollback netcode.'
       },
       {
@@ -720,6 +902,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         blurb: 'Keep players informed while a network action is pending.',
         idea: "When joining a match takes time, show which step is underway. If the connection fails, offer a retry instead of leaving the player staring at a spinner.",
+        test: "Interrupt the connection while joining. Does the game offer a way back or a retry?",
         prompt: 'Improve perceived latency and resilience in our Unity multiplayer client: trigger immediate local audio/animation feedback on non-destructive interactions while awaiting server confirmation (rolling back cleanly if rejected), and add connection-quality indicators plus graceful timeout/reconnection handling instead of soft-locking the game.'
       },
       {
@@ -732,6 +915,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'early',
         blurb: 'Help a stalled lobby recover when a player drops out.',
         idea: "If someone disconnects while everyone is readying up, the lobby can wait forever. Set a time limit and give the remaining players a way forward.",
+        test: "Disconnect one player during the ready check. Can the others still start or leave?",
         prompt: 'Harden our Unity multiplayer lobby and match-start state machine for liveness and deadlock freedom: give every async await, ready-check, and scene-load barrier a strict CancellationToken timeout with fallback progression if a peer drops. IMPORTANT: Do NOT apply strict distributed-systems linearisability locks to real-time gameplay movement; keep movement non-blocking via prediction/interpolation.'
       }
     ];
@@ -780,6 +964,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         ctx.scale(2,2);
         observer.observe(container);
         const step=initFn(inst,container);
+        if(!step) {
+          instances.push(inst);
+          return;
+        }
         const pause=document.createElement('button');
         pause.id='pause';
         container.querySelector('.demo-controls').append(pause);
@@ -825,8 +1013,171 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         hero(ctx,0,0,step);
         ctx.restore();
       }
+      function mountPacing(container) {
+        createCanvasDemo(container,
+          '<button class="demo-btn active">Uneven timing on</button>', ({ctx},el)=>{
+          let uneven=true;
+          el.querySelector('button').onclick=e=>{
+            uneven=!uneven;
+            e.target.classList.toggle('active',uneven);
+            e.target.textContent=uneven?'Uneven timing on':'Uneven timing off';
+          };
+          // Four displayed positions every 240 ms. Only their spacing in time differs.
+          function lane(y,time,label,colour) {
+            ctx.save();
+            ctx.translate(0,y);
+            ctx.beginPath();
+            ctx.rect(0,0,384,79);
+            ctx.clip();
+            ctx.fillStyle='#191931';
+            ctx.fillRect(0,0,384,80);
+            ctx.fillStyle='#4e4675';
+            for(let x=-(time*135%48);x<384;x+=48) {
+              ctx.fillRect(x,28,6,42);
+              ctx.fillStyle='#ffcd87';
+              ctx.fillRect(x-2,27,10,5);
+              ctx.fillStyle='#4e4675';
+            }
+            ctx.fillStyle=colour;
+            ctx.fillRect(0,68,384,3);
+            ctx.font='bold 14px monospace';
+            ctx.fillText(label,10,18);
+            sprite(ctx,170,68,3,Math.floor(time*8)%2);
+            ctx.restore();
+          }
+          return (_,t)=>{
+            const start=Math.floor(t/.24)*.24;
+            const offset=t-start;
+            const steady=start+Math.floor(offset/.06)*.06;
+            const burst=start+[.18,.04,.02,0].find(v=>v<=offset);
+            lane(0,steady,'Even gaps','#67efc3');
+            lane(80,uneven?burst:steady,uneven?'Uneven gaps':'Even gaps','#ffcf75');
+          };
+        });
+      }
+
+      function mountOcclusion(container) {
+        createCanvasDemo(container,
+          '<button class="demo-btn active">Fade pillar on</button><button class="demo-btn action">Stand behind pillar</button>',
+          ({ctx},el)=>{
+            let fade=true, standing=false, phase=0;
+            const [toggle,stop]=el.querySelectorAll('button');
+            toggle.onclick=()=>{
+              fade=!fade;
+              toggle.classList.toggle('active',fade);
+              toggle.textContent=fade?'Fade pillar on':'Fade pillar off';
+            };
+            stop.onclick=()=>{
+              standing=!standing;
+              phase=0;
+              stop.textContent=standing?'Keep walking':'Stand behind pillar';
+            };
+            return dt=>{
+              if(!standing) phase+=dt*1.2;
+              const x=192+128*Math.sin(phase);
+              ctx.fillStyle='#101326';
+              ctx.fillRect(0,0,384,160);
+              skyline(ctx,136);
+              sprite(ctx,x,136,3,Math.floor(x/9)%2);
+              ctx.save();
+              if(fade) ctx.globalAlpha=.2+.8*Math.min(1,Math.max(0,(Math.abs(x-192)-43)/22));
+              ctx.fillStyle='#524b78';
+              ctx.fillRect(166,29,52,111);
+              for(let j=0;j<6;j++) {
+                ctx.fillStyle='#9584ae';
+                ctx.fillRect(166,32+j*18,41,16);
+                ctx.fillStyle='#cbb5d5';
+                ctx.fillRect(166,32+j*18,6,16);
+              }
+              ctx.fillStyle='#d2acd1';
+              ctx.fillRect(158,22,68,10);
+              ctx.fillRect(158,134,68,10);
+              ctx.restore();
+            };
+          });
+      }
+
+      function mountTargeting(container) {
+        createCanvasDemo(container,`
+          <input aria-label="Aim between the door and key" type="range" min="0" max="100" value="46">
+          <button class="demo-btn active">Steady aim on</button>
+          <button class="demo-btn action">Use door</button>
+          <output aria-live="polite"></output>`,({ctx},el)=>{
+          const aim=el.querySelector('input');
+          const [toggle,use]=el.querySelectorAll('button');
+          const result=el.querySelector('output');
+          let steady=true, key=false, used=false;
+          function select() {
+            const margin=steady?6:0;
+            if(+aim.value>50+margin) key=true;
+            if(+aim.value<50-margin) key=false;
+            use.textContent=key?'Take key':'Use door';
+            used=false;
+            use.disabled=false;
+            result.textContent='';
+            draw();
+          }
+          aim.oninput=select;
+          toggle.onclick=()=>{
+            steady=!steady;
+            toggle.classList.toggle('active',steady);
+            toggle.textContent=steady?'Steady aim on':'Steady aim off';
+            select();
+          };
+          use.onclick=()=>{
+            if(used) return;
+            used=true;
+            use.disabled=true;
+            result.textContent=key?'Key collected':'Door opened';
+            draw();
+          };
+          function draw() {
+            ctx.fillStyle='#141126';
+            ctx.fillRect(0,0,384,160);
+            skyline(ctx,134);
+            ctx.fillStyle='#543654';
+            ctx.fillRect(117,52,56,82);
+            ctx.fillStyle=used&&!key?'#111327':'#b86d58';
+            ctx.fillRect(122,57,46,77);
+            ctx.fillStyle='#ffcf75';
+            ctx.fillRect(157,94,6,6);
+            ctx.fillStyle='#674266';
+            ctx.fillRect(206,106,66,28);
+            ctx.fillRect(29,92,49,42);
+            ctx.fillRect(310,73,44,61);
+            ctx.fillStyle='#d59166';
+            ctx.fillRect(203,103,72,6);
+            ctx.fillRect(25,89,57,6);
+            ctx.fillRect(306,70,52,6);
+            if(!used||!key) {
+              ctx.strokeStyle='#ffcf75';
+              ctx.lineWidth=5;
+              ctx.strokeRect(218,75,14,14);
+              ctx.beginPath();
+              ctx.moveTo(233,82);ctx.lineTo(257,82);ctx.lineTo(257,92);
+              ctx.stroke();
+            }
+            ctx.lineWidth=2;
+            ctx.strokeStyle='#67efc3';
+            if(key) ctx.strokeRect(210,66,56,33);
+            else ctx.strokeRect(113,48,64,89);
+            const x=142+Number(aim.value);
+            ctx.fillStyle='#fff5d4';
+            ctx.fillRect(x-6,36,13,2);
+            ctx.fillRect(x,31,2,12);
+            ctx.font='bold 14px monospace';
+            ctx.fillText(used?result.textContent:use.textContent,10,20);
+          }
+          draw();
+        });
+      }
+
+
       function mount(demoId, container) {
         switch (demoId) {
+          case 'pacing': mountPacing(container); break;
+          case 'occlusion': mountOcclusion(container); break;
+          case 'targeting': mountTargeting(container); break;
           case 'camera': mountCameraDemo(container); break;
           case 'silhouette': mountSilhouetteDemo(container); break;
           case 'hitstop': mountHitstopDemo(container); break;
@@ -1769,6 +2120,9 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     }
     const $ = id => document.getElementById(id);
     const lessons = {
+      pacing:['Frame pacing','Watch the posts scroll past in slow motion. Both lanes cover the same distance in four updates, but the bottom lane bunches them together. Turn uneven timing off to compare.'],
+      occlusion:['Keeping the player in view','Stand behind the pillar and switch fading off and on. Only the scenery hiding the runner needs to change.'],
+      targeting:['Choosing a target','Move the slider a little either side of centre. With steady aim on, the outline stays put until you move farther. Try the highlighted action, then compare with steady aim off.'],
       coyote:['Coyote time','Jump 100 ms after leaving the ledge. Turn off coyote time to see the miss. With it on, a second tap just before landing queues another jump.'],
       gravity:['Jump gravity','Compare the two landings. Tap instead of holding to cut the second jump short.'],
       hitstop:['Hitstop','Strike the target. Turn off the freeze, flash or shake to see what gives the hit its weight.'],
@@ -1848,7 +2202,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       const category=$('category').value;
       const only=$('only').getAttribute('aria-pressed')==='true';
       const matches=CARDS.filter(c=>(!only||c.demoId)&&(!stage||stage===c.timing)&&
-        [c.keywords,c.title,c.category,c.idea,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
+        [c.keywords,c.title,c.category,c.idea,c.test,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
       const list=matches.filter(c=>category==='All'||c.category===category);
       $('count').textContent=list.length+' / '+CARDS.length;
       [...$('categories').children].forEach((b,i)=>{
@@ -1874,7 +2228,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           <summary>
             <svg class="icon" viewBox="0 0 52 40" aria-hidden="true">
               <rect width="52" height="40" fill="#111427"/>
-              <path transform="translate(6 4)" d="${c.art}" fill="none" stroke="${['#baabff','#ff9486','#67efc3','#80ceff','#ffcf75','#ffa2da','#90caff'][CATEGORIES.indexOf(c.category)-1]}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+              <path transform="translate(6 4)" d="${c.art}" fill="none" stroke="${['#67efc3','#baabff','#ff9486','#67efc3','#80ceff','#ffcf75','#ffa2da','#90caff'][CATEGORIES.indexOf(c.category)-1]}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
             </svg>
             <div>
               <span class="meta ${c.timing}">${c.timing==='early'?'Build early':'Polish'}${c.demoId?'<span class="live">▶ Demo</span>':''}</span>
@@ -1883,6 +2237,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           </summary>
           <div class="content">
             <p>${c.idea}</p>
+            <p class="playtest"><strong>Try this after implementing</strong> ${c.test}</p>
             <button class="prompt"><span aria-live="polite">Click to copy this prompt</span></button>
             <div class="actions">
               <button data-bundle="${c.id}"></button>

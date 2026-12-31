@@ -1,865 +1,141 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-AU">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unity Game Dev Prompt Cheatsheet</title>
-  <style>
-    /* ==========================================================================
-       DESIGN TOKENS & RESET (Zero external dependencies)
-       ========================================================================== */
-    :root {
-      --bg-base: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-surface-alt: #131c31;
-      --bg-code: #090e1a;
-      --border-subtle: #1e293b;
-      --border-default: #334155;
-      --border-strong: #475569;
-
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-
-      --accent-cyan: #22d3ee;
-      --accent-cyan-dim: rgba(34, 211, 238, 0.14);
-      --accent-magenta: #e879f9;
-      --accent-magenta-dim: rgba(232, 121, 249, 0.14);
-
-      --badge-polish: #34d399;
-      --badge-polish-bg: rgba(52, 211, 153, 0.14);
-      --badge-polish-border: rgba(52, 211, 153, 0.35);
-
-      --badge-early: #fbbf24;
-      --badge-early-bg: rgba(251, 191, 36, 0.14);
-      --badge-early-border: rgba(251, 191, 36, 0.35);
-
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-pill: 9999px;
-
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 4%, rgba(232, 121, 249, 0.07), transparent 34%),
-        var(--bg-base);
-      padding-bottom: 110px;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    /* ==========================================================================
-       LAYOUT & HEADER
-       ========================================================================== */
-    .container {
-      width: 100%;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .site-header {
-      padding: 40px 0 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 24px;
-    }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-cyan);
-      margin-bottom: 10px;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 10px var(--accent-cyan);
-    }
-
-    h1 {
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      background: linear-gradient(110deg, #ffffff 30%, var(--accent-cyan) 75%, var(--accent-magenta) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .subtitle {
-      margin-top: 10px;
-      max-width: 760px;
-      color: var(--text-secondary);
-      font-size: 0.98rem;
-    }
-
-    .legend-inline {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* ==========================================================================
-       UNITY STACK CONTEXT BAR
-       ========================================================================== */
-    .context-bar {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.88), rgba(19, 28, 49, 0.92));
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-lg);
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px 20px;
-    }
-
-    .context-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-magenta);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .context-fields {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 14px;
-      flex: 1;
-    }
-
-    .select-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .select-group select {
-      background: var(--bg-code);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      color: var(--text-primary);
-      cursor: pointer;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .select-group select:focus,
-    .select-group select:hover {
-      border-color: var(--accent-cyan);
-    }
-
-    .context-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      user-select: none;
-      margin-left: auto;
-    }
-
-    .context-toggle input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent-cyan);
-      cursor: pointer;
-    }
-
-    /* ==========================================================================
-       SEARCH & FILTER BAR
-       ========================================================================== */
-    .controls-panel {
-      background: rgba(19, 28, 49, 0.75);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--bg-code);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 10px 14px 10px 38px;
-      font-size: 0.92rem;
-      color: var(--text-primary);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
-    }
-
-    .timing-pills {
-      display: inline-flex;
-      background: var(--bg-code);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 3px;
-      gap: 3px;
-    }
-
-    .pill-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .timing-pills .pill-btn {
-      border-radius: 7px;
-      padding: 6px 11px;
-    }
-
-    .pill-btn:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .pill-btn.active {
-      background: var(--accent-cyan-dim);
-      color: var(--accent-cyan);
-      border-color: rgba(34, 211, 238, 0.4);
-    }
-
-    .pill-btn.active-polish {
-      background: var(--badge-polish-bg);
-      color: var(--badge-polish);
-      border-color: var(--badge-polish-border);
-    }
-
-    .pill-btn.active-early {
-      background: var(--badge-early-bg);
-      color: var(--badge-early);
-      border-color: var(--badge-early-border);
-    }
-
-    .category-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .category-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .category-pills .pill-btn {
-      border: 1px solid var(--border-default);
-      background: rgba(15, 23, 42, 0.65);
-    }
-
-    .results-count {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    /* ==========================================================================
-       CARDS GRID
-       ========================================================================== */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 920px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .card {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.62), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
-    }
-
-    .card.in-bundle {
-      border-color: rgba(34, 211, 238, 0.65);
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 12px 30px -14px rgba(34, 211, 238, 0.22);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .card-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .card-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-category {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .card-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.3;
-    }
-
-    .timing-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .timing-badge.polish {
-      color: var(--badge-polish);
-      background: var(--badge-polish-bg);
-      border: 1px solid var(--badge-polish-border);
-    }
-
-    .timing-badge.early {
-      color: var(--badge-early);
-      background: var(--badge-early-bg);
-      border: 1px solid var(--badge-early-border);
-    }
-
-    .bundle-btn {
-      flex-shrink: 0;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border-default);
-      color: var(--text-secondary);
-      padding: 6px 11px;
-      border-radius: var(--radius-sm);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .bundle-btn:hover {
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    .bundle-btn.selected {
-      background: var(--accent-cyan-dim);
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    /* Plain-English Idea */
-    .card-idea {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    /* ==========================================================================
-       INTERACTIVE DEMO BOX
-       ========================================================================== */
-    .demo-box {
-      background: #070b14;
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .demo-canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 156px;
-      background: #070b14;
-    }
-
-    .demo-canvas-wrap canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .demo-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.95);
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .demo-btn {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid var(--border-default);
-      color: var(--text-secondary);
-      padding: 4px 9px;
-      border-radius: 5px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .demo-btn:hover {
-      border-color: var(--accent-cyan);
-      color: var(--text-primary);
-    }
-
-    .demo-btn.active {
-      background: var(--accent-cyan-dim);
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    .demo-btn.action {
-      background: var(--accent-magenta-dim);
-      border-color: rgba(232, 121, 249, 0.5);
-      color: var(--accent-magenta);
-    }
-
-    .demo-btn.action:hover {
-      background: rgba(232, 121, 249, 0.25);
-    }
-
-    .demo-tag {
-      margin-left: auto;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* ==========================================================================
-       PROMPT SNIPPET BLOCK
-       ========================================================================== */
-    .prompt-wrap {
-      position: relative;
-      background: var(--bg-code);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      margin-top: auto;
-      overflow: hidden;
-    }
-
-    .prompt-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 12px;
-      background: rgba(30, 41, 59, 0.45);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .prompt-label {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-cyan);
-    }
-
-    .copy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      color: var(--accent-cyan);
-      padding: 4px 10px;
-      border-radius: 5px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .copy-btn:hover {
-      background: rgba(34, 211, 238, 0.22);
-    }
-
-    .copy-btn.copied {
-      background: var(--badge-polish-bg);
-      border-color: var(--badge-polish);
-      color: var(--badge-polish);
-    }
-
-    .prompt-code {
-      padding: 12px 14px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    /* ==========================================================================
-       EMPTY STATE
-       ========================================================================== */
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 56px 20px;
-      background: rgba(19, 28, 49, 0.5);
-      border: 1px dashed var(--border-default);
-      border-radius: var(--radius-lg);
-      color: var(--text-muted);
-    }
-
-    .empty-state h3 {
-      color: var(--text-primary);
-      margin-bottom: 6px;
-    }
-
-    /* ==========================================================================
-       FLOATING BUNDLE BAR & MODAL
-       ========================================================================== */
-    .bundle-bar {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(120px);
-      width: calc(100% - 32px);
-      max-width: 740px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(34, 211, 238, 0.55);
-      border-radius: var(--radius-lg);
-      padding: 12px 16px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.16);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 50;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .bundle-bar.visible {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .bundle-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .bundle-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 8px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-cyan);
-      color: #090e1a;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 0.82rem;
-    }
-
-    .bundle-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--accent-cyan);
-      color: #090e1a;
-      border: none;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
-
-    .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-default);
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent-cyan);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid transparent;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      color: var(--text-primary);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 780px;
-      max-height: 85vh;
-      background: var(--bg-base);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-default);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h2 {
-      font-size: 1.05rem;
-    }
-
-    .modal-body {
-      padding: 16px 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .modal-preview {
-      background: var(--bg-code);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .modal-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border-default);
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    /* Footer */
-    .site-footer {
-      margin-top: 48px;
-      padding: 24px 0;
-      border-top: 1px solid var(--border-subtle);
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Dev Cheatsheet · Unity &amp; C#</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --ink:#f5f4ff; --muted:#b1b6cf; --panel:#1b1e32; --line:#343852; --mint:#67efc3; --gold:#ffcf75 }
+body { margin:0 auto; max-width:1260px; padding:0 4% 90px; background:#101221; color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+button,select,input { color:inherit; font:inherit; font-size:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); padding:10px 14px; min-height:42px; max-width:100% }
+button,summary,select { cursor:pointer; font-weight:600 }
+button:hover,select:hover,article:hover { border-color:#717895 }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+button.active,.primary,[aria-pressed=true] { background:var(--mint); color:#0c2631; border-color:transparent }
+button:hover { filter:brightness(1.13) }
+header,.row,.actions,.demo-controls,.tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+header,.row { justify-content:space-between }
+header { padding:24px 0 }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(20px,2.2vw,28px); letter-spacing:-1px; display:flex; gap:12px; align-items:center }
+#logo { width:40px; image-rendering:pixelated }
+small,.label,.meta,#count { font: bold 12px/1.5 ui-monospace,monospace; letter-spacing:1.2px; text-transform:uppercase; color:var(--mint) }
+small { border-left:1px solid var(--line); padding-left:14px }
+#feature { background:linear-gradient(115deg,#242842,#191c30); border:1px solid #383d5b; border-radius:20px; overflow:hidden; display:grid; grid-template-columns:36% 64%; align-items:center }
+.intro { padding:clamp(20px,2.6vw,38px) }
+#title { font-size:clamp(32px,3.4vw,48px); letter-spacing:-.045em; line-height:1.07; margin:16px 0 12px }
+p,#count,.demo-tag { color:var(--muted) }
+#tip { max-width:37ch; margin-bottom:20px }
+#stage { padding:16px 16px 16px 0; min-width:0 }
+.demo-canvas-wrap { background:#070b14; border-radius:12px; overflow:hidden }
+canvas { display:block; width:100%; height:auto }
+.demo-controls { padding-top:12px; gap:7px }
+.demo-controls button { font-size:13px; padding:8px 11px; min-height:38px }
+.demo-tag { font-size:12px }
+#pause { margin-left:auto }
+#navigation { margin-top:24px }
+#navigation button { font:22px/1 monospace; padding:8px 12px }
+#position { font:14px monospace; color:var(--muted) }
+.tools { margin:36px 0 20px }
+.tools h2 { margin-right:auto; letter-spacing:-.7px }
+#search { width:clamp(210px,25vw,360px) }
+input::placeholder { color:var(--muted) }
+main { display:grid; grid-template-columns:230px 1fr; gap:24px; align-items:start }
+nav { display:grid; gap:4px; position:sticky; top:12px }
+nav button { display:flex; justify-content:space-between; color:var(--muted); background:none; border-color:transparent; padding:12px 10px; text-align:left }
+nav button.active { color:var(--mint); background:#193436 }
+nav span { font:13px monospace; align-self:center }
+article { border:1px solid var(--line); background:var(--panel); border-radius:13px; margin-bottom:12px; overflow:hidden }
+summary { display:flex; gap:16px; align-items:center; padding:20px; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:'+'; color:var(--muted); font:24px monospace; margin-left:auto }
+details[open] summary::after { content:'−' }
+h3 { font-size:18px; line-height:1.3; letter-spacing:-.4px }
+summary p { font-weight:400; font-size:14px; margin-top:4px }
+.icon { background:#ffffff08; border-radius:10px; padding:10px; flex:none; width:50px; image-rendering:pixelated }
+.meta { color:var(--gold); font-size:11px; display:block; margin-bottom:4px }
+.polish { color:#c1acf9 }
+.live { margin-left:12px; color:var(--mint) }
+.content { padding:0 24px 22px }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.65 ui-monospace,monospace; background:#0e1020; padding:18px; border-radius:10px; color:#dfe3ff }
+dialog { background:var(--panel); color:inherit; border:1px solid #464969; border-radius:16px; width:min(620px,95vw); padding:24px }
+dialog::backdrop { background:#050615cf }
+label { display:block; margin:18px 0 }
+label select { display:block; width:100%; margin-top:4px; background:#101221 }
+input[type=checkbox] { min-height:0; accent-color:var(--mint) }
+a { color:var(--mint) }
+footer { margin-top:30px; font-size:14px; color:var(--muted) }
+#category { display:none }
+@media(max-width:950px) {
+  #feature,main { grid-template-columns:1fr }
+  #stage { padding:0 16px 16px }
+  .intro { position:relative }
+  #navigation { position:absolute; top:12px; right:18px; margin:0 }
+  #tip { max-width:none; margin-bottom:12px }
+  nav,small { display:none }
+  #category { display:block }
+  .tools h2 { flex-basis:100% }
+  .tools>* { flex:auto }
+}
+@media(max-width:620px) {
+  header { padding:16px 0 }
+  header .actions { width:100% }
+  header button { flex:1 }
+  .tools { margin:24px 0 14px; gap:7px }
+  #search,#category { width:100% }
+  #stage { padding:0 8px 10px }
+  .intro { padding:16px }
+  #title { margin-top:24px }
+  #tip { font-size:14px }
+  #position { font-size:12px }
+  .label { font-size:10px }
+  #navigation { gap:5px; right:10px }
+  summary { padding:14px; gap:10px; align-items:start }
+  .icon { width:34px; padding:4px }
+  h3 { font-size:16px }
+  .content { padding:0 14px 16px }
+  .demo-controls { gap:5px }
+  .demo-controls button { padding:8px; font-size:12px }
+  .demo-tag { display:none }
+  .demo-controls button { flex:auto }
+  #pause { min-width:74px }
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- HEADER -->
-    <header class="site-header">
-      <div class="header-top">
-        <div>
-          <div class="brand-eyebrow">
-            <span class="brand-dot"></span>
-            Interactive Unity Reference &amp; LLM Prompt Builder
-          </div>
-          <h1>Unity Game Dev Prompt Cheatsheet</h1>
-          <p class="subtitle">
-            Browse 44 battle-tested game dev concepts, test live interactive demos, and copy individual or bundled C# prompts straight into your AI coding assistant.
-          </p>
-        </div>
-        <div class="legend-inline">
-          <span class="legend-item"><span class="timing-badge polish">Drop-in Polish</span> Safe to add late</span>
-          <span class="legend-item"><span class="timing-badge early">Build Early</span> Decide up front</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- UNITY STACK CONTEXT BAR -->
-    <section class="context-bar" aria-label="Unity Stack Context">
-      <div class="context-label">Unity Stack Context</div>
+<header>
+  <h1><canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>Game Dev Cheatsheet <small>Unity / C#</small></h1>
+  <div class="actions"><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
+</header>
+<section id="feature" aria-label="Interactive demos">
+  <div class="intro">
+    <span class="label">▶ Live demo</span>
+    <h2 id="title" aria-live="polite"></h2>
+    <p id="tip"></p>
+    <button class="primary" id="read">View Unity prompt ↓</button>
+    <div class="actions" id="navigation">
+      <button id="prev" aria-label="Previous demo">←</button>
+      <span id="position"></span>
+      <button id="next" aria-label="Next demo">→</button>
+    </div>
+  </div>
+  <div id="stage"></div>
+</section>
+<div class="tools">
+  <h2>Concepts <span id="count" aria-live="polite"></span></h2>
+  <input type="search" id="search" aria-label="Search concepts and prompts" placeholder="Search concepts, APIs, prompts…">
+  <select id="category" aria-label="Category"></select>
+  <select id="timing" aria-label="When to implement"><option value="">All stages</option><option value="early">Build early</option><option value="polish">Polish</option></select>
+  <button id="only" aria-pressed="false">▶ Demos only</button>
+</div>
+<main>
+  <nav aria-label="Categories" id="categories"></nav>
+  <section id="cards" aria-label="Concept library"></section>
+</main>
+<footer>Unity &amp; C# · Use Unity settings to customise copied prompts. <a href="https://github.com/seankoji-com/game-dev-cheatsheet">GitHub ↗</a></footer>
+<dialog id="config" aria-label="Unity settings">
+  <div class="row"><h2>Unity settings</h2><button onclick="this.closest('dialog').close()">Done</button></div>
       <div class="context-fields">
         <label class="select-group">
           Pipeline
@@ -889,79 +165,14 @@
         <input type="checkbox" id="ctxPrepend" checked />
         Prepend Unity stack context when copying
       </label>
-    </section>
 
-    <!-- SEARCH & FILTER BAR -->
-    <section class="controls-panel" aria-label="Search and Filters">
-      <div class="search-row">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search concepts, Unity APIs, or prompt keywords (e.g. Cinemachine, hitstop, coyote, NGO)..."
-            autocomplete="off"
-          />
-        </div>
-        <div class="timing-pills" role="group" aria-label="Filter by timing">
-          <button class="pill-btn active" data-timing="all">All Timing</button>
-          <button class="pill-btn" data-timing="polish">Drop-in Polish</button>
-          <button class="pill-btn" data-timing="early">Build Early</button>
-        </div>
-      </div>
-
-      <div class="category-row">
-        <div class="category-pills" id="categoryPills" role="group" aria-label="Filter by category"></div>
-        <div class="results-count" id="resultsCount">Showing 44 of 44 concepts</div>
-      </div>
-    </section>
-
-    <!-- CARDS GRID -->
-    <main class="cards-grid" id="cardsGrid"></main>
-
-    <footer class="site-footer">
-      Single-file offline-ready cheatsheet for Unity &amp; C#. Pick concepts, test the demos, and bundle prompts for your AI coding assistant.
-    </footer>
-  </div>
-
-  <!-- FLOATING BUNDLE BAR -->
-  <div class="bundle-bar" id="bundleBar" aria-live="polite">
-    <div class="bundle-info">
-      <span class="bundle-count" id="bundleCount">0</span>
-      <span>prompts selected in bundle</span>
-    </div>
-    <div class="bundle-actions">
-      <button class="btn-secondary" id="previewBundleBtn">Preview Bundle</button>
-      <button class="btn-primary" id="copyBundleBtn">Copy Bundle Prompt</button>
-      <button class="btn-ghost" id="clearBundleBtn">Clear</button>
-    </div>
-  </div>
-
-  <!-- BUNDLE PREVIEW MODAL -->
-  <div class="modal-backdrop" id="bundleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalTitle">Bundled Unity LLM Prompt</h2>
-        <button class="btn-ghost" id="closeModalBtn" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <pre class="modal-preview" id="modalPreviewText"></pre>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-secondary" id="closeModalFooterBtn">Close</button>
-        <button class="btn-primary" id="modalCopyBtn">Copy Full Bundle</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /* ==========================================================================
-       1. DATA: ALL 44 UNITY GAME DEV CHEATSHEET CARDS
-       ========================================================================== */
+</dialog>
+<dialog id="collection" aria-label="Prompt bundle">
+  <div class="row"><h2>Prompt bundle</h2><button onclick="this.closest('dialog').close()">Close</button></div>
+  <pre id="preview"></pre>
+  <div class="actions"><button class="primary" id="copyAll">Copy bundle</button><button id="clear">Clear bundle</button></div>
+</dialog>
+<script>
     const CATEGORIES = [
       'All',
       'Visuals & Camera',
@@ -980,6 +191,7 @@
         category: 'Visuals & Camera',
         title: 'PBR Material Imperfections',
         timing: 'polish',
+        blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
         idea: 'Default AI-generated materials look like shiny plastic toys because their surfaces are mathematically uniform. Adding roughness variation, micro-scratches, edge wear, and dirt buildup in crevices instantly grounds props in reality.',
         prompt: 'Upgrade this material to use physically based surface breakup in Unity. Build a Shader Graph (or Lit material setup) that blends a tileable micro-roughness/scratch map, cavity dirt accumulation driven by ambient occlusion or curvature, and subtle edge-wear metallic/smoothness variation. Expose tiling, dirt intensity, and wear contrast as Material properties.'
       },
@@ -988,6 +200,7 @@
         category: 'Visuals & Camera',
         title: 'Baked AO, HDR Lighting & Contact Shadows',
         timing: 'early',
+        blurb: 'Anchor props to the ground without rendering every shadow in real time.',
         idea: 'Real-time shadow cascades quickly melt integrated GPUs. Baking ambient occlusion into lightmaps or vertex colours, pairing an HDRI skybox with Reflection Probes, and adding lightweight contact shadows keeps scenes grounded at high frame rates.',
         prompt: 'Set up an iGPU-friendly Unity lighting workflow for this scene: configure Baked Global Illumination with Ambient Occlusion enabled in Lighting Settings, add a neutral HDRI skybox with local Reflection Probes, and limit real-time shadows to the single main directional light while adding subtle contact-shadow decals or screen-space contact shadows under dynamic characters.'
       },
@@ -996,6 +209,7 @@
         category: 'Visuals & Camera',
         title: 'Physics-Driven World Reactivity',
         timing: 'early',
+        blurb: 'Make nearby objects respond when the player passes.',
         idea: 'Static environments scream "cheap demo" the moment a player interacts with them. Tying dust puffs, decals, debris bursts, and foliage bend directly to real physics impulses makes the world feel tactile and alive.',
         prompt: 'Write a Unity C# SurfaceReactivity component that listens to OnCollisionEnter / OnTriggerStay and inspects collision.relativeVelocity.magnitude. Above a configurable impulse threshold, spawn pooled impact particles and decals scaled by impact force, and pass the actor world position into a shader global vector so nearby grass/foliage bends away cleanly.'
       },
@@ -1005,6 +219,7 @@
         title: 'Dynamic Camera Feel (Inertia & Look-Ahead)',
         timing: 'polish',
         demoId: 'camera',
+        blurb: 'Soften sudden turns while keeping the path ahead in view.',
         idea: 'A rigid camera locked straight to the player transform feels stiff and dated. Adding velocity-based look-ahead, smooth follow damping, filmic tone mapping, and subtle motion blur gives movement cinematic weight.',
         prompt: 'Replace the rigid camera follow script with a Cinemachine Virtual Camera setup using Framing Transposer / Follow damping (soft dead-zone + look-ahead driven by player velocity). Pair it with a Global Volume configured with ACES Filmic Tonemapping, subtle velocity-based Motion Blur, and gentle Depth of Field—all exposed via a camera feel ScriptableObject.'
       },
@@ -1014,6 +229,7 @@
         title: 'Value Hierarchy & Silhouette Readability',
         timing: 'early',
         demoId: 'silhouette',
+        blurb: 'Keep the player visible against a busy background.',
         idea: 'Players should recognise heroes, enemies, and hazards from outline and posture alone—even backlit or in heavy visual clutter. Keeping environment backgrounds in a narrower contrast and saturation range makes gameplay elements pop immediately.',
         prompt: 'Help me enforce clean value hierarchy in Unity: create a lightweight debug Scene-view / Post-Processing grayscale & silhouette check toggle, and suggest a colour/value budget where environment materials stay within 25%–65% luminance and lower saturation, while interactive actors use higher contrast, rim lighting, and distinct silhouettes.'
       },
@@ -1022,6 +238,7 @@
         category: 'Visuals & Camera',
         title: 'Texel Density Consistency',
         timing: 'early',
+        blurb: 'Match texture sharpness across props of different sizes.',
         idea: 'Placing a razor-sharp 4K crate next to a blurry 512px wall screams "asset flip" faster than low-poly geometry ever will. Keeping texture resolution uniform per metre across all props makes the entire world look cohesive.',
         prompt: 'Write a small Unity Editor utility script that calculates approximate texel density (pixels per metre) for selected MeshRenderers based on mesh bounds, UV area, and main texture resolution, and flags assets that deviate significantly from our target density (e.g. 512 px/m).'
       },
@@ -1033,6 +250,7 @@
         title: 'Hitstop, Hit Flash & Impact Frames',
         timing: 'polish',
         demoId: 'hitstop',
+        blurb: 'Freeze the action briefly when a blow connects.',
         idea: 'Freezing the attacker and target for 30–100 ms on impact, flashing the target solid white, and dropping 1–2 stark high-contrast frames tricks the brain into feeling real mass. Without it, melee attacks feel like slicing through air.',
         prompt: 'Implement a Unity C# Hitstop & HitFlash system. IMPORTANT: Do NOT set global Time.timeScale = 0 (which freezes UI and camera shake). Instead, pause only the affected entities\' Animator.speed and local movement/physics timers for 40–80 ms, swap the target MaterialPropertyBlock to a white hit-flash during the freeze, optionally trigger a 1-frame high-contrast impact overlay, and apply knockback on the first frame AFTER hitstop ends.'
       },
@@ -1041,6 +259,7 @@
         category: 'Game Feel & Combat',
         title: 'Trauma-Based Screen Shake',
         timing: 'polish',
+        blurb: 'Let small jolts fade and big impacts build.',
         idea: 'Flat, constant camera rattling feels like an earthquake rather than an impact. Driving shake from a decaying "trauma" value squared (trauma²) makes heavy hits punch hard and settle smoothly in under 250 ms.',
         prompt: 'Create a TraumaCameraShake C# component for Unity (compatible with Cinemachine Impulse or a child camera pivot). Expose AddTrauma(float amount) clamped 0..1, decay trauma linearly over time, and compute Perlin-noise positional/rotational offsets multiplied by trauma * trauma so shakes feel punchy and settle cleanly. Include a multiplier hooked to AccessibilitySettings.'
       },
@@ -1050,6 +269,7 @@
         title: 'Easing & Tweening Curves',
         timing: 'polish',
         demoId: 'easing',
+        blurb: 'Give motion a quick start, a gentle stop or a little overshoot.',
         idea: 'Moving UI panels, doors, or pickups at a constant linear speed immediately looks robotic. Using eased curves—like Ease-Out Cubic for snappy arrivals or Ease-Out Back for playful pop-ins—makes interfaces feel handcrafted.',
         prompt: 'Replace raw linear Mathf.Lerp transitions in this Unity script with a lightweight C# coroutine/struct tween helper that evaluates an Inspector-exposed AnimationCurve (defaulting to Ease-Out Cubic or Ease-Out Back). Use Time.unscaledDeltaTime for UI tweens so menus stay responsive during pause states.'
       },
@@ -1058,6 +278,7 @@
         category: 'Game Feel & Combat',
         title: 'Squash & Stretch',
         timing: 'polish',
+        blurb: 'Show weight by compressing a character on landing.',
         idea: 'Briefly compressing a character\'s visual mesh on landing and stretching it during fast falls sells elasticity and weight. Always preserve volume and animate only a visual child transform so physics hitboxes never warp.',
         prompt: 'Write a Unity C# SquashAndStretch component placed on a visual child GameObject (leaving the parent Collider untouched). On jump launch and landing impact, spring-interpolate localScale along Y while applying inverse-square-root scaling to X and Z to preserve volume, with stiffness and damping exposed in the Inspector.'
       },
@@ -1066,6 +287,7 @@
         category: 'Game Feel & Combat',
         title: 'Hit Confirmation',
         timing: 'polish',
+        blurb: 'Tell the player exactly when a shot lands.',
         idea: 'Players need instant sensory proof that an attack connected—a reticle tick, crisp audio thwack, and brief damage flash. In melee or fighting games, it also means giving a short cancel window so players can react to hit vs block before committing to a combo.',
         prompt: 'Add a Unity C# HitConfirmation feedback manager that triggers a crisp reticle tick animation, layered impact audio, and directional damage indicator on confirmed hits. For melee combos, expose a configurable cancel-window timer after an attack connects so follow-up inputs only chain when the opener hits or is guarded as intended.'
       },
@@ -1074,6 +296,7 @@
         category: 'Game Feel & Combat',
         title: 'Bullet Magnetism',
         timing: 'polish',
+        blurb: 'Nudge near misses towards a valid target.',
         idea: 'Subtle trajectory bending nudges a near-miss shot onto a nearby enemy hitbox without visibly dragging the player\'s crosshair. Used lightly, it makes fast-paced shooting feel heroic rather than pixel-fussy.',
         prompt: 'Implement subtle Bullet Magnetism in Unity C# for projectile/hitscan weapons: perform a narrow Physics.SphereCast alongside the primary raycast; if the primary ray misses but a valid hurtbox lies within a small angular cone (e.g. 1.5°–3°), gently bend the projectile trajectory toward the nearest bone/centre-mass without moving the player\'s reticle.'
       },
@@ -1082,6 +305,7 @@
         category: 'Game Feel & Combat',
         title: 'Oneshot Protection',
         timing: 'polish',
+        blurb: 'Give players a chance to recover from a single heavy hit.',
         idea: 'Dying from full health to a single unseen burst feels cheap and unreadable. Clamping lethal damage when the player is above ~90% HP—leaving them at 1 HP with brief invulnerability frames—creates thrilling clutch survivals.',
         prompt: 'Add Oneshot Protection to our Unity C# HealthComponent: if currentHealth >= maxHealth * 0.9f and incoming damage would reduce health to <= 0, clamp health to 1, trigger a brief invulnerability window (e.g. 0.4s) with a distinct warning audio/vignette cue, and enforce a cooldown before protection can trigger again.'
       },
@@ -1090,6 +314,7 @@
         category: 'Game Feel & Combat',
         title: 'Enemy Attack Tokens & Telegraphing',
         timing: 'early',
+        blurb: 'Space out enemy attacks and show when one is coming.',
         idea: 'If six enemies swing at the exact same frame, combat turns into an unreadable dogpile. Limiting active attackers with a token pool (e.g. max 2 at once) while others circle and telegraphing attacks in clear Anticipation → Active → Recovery phases keeps fights fair.',
         prompt: 'Build a Unity C# EnemyCombatDirector using an attack-token pool (configurable maxConcurrentAttackers, e.g. 2). Enemies must request a token before entering an Attack state; those without tokens orbit, posture, or play audio barks. Structure enemy attacks into explicit Anticipation (telegraph visual + audio), Active, and Recovery phases.'
       },
@@ -1101,6 +326,7 @@
         title: 'Coyote Time & Input Buffering',
         timing: 'polish',
         demoId: 'coyote',
+        blurb: 'Accept a jump just after a ledge or just before landing.',
         idea: 'Coyote time lets a player still jump for 80–150 ms after running off a ledge, while input buffering queues a jump pressed slightly before touching the ground. Together, they eliminate the frustrating feeling that the game "ate" your jump.',
         prompt: 'Add Coyote Time and Jump Input Buffering to this Unity character controller. Track coyoteTimer (reset to 0.12s while grounded, counting down in air) and jumpBufferTimer (set to 0.12s when Jump is pressed). Execute the jump whenever both timers are > 0, then zero both immediately to prevent double-jumps. Expose both durations in a config ScriptableObject.'
       },
@@ -1110,6 +336,7 @@
         title: 'Asymmetric Gravity & Variable Jump Height',
         timing: 'polish',
         demoId: 'gravity',
+        blurb: 'Make falls faster and let a short tap produce a low hop.',
         idea: 'Real-world Newtonian gravity feels floaty and sluggish in games. Multiplying gravity on the way down (1.6x–2.2x) and cutting upward velocity the moment the jump button is released gives players razor-sharp jump arcs.',
         prompt: 'Upgrade this Unity jump controller with asymmetric gravity and variable jump height: apply a fallGravityMultiplier (e.g. 1.9x) whenever vertical velocity < 0, and if the player releases the jump button while ascending, multiply upward velocity by a jumpCutMultiplier (e.g. 0.45x) or apply a higher lowJumpMultiplier. Keep all physics steps inside FixedUpdate.'
       },
@@ -1118,6 +345,7 @@
         category: 'Movement & Physics',
         title: 'Acceleration & Turnaround Friction',
         timing: 'polish',
+        blurb: 'Tune how quickly a character stops and changes direction.',
         idea: 'Snapping straight from 0 to top speed looks stiff, while low friction feels like skating on ice. Ramping horizontal velocity smoothly over ~100 ms and applying extra braking force when reversing direction makes movement feel grounded and snappy.',
         prompt: 'Refine horizontal movement in this Unity C# controller: use separate acceleration, deceleration, and turnSpeed rates (with turnSpeed significantly higher when input direction opposes current velocity). Differentiate ground vs air control multipliers and expose all values in a MovementConfig ScriptableObject.'
       },
@@ -1126,6 +354,7 @@
         category: 'Movement & Physics',
         title: 'Corner Correction (Ledge Nudging)',
         timing: 'polish',
+        blurb: 'Help a jumping player slide past an overhanging tile.',
         idea: 'Nothing kills platforming flow like clipping the outer pixel of your character\'s head on an overhead block and stopping dead. Silently nudging the player a few centimetres sideways when only an outer corner hits makes jumps feel generous.',
         prompt: 'Add overhead Corner Correction to this Unity platformer controller: while ascending, cast two outer-edge and two inner-edge upward rays/boxcasts. If only one outer corner hits a ceiling while the inner ray is clear, smoothly nudge the player\'s X position around the corner up to a configurable maxNudgeDistance (e.g. 0.25m) without killing vertical velocity.'
       },
@@ -1134,6 +363,7 @@
         category: 'Movement & Physics',
         title: 'Momentum Preservation & Air Strafing',
         timing: 'early',
+        blurb: 'Carry speed through a jump without losing steering.',
         idea: 'Clamping velocity back to base walk speed after a slide or grapple kills traversal flow. Preserving speed across state transitions and allowing Quake-style mid-air strafe steering rewards skilful movement chains.',
         prompt: 'Design a Unity C# velocity-based movement controller that preserves horizontal momentum across state transitions (slide -> jump -> wall-run) instead of clamping to maxWalkSpeed. Implement Source/Quake-style air acceleration using Vector3.Dot(velocity, wishDir) so smooth camera turns paired with strafe inputs curve and build speed cleanly.'
       },
@@ -1142,6 +372,7 @@
         category: 'Movement & Physics',
         title: 'Weight Transfer & Drift Forgiveness',
         timing: 'early',
+        blurb: 'Let drivers recover from a slide.',
         idea: 'Shifting mass across a vehicle\'s suspension during braking and cornering makes handling feel physically anchored. Pairing that with subtle drift forgiveness—widening recoverable slip angles and preserving boost after clipping a kerb—keeps arcade racing joyful.',
         prompt: 'Enhance this Unity vehicle controller with dynamic weight transfer (shifting Rigidbody.centerOfMass slightly and pitching visual suspension under braking/acceleration) plus arcade Drift Forgiveness: damp spin-outs within a forgiving slip-angle band, add gentle counter-steer assist, and give a short grace timer so clipping a kerb doesn\'t immediately break a drift boost.'
       },
@@ -1150,6 +381,7 @@
         category: 'Movement & Physics',
         title: 'Active Ragdolls',
         timing: 'early',
+        blurb: 'Blend animated poses with physical reactions.',
         idea: 'Classic ragdolls go completely limp the instant physics takes over. Active ragdolls drive joints with animated muscle forces so characters stumble, stay upright, and reach out to break their fall.',
         prompt: 'Create a Unity C# Active Ragdoll rig controller using ConfigurableJoints on a physics skeleton that mirrors a hidden animated target skeleton. Compute each joint\'s targetRotation from the animated pose each FixedUpdate, expose spring/damper muscle strength curves, and reduce spring strength smoothly when the character takes heavy impact.'
       },
@@ -1160,6 +392,7 @@
         category: 'World, Audio & UX',
         title: 'The 40-Second Rule & Visual Weenies',
         timing: 'early',
+        blurb: 'Use landmarks to draw players towards the next discovery.',
         idea: 'Placing tall, unmistakable horizon landmarks ("weenies") and spacing points of interest roughly every 40 seconds of travel draws players across your world organically—no minimap arrows required.',
         prompt: 'Write a Unity Editor Gizmo / Scene-view pacing overlay tool that marks placed PointOfInterest components with radius rings equal to 40 seconds of player sprint distance (configurable metres/sec), helping us spot dead zones or overcrowded clusters and verify clear sightlines to major horizon landmarks.'
       },
@@ -1168,6 +401,7 @@
         category: 'World, Audio & UX',
         title: 'Sightlines & Invisible Tutorials',
         timing: 'early',
+        blurb: 'Teach a mechanic through what the player can see.',
         idea: 'Great levels frame clear visual corridors toward objectives and teach mechanics in a safe opening space through layout and contrast—zero popup tutorial walls needed.',
         prompt: 'Design a Unity level-onboarding trigger architecture for an "invisible tutorial": instead of blocking popup modals, use lightweight trigger zones that softly highlight interactive props, emit subtle diegetic audio cues, and only show a non-blocking contextual control glyph if the player hesitates past a configurable idle threshold.'
       },
@@ -1176,6 +410,7 @@
         category: 'World, Audio & UX',
         title: 'Systemic Interactions',
         timing: 'early',
+        blurb: 'Let fire, water and other systems interact consistently.',
         idea: 'When fire burns grass to create an updraft, or puddles conduct electricity, players feel like geniuses. Building composable C# interfaces lets independent world rules interact naturally without brittle one-off scripts.',
         prompt: 'Architect a composable systemic interaction layer in Unity C# using small interfaces (IFlammable, IConductive, IWet, IWindAffected) and a lightweight ElementalEvent struct. Show how a FireSource, WaterPuddle, and ElectricArc interact purely through these interfaces via overlap queries—zero hard-coded cross-references between specific prefabs.'
       },
@@ -1184,6 +419,7 @@
         category: 'World, Audio & UX',
         title: 'Diegetic UI',
         timing: 'early',
+        blurb: 'Put information on objects inside the game world.',
         idea: 'Placing ammo counters on a rifle, charge bars on a shield, or health gauges on armour keeps players immersed in the world instead of staring at floating HUD corners.',
         prompt: 'Create a Unity diegetic weapon/suit display using a World-Space Canvas (or emissive Shader Graph fill bar driven via MaterialPropertyBlock) attached directly to the 3D prefab. Subscribe to weapon/health C# events to update the display cleanly without per-frame string allocations or GC spikes.'
       },
@@ -1192,6 +428,7 @@
         category: 'World, Audio & UX',
         title: 'Progressive Disclosure & Information Scent',
         timing: 'polish',
+        blurb: 'Reveal options when players are ready to use them.',
         idea: 'Dumping every stat and setting onto the screen at once overwhelms players. Show only the essentials upfront, tuck advanced options behind expandable drawers, and use clear icon/label previews so players know what a button does before clicking.',
         prompt: 'Refactor this Unity UI Toolkit / uGUI menu to follow progressive disclosure: present a clean primary layer with clear icon + short outcome labels (strong information scent), and move advanced/expert controls into collapsible drawers with smooth unscaled-time transitions and full keyboard/gamepad navigation.'
       },
@@ -1201,6 +438,7 @@
         title: 'Audio Pitch Randomisation',
         timing: 'polish',
         demoId: 'audio',
+        blurb: 'Vary repeated sounds so footsteps feel less mechanical.',
         idea: 'Playing the exact same footstep or sword-swing clip back-to-back immediately sounds like a cheap machine-gun loop. Randomly nudging pitch by ±5–8% and volume slightly on every trigger makes even a single sound clip feel organic.',
         prompt: 'Write a reusable Unity C# SoundCue ScriptableObject and AudioPlayer helper that accepts an array of AudioClips, avoids repeating the exact same clip twice in a row, and randomises pitch (e.g. 0.93–1.07) and volume (0.9–1.0) on every PlayOneShot call.'
       },
@@ -1209,6 +447,7 @@
         category: 'World, Audio & UX',
         title: 'Sound Occlusion, Prioritisation & Ducking',
         timing: 'polish',
+        blurb: 'Keep important cues audible in a crowded scene.',
         idea: 'Footsteps behind a concrete wall should sound muffled, important combat cues should never be drowned out by ambient wind, and music should dip smoothly when dialogue plays.',
         prompt: 'Implement a Unity audio polish manager: (1) periodically raycast from key 3D AudioSources to the AudioListener to smoothly lerp an AudioLowPassFilter cutoff when occluded by walls; (2) assign gameplay priority tiers and cap concurrent voices per category; and (3) configure Unity AudioMixer Duck Volume on the Music group triggered by Dialogue and Warning SFX.'
       },
@@ -1219,6 +458,7 @@
         category: 'Progression & Pacing',
         title: 'Loot Gradient & Pity Timer',
         timing: 'polish',
+        blurb: 'Limit how long a player can go without a useful drop.',
         idea: 'Colour-coded rarity tiers let players judge loot value in a split second, while a hidden pity timer quietly boosts rare drop odds after a bad-luck streak so RNG never feels cruel.',
         prompt: 'Build a Unity C# ScriptableObject LootTable with colour-coded RarityTier definitions and a hidden PityTimer system. Track consecutive non-rare rolls per player/table, escalate rare drop probability smoothly past a soft-pity threshold, and guarantee a rare drop at hard pity before resetting the counter.'
       },
@@ -1227,6 +467,7 @@
         category: 'Progression & Pacing',
         title: 'Variable Ratio Rewards & Probability Fudging',
         timing: 'polish',
+        blurb: 'Balance surprise with protection against unlucky streaks.',
         idea: 'Unpredictable reward timing keeps loops engaging, while subtle player-friendly fudging—like packing ~35% of real HP into the final 20% of the health bar—creates memorable close-call moments without feeling rigged.',
         prompt: 'Create a Unity C# UI helper for a non-linear "clutch" health bar curve (mapping the final 35% of real HP into the last 20% of visual bar width via an AnimationCurve) and an optional hit-chance smoother that prevents statistically brutal miss streaks on high-probability (>80%) actions.'
       },
@@ -1235,6 +476,7 @@
         category: 'Progression & Pacing',
         title: 'Economy Faucets & Sinks',
         timing: 'early',
+        blurb: 'Keep currency useful by balancing income and spending.',
         idea: 'If your game only hands out gold ("faucets") without permanently removing it ("sinks" like repairs, crafting burns, or listing fees), currency quickly becomes meaningless. Tracking both from day one prevents hyperinflation.',
         prompt: 'Design a centralised Unity C# EconomyManager that routes all currency grants (faucets) and permanent spends (sinks) through typed EconomyTransaction structs with source/reason tags. Emit structured telemetry logs and an Editor summary window showing net currency flow per minute.'
       },
@@ -1243,6 +485,7 @@
         category: 'Progression & Pacing',
         title: 'Encumbrance',
         timing: 'early',
+        blurb: 'Make carrying weight a meaningful choice.',
         idea: 'Capping inventory by weight or slots with clear movement and stamina tiers forces interesting decisions between hoarding loot and staying nimble.',
         prompt: 'Implement a Unity C# EncumbranceSystem tied to our Inventory ScriptableObject. Calculate total carried weight against configurable threshold tiers (Light, Normal, Heavy, Overencumbered), returning movement-speed and stamina-regen multipliers cleanly via events rather than polling every frame.'
       },
@@ -1251,6 +494,7 @@
         category: 'Progression & Pacing',
         title: 'AI Director & Rubber Banding',
         timing: 'early',
+        blurb: 'Adapt pressure to the player’s recent performance.',
         idea: 'An AI Director monitors player health, ammo, and combat intensity to alternate tense spikes with breather moments. Optional subtle catch-up scaling keeps races or waves dramatic without feeling obviously fake.',
         prompt: 'Write a Unity C# AIDirector state machine (BuildUp -> Peak -> Relax) that tracks a decaying playerStress score based on damage taken, remaining ammo, and nearby enemies. Modulate enemy spawn cadence and supply drops accordingly, with optional gentle difficulty scaling clamped to invisible bounds.'
       },
@@ -1262,6 +506,7 @@
         title: 'Fixed Physics Timestep vs Frame Rate',
         timing: 'early',
         demoId: 'timestep',
+        blurb: 'See how a slow frame can let a projectile skip a wall.',
         idea: 'Tying physics directly to variable frame time causes high-refresh monitors to jump different heights and fast bullets to tunnel straight through walls during lag spikes. Stepping physics in FixedUpdate with Interpolation enabled keeps simulation rock-solid.',
         prompt: 'Audit and refactor this Unity movement/projectile script for deterministic physics: read player input in Update(), apply all Rigidbody forces/velocities strictly inside FixedUpdate() using Time.fixedDeltaTime, enable Rigidbody.interpolation = Interpolate for smooth rendering, and use ContinuousDynamic collision detection for fast projectiles.'
       },
@@ -1270,6 +515,7 @@
         category: 'Unity Guardrails',
         title: 'Object Pooling',
         timing: 'polish',
+        blurb: 'Reuse frequently spawned objects to reduce allocation spikes.',
         idea: 'Calling Instantiate and Destroy hundreds of times mid-combat triggers garbage-collection freezes right when the action peaks. Pre-allocating and recycling bullets, particles, and damage numbers eliminates those stutters.',
         prompt: 'Replace Instantiate/Destroy calls for bullets, VFX, and floating damage numbers with Unity\'s built-in UnityEngine.Pool.ObjectPool<T>. Pre-warm a configurable pool size on Awake, reset Rigidbody velocities and ParticleSystems cleanly on Get/Release, and guard against double-release bugs.'
       },
@@ -1278,6 +524,7 @@
         category: 'Unity Guardrails',
         title: 'Exposed Tuning Knobs (ScriptableObject Configs)',
         timing: 'polish',
+        blurb: 'Adjust game feel without editing a script.',
         idea: 'Hard-coding feel numbers forces you to re-prompt the AI every time a jump feels slightly too floaty. Grouping every feel constant into a ScriptableObject lets you tweak values live in Unity Play Mode.',
         prompt: 'Extract all magic numbers (jump height, coyote time, hitstop ms, gravity multipliers, camera damping) from this script into a dedicated [CreateAssetMenu] ScriptableObject config class organised with [Header] and [Range] attributes so I can tune game feel live in Unity Play Mode.'
       },
@@ -1286,6 +533,7 @@
         category: 'Unity Guardrails',
         title: 'Accessibility & Comfort Toggles',
         timing: 'polish',
+        blurb: 'Let players reduce flashes, shake and other effects.',
         idea: 'Intense screen shake, strobing hit flashes, and motion blur can cause discomfort or motion sickness for many players. Routing all intense visual effects through one settings asset makes comfort toggles effortless.',
         prompt: 'Create a Unity AccessibilitySettings ScriptableObject (persisted via PlayerPrefs/JSON) with toggles and sliders for screenShakeScale (0..1), disableHitFlash, disableImpactFrames, and disableMotionBlur. Wire our camera, combat VFX, and post-processing scripts to respect these settings immediately when changed.'
       },
@@ -1296,6 +544,7 @@
         category: 'Multiplayer & Netcode',
         title: 'Server Authority',
         timing: 'early',
+        blurb: 'Decide which game actions the server must validate.',
         idea: 'Rule one of multiplayer: never trust the client. Clients send raw inputs ("I pressed jump"), never final outcomes ("I am now at X, Y" or "I dealt 999 damage"), stopping trivial cheating and state desyncs.',
         prompt: 'Refactor this Unity multiplayer gameplay script to be strictly server-authoritative: have the client pack raw input structs and send them to the server (e.g. via ServerRpc / input tick), validate cooldowns, movement bounds, and damage exclusively on the server, and replicate authoritative state back via NetworkVariables or state snapshots.'
       },
@@ -1304,6 +553,7 @@
         category: 'Multiplayer & Netcode',
         title: 'Client-Side Prediction & Reconciliation (Optimistic UI)',
         timing: 'early',
+        blurb: 'Respond to local input before the server replies.',
         idea: 'Waiting for a round-trip to the server before your character moves feels like walking through mud. Simulating your own inputs immediately—then quietly rewinding and replaying if the server disagrees—keeps controls crisp.',
         prompt: 'Implement Client-Side Prediction and Server Reconciliation in Unity C#: run the exact same deterministic movement step on both client and server, buffer local inputs in a circular array tagged with tick numbers, and when an authoritative server state arrives that diverges beyond a small epsilon, snap to the server state and replay all unacknowledged buffered inputs.'
       },
@@ -1313,6 +563,7 @@
         title: 'Snapshot Interpolation',
         timing: 'early',
         demoId: 'interpolation',
+        blurb: 'Smooth remote movement between network updates.',
         idea: 'Network packets arrive in chunky, irregular bursts. Rendering remote players slightly in the past (typically 50–100 ms behind real time) lets your screen glide smoothly between two confirmed server updates instead of teleporting.',
         prompt: 'Write a Unity C# SnapshotInterpolator for remote NetworkObjects: store incoming timestamped server transforms in a small ring buffer, compute renderTime = serverTime - interpolationDelay (e.g. 0.1s), and smoothly Vector3.Lerp / Quaternion.Slerp between the two bracketing snapshots with graceful clamping if a packet arrives late.'
       },
@@ -1321,6 +572,7 @@
         category: 'Multiplayer & Netcode',
         title: 'Favour the Shooter (Lag Compensation)',
         timing: 'early',
+        blurb: 'Account for the delay between aiming and server validation.',
         idea: 'Under real internet latency, aiming directly at a moving enemy can miss because they already moved on the server. Rewinding server hitboxes to match what the shooter saw when they fired makes gunplay feel crisp and fair.',
         prompt: 'Implement server-side Lag Compensation ("favour the shooter") in Unity C#: record a rolling 300 ms history buffer of player hitbox transforms on the server each network tick. When a fire input arrives, rewind target collider bounds to the shooter\'s ping-adjusted timestamp (clamped to a max rewind cap), run the hit raycast, and restore transforms immediately.'
       },
@@ -1329,6 +581,7 @@
         category: 'Multiplayer & Netcode',
         title: 'Tick Rate, Interest Management & Rollback vs Delay',
         timing: 'early',
+        blurb: 'Choose what to synchronise and how often.',
         idea: 'Decouple how often the server simulates (e.g. 30–60 Hz) from monitor FPS, stop broadcasting distant objects players can\'t see, and pick Rollback (fighting/fast competitive) vs Server-Authoritative Prediction (FPS/action) before writing gameplay code.',
         prompt: 'Set up our Unity multiplayer architecture foundations: configure a fixed network simulation tick rate decoupled from render FPS, add spatial distance-based interest management (NetworkObject visibility culling so clients only receive updates for nearby entities), and document whether this genre should use Server-Authoritative Prediction or Rollback netcode.'
       },
@@ -1337,6 +590,7 @@
         category: 'Multiplayer & Netcode',
         title: 'Perceived Latency & Graceful Degradation',
         timing: 'polish',
+        blurb: 'Keep players informed while a network action is pending.',
         idea: 'How fast a game feels matters as much as raw ping. Playing local animation and audio feedback immediately on interaction—and handling brief packet loss with clean timeouts instead of freezing—keeps multiplayer feeling responsive.',
         prompt: 'Improve perceived latency and resilience in our Unity multiplayer client: trigger immediate local audio/animation feedback on non-destructive interactions while awaiting server confirmation (rolling back cleanly if rejected), and add connection-quality indicators plus graceful timeout/reconnection handling instead of soft-locking the game.'
       },
@@ -1345,21 +599,14 @@
         category: 'Multiplayer & Netcode',
         title: 'Liveness & Deadlock Freedom (Matchmaking & Lobbies)',
         timing: 'early',
+        blurb: 'Help a stalled lobby recover when a player drops out.',
         idea: 'In lobbies, ready-checks, and async loading, one disconnected player must never stall the whole room forever. Enforce strict timeouts on every state transition—and never apply strict distributed-systems linearisability locks to real-time player movement.',
         prompt: 'Harden our Unity multiplayer lobby and match-start state machine for liveness and deadlock freedom: give every async await, ready-check, and scene-load barrier a strict CancellationToken timeout with fallback progression if a peer drops. IMPORTANT: Do NOT apply strict distributed-systems linearisability locks to real-time gameplay movement; keep movement non-blocking via prediction/interpolation.'
       }
     ];
 
-    /* ==========================================================================
-       2. STATE & CLIPBOARD UTILITIES
-       ========================================================================== */
-    const state = {
-      search: '',
-      category: 'All',
-      timing: 'all',
-      bundle: new Set()
-    };
 
+    const state = { bundle: new Set() };
     function getUnityContextHeader() {
       const prepend = document.getElementById('ctxPrepend').checked;
       if (!prepend) return '';
@@ -1367,39 +614,6 @@
       const input = document.getElementById('ctxInput').value;
       const net = document.getElementById('ctxNetcode').value;
       return `[Unity Context: ${pipe} | ${input} | ${net} — C#]\n\n`;
-    }
-
-    function copyTextToClipboard(text) {
-      // Reliable clipboard copy that works in iframes, file://, and GitHub Pages
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.top = '-9999px';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch (e) {
-        ok = false;
-      }
-      document.body.removeChild(textarea);
-
-      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-    }
-
-    function flashCopyButton(btn, originalLabel) {
-      btn.classList.add('copied');
-      btn.textContent = '✓ Copied!';
-      clearTimeout(btn._copyTimer);
-      btn._copyTimer = setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.textContent = originalLabel;
-      }, 1800);
     }
 
     function buildBundleText() {
@@ -1411,136 +625,6 @@
       return `${header}Please apply the following Unity improvements cleanly and modularly:\n\n${body}`;
     }
 
-    /* ==========================================================================
-       3. RENDERING CARDS & FILTERS
-       ========================================================================== */
-    const cardsGrid = document.getElementById('cardsGrid');
-    const categoryPillsEl = document.getElementById('categoryPills');
-    const resultsCountEl = document.getElementById('resultsCount');
-
-    function renderCategoryPills() {
-      categoryPillsEl.innerHTML = '';
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'pill-btn' + (state.category === cat ? ' active' : '');
-        btn.textContent = cat;
-        btn.addEventListener('click', () => {
-          state.category = cat;
-          renderCategoryPills();
-          renderCards();
-        });
-        categoryPillsEl.appendChild(btn);
-      });
-    }
-
-    function getFilteredCards() {
-      const q = state.search.trim().toLowerCase();
-      return CARDS.filter(card => {
-        if (state.category !== 'All' && card.category !== state.category) return false;
-        if (state.timing !== 'all' && card.timing !== state.timing) return false;
-        if (q) {
-          const hay = `${card.title} ${card.category} ${card.idea} ${card.prompt}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
-
-    function updateBundleUI() {
-      const count = state.bundle.size;
-      const bar = document.getElementById('bundleBar');
-      document.getElementById('bundleCount').textContent = count;
-      bar.classList.toggle('visible', count > 0);
-    }
-
-    function renderCards() {
-      DemoManager.destroyAll();
-      const filtered = getFilteredCards();
-      resultsCountEl.textContent = `Showing ${filtered.length} of ${CARDS.length} concepts`;
-      cardsGrid.innerHTML = '';
-
-      if (filtered.length === 0) {
-        cardsGrid.innerHTML = `
-          <div class="empty-state">
-            <h3>No matching Unity concepts</h3>
-            <p>Try clearing your search term or switching category/timing filters.</p>
-          </div>`;
-        return;
-      }
-
-      filtered.forEach(card => {
-        const inBundle = state.bundle.has(card.id);
-        const article = document.createElement('article');
-        article.className = 'card' + (inBundle ? ' in-bundle' : '');
-        article.dataset.id = card.id;
-
-        const badgeClass = card.timing === 'polish' ? 'polish' : 'early';
-        const badgeLabel = card.timing === 'polish' ? 'Drop-in Polish' : 'Build Early';
-
-        article.innerHTML = `
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="card-meta-row">
-                <span class="card-category">${card.category}</span>
-                <span class="timing-badge ${badgeClass}">${badgeLabel}</span>
-              </div>
-              <h2 class="card-title">${card.title}</h2>
-            </div>
-            <button class="bundle-btn ${inBundle ? 'selected' : ''}" type="button">
-              ${inBundle ? '✓ In Bundle' : '+ Bundle'}
-            </button>
-          </div>
-          ${card.demoId ? `<div class="demo-box" data-demo="${card.demoId}"></div>` : ''}
-          <p class="card-idea">${card.idea}</p>
-          <div class="prompt-wrap">
-            <div class="prompt-header">
-              <span class="prompt-label">Unity LLM Prompt</span>
-              <button class="copy-btn" type="button">Copy</button>
-            </div>
-            <pre class="prompt-code"></pre>
-          </div>
-        `;
-
-        // Safely set prompt text
-        article.querySelector('.prompt-code').textContent = card.prompt;
-
-        // Bundle toggle
-        const bundleBtn = article.querySelector('.bundle-btn');
-        bundleBtn.addEventListener('click', () => {
-          if (state.bundle.has(card.id)) {
-            state.bundle.delete(card.id);
-            article.classList.remove('in-bundle');
-            bundleBtn.classList.remove('selected');
-            bundleBtn.textContent = '+ Bundle';
-          } else {
-            state.bundle.add(card.id);
-            article.classList.add('in-bundle');
-            bundleBtn.classList.add('selected');
-            bundleBtn.textContent = '✓ In Bundle';
-          }
-          updateBundleUI();
-        });
-
-        // Copy single prompt
-        const copyBtn = article.querySelector('.copy-btn');
-        copyBtn.addEventListener('click', () => {
-          const full = getUnityContextHeader() + card.prompt;
-          copyTextToClipboard(full);
-          flashCopyButton(copyBtn, 'Copy');
-        });
-
-        cardsGrid.appendChild(article);
-
-        if (card.demoId) {
-          const demoContainer = article.querySelector('.demo-box');
-          DemoManager.mount(card.demoId, demoContainer);
-        }
-      });
-    }
-
-    /* ==========================================================================
-       4. INTERACTIVE ANIMATED DEMOS MANAGER (9 LIVE DEMOS)
-       ========================================================================== */
     const DemoManager = (() => {
       const instances = [];
 
@@ -1557,51 +641,59 @@
           <div class="demo-controls">${controlsHtml}</div>
         `;
         const canvas = container.querySelector('canvas');
-        const wrap = container.querySelector('.demo-canvas-wrap');
-        const ctx = canvas.getContext('2d');
 
-        const inst = {
-          container,
-          canvas,
-          ctx,
-          width: 300,
-          height: 156,
-          visible: true,
-          rafId: null,
-          ro: null,
-          cleanup: null
-        };
-
-        function resize() {
-          const rect = wrap.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          inst.width = Math.max(100, rect.width);
-          inst.height = Math.max(100, rect.height);
-          canvas.width = Math.floor(inst.width * dpr);
-          canvas.height = Math.floor(inst.height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        resize();
-        inst.ro = new ResizeObserver(resize);
-        inst.ro.observe(wrap);
+        const ctx=canvas.getContext('2d');
+        const inst={container,canvas,ctx,width:384,height:160,visible:true};
+        canvas.width=768;
+        canvas.height=320;
+        ctx.scale(2,2);
         observer.observe(container);
-
-        const stepFn = initFn(inst, container);
-        let lastTime = performance.now();
-
-        function loop(now) {
-          const dt = Math.min((now - lastTime) / 1000, 0.05);
-          lastTime = now;
-          if (inst.visible) {
-            stepFn(dt, now / 1000);
-          }
-          inst.rafId = requestAnimationFrame(loop);
+        const step=initFn(inst,container);
+        const pause=document.createElement('button');
+        pause.id='pause';
+        container.querySelector('.demo-controls').append(pause);
+        let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let last=performance.now(), elapsed=0;
+        function setPaused(value) {
+          paused=value;
+          if(paused) inst.onPause?.();
+          pause.textContent=paused?'▶ Play':'Ⅱ Pause';
         }
-        inst.rafId = requestAnimationFrame(loop);
+        function syncButtons() {
+          container.querySelectorAll('.demo-btn:not(.action)').forEach(btn=>{
+            if(btn.id!=='replay') btn.setAttribute('aria-pressed',btn.classList.contains('active'));
+          });
+        }
+        syncButtons();
+        setPaused(paused);
+        pause.onclick=()=>setPaused(!paused);
+        container.onclick=e=>{
+          if(e.target.matches('.demo-btn')) {
+            setPaused(false);
+            syncButtons();
+          }
+        };
+        function loop(now) {
+          const dt=Math.min(.05,(now-last)/1000);
+          last=now;
+          if(inst.visible&&!paused) {
+            elapsed+=dt;
+            step(dt,elapsed);
+          }
+          inst.rafId=requestAnimationFrame(loop);
+        }
+        step(0,0);
         instances.push(inst);
+        inst.rafId=requestAnimationFrame(loop);
       }
 
+      function sprite(ctx,x,y,scale,step=0) {
+        ctx.save();
+        ctx.translate(Math.round(x),Math.round(y));
+        ctx.scale(scale,scale);
+        hero(ctx,0,0,step);
+        ctx.restore();
+      }
       function mount(demoId, container) {
         switch (demoId) {
           case 'camera': mountCameraDemo(container); break;
@@ -1620,21 +712,50 @@
         while (instances.length) {
           const inst = instances.pop();
           if (inst.rafId) cancelAnimationFrame(inst.rafId);
-          if (inst.ro) inst.ro.disconnect();
+
           observer.unobserve(inst.container);
           if (inst.cleanup) inst.cleanup();
         }
       }
 
       // ---- DEMO 1: Dynamic Camera Feel (Inertia & Look-Ahead) ----
+      function skyline(ctx,ground,scroll=0) {
+        const sky=ctx.createLinearGradient(0,0,0,ground);
+        sky.addColorStop(0,'#10142b');
+        sky.addColorStop(1,'#664476');
+        ctx.fillStyle=sky;
+        ctx.fillRect(0,0,384,ground);
+        for(let i=0;i<56;i++) {
+          ctx.fillStyle='#b1b6cf';
+          ctx.fillRect((i*47+384-Math.round(scroll*.08))%384,25+(i*37)%49,1,1);
+        }
+        for(let layer=1;layer<=2;layer++) {
+          const shift=Math.round(scroll*layer*.28);
+          for(let i=-7;i<25;i++) {
+            const x=i*24-shift;
+            const height=10+(i*i*17+layer*7)%(layer===1?48:29);
+            ctx.fillStyle=layer===1?'#393055':'#231f40';
+            ctx.fillRect(x,ground-height,22,height);
+            ctx.fillStyle=layer===1?'#ac769b':'#54889a';
+            for(let j=6;j<height;j+=9) ctx.fillRect(x+4,ground-j,4,2);
+          }
+        }
+        ctx.fillStyle='#69e4c4';
+        ctx.fillRect(0,ground,384,2);
+        for(let i=0;i<14;i++) {
+          ctx.fillStyle='#323250';
+          ctx.fillRect(i*32-(Math.round(scroll)%32+32)%32,ground+3,30,7);
+        }
+      }
+
       function mountCameraDemo(container) {
         let mode = 'cinemachine'; // 'rigid' | 'cinemachine'
         createCanvasDemo(
           container,
           `
-            <button class="demo-btn" data-mode="rigid">Rigid 2006 Camera</button>
-            <button class="demo-btn active" data-mode="cinemachine">Cinemachine Damped + Look-Ahead</button>
-            <span class="demo-tag">Live Demo</span>
+            <button class="demo-btn" data-mode="rigid">Locked camera</button>
+            <button class="demo-btn active" data-mode="cinemachine">Damping + look-ahead</button>
+            <span class="demo-tag"></span>
           `,
           (inst, el) => {
             const btns = el.querySelectorAll('[data-mode]');
@@ -1667,26 +788,8 @@
               ctx.fillStyle = '#070b14';
               ctx.fillRect(0, 0, w, h);
 
-              // World grid scrolling opposite camera
-              const cx = w / 2;
-              const cy = h / 2 + 8;
-              ctx.strokeStyle = '#1e293b';
-              ctx.lineWidth = 1;
-              const spacing = 36;
-              const offset = ((-camX) % spacing + spacing) % spacing;
-              for (let x = offset; x < w; x += spacing) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, h);
-                ctx.stroke();
-              }
-
-              // Ground line
-              ctx.strokeStyle = '#334155';
-              ctx.beginPath();
-              ctx.moveTo(0, cy + 20);
-              ctx.lineTo(w, cy + 20);
-              ctx.stroke();
+              const cx=w/2, cy=h/2+8;
+              skyline(ctx,cy+20,camX);
 
               // Camera framing box (centred on viewport)
               const boxW = w * 0.56;
@@ -1699,7 +802,7 @@
               // Player screen position
               const px = cx + (playerX - camX);
               ctx.fillStyle = '#22d3ee';
-              ctx.fillRect(px - 11, cy - 2, 22, 22);
+              sprite(ctx,px,cy+20,2,Math.floor(t*9)%2);
 
               // Look-ahead vector
               if (mode === 'cinemachine') {
@@ -1735,7 +838,7 @@
           `
             <button class="demo-btn active" id="btnContrast">Clean Value Contrast</button>
             <button class="demo-btn" id="btnBacklit">Backlit Silhouette Check</button>
-            <span class="demo-tag">Live Demo</span>
+            <span class="demo-tag"></span>
           `,
           (inst, el) => {
             const btnC = el.querySelector('#btnContrast');
@@ -1867,7 +970,7 @@
 
               if (phase === 'idle') {
                 autoTimer -= dt;
-                if (autoTimer <= 0) triggerStrike();
+                if (autoTimer <= 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) triggerStrike();
               } else if (phase === 'swing') {
                 phaseTimer += dt;
                 if (phaseTimer >= 0.11) {
@@ -1919,6 +1022,7 @@
               ctx.translate(sx, sy);
 
               const groundY = h - 28;
+              if(!isImpactInvert) skyline(ctx,groundY);
               ctx.strokeStyle = isImpactInvert ? '#090e1a' : '#334155';
               ctx.beginPath();
               ctx.moveTo(0, groundY);
@@ -1928,7 +1032,7 @@
               // Hero
               const heroX = w * 0.36;
               ctx.fillStyle = isImpactInvert ? '#090e1a' : '#22d3ee';
-              ctx.fillRect(heroX - 14, groundY - 40, 28, 40);
+              sprite(ctx,heroX,groundY,3,phase==="swing");
 
               // Sword arc
               let swordAngle = -0.8;
@@ -1944,7 +1048,7 @@
               ctx.restore();
 
               // Target dummy
-              const targetX = w * 0.56 + dummyX;
+              const targetX = heroX + 62 + dummyX;
               const isFlashing = opts.flash && (phase === 'hitstop' || (phase === 'recover' && phaseTimer < 0.06));
               ctx.fillStyle = isImpactInvert ? '#090e1a' : (isFlashing ? '#ffffff' : '#e879f9');
               ctx.fillRect(targetX - 16, groundY - 44, 32, 44);
@@ -2037,92 +1141,133 @@
                 const val = tr.fn(p);
                 const bx = leftPad + val * trackW;
                 ctx.fillStyle = tr.colour;
-                ctx.fillRect(bx - 8, y - 8, 16, 16);
+                for(let j=6;j>0;j--) {
+                  ctx.globalAlpha=(7-j)*.08;
+                  const prior=Math.max(0,(t-.028*j)/duration);
+                  ctx.fillRect(leftPad+tr.fn(Math.min(1,prior))*trackW-5,y-5,10,10);
+                }
+                ctx.globalAlpha=1;
+                sprite(ctx,bx,y+12,2,Math.floor(t*10)%2);
               });
             };
           }
         );
       }
 
-      // ---- DEMO 5: Coyote Time & Input Buffering ----
-      function mountCoyoteDemo(container) {
-        let slowMo = false;
-        createCanvasDemo(
-          container,
-          `
-            <button class="demo-btn" id="btnSlowMo">Slow-Mo (0.3x)</button>
-            <button class="demo-btn action" id="btnResetCoyote">Replay Jump</button>
-            <span class="demo-tag">Emerald: Coyote | Cyan: Buffer</span>
-          `,
-          (inst, el) => {
-            const btnS = el.querySelector('#btnSlowMo');
-            btnS.addEventListener('click', () => {
-              slowMo = !slowMo;
-              btnS.classList.toggle('active', slowMo);
-            });
 
-            let t = 0;
-            const cycleDur = 2.6;
-            el.querySelector('#btnResetCoyote').addEventListener('click', () => { t = 0; });
-
-            return (dt) => {
-              t = (t + dt * (slowMo ? 0.3 : 1)) % cycleDur;
-              const { ctx, width: w, height: h } = inst;
-              ctx.fillStyle = '#070b14';
-              ctx.fillRect(0, 0, w, h);
-
-              const floorY = h - 32;
-              const ledgeEnd = w * 0.42;
-              const rightStart = w * 0.68;
-
-              // Left platform
-              ctx.fillStyle = '#1e293b';
-              ctx.fillRect(0, floorY, ledgeEnd, 32);
-              // Right platform
-              ctx.fillRect(rightStart, floorY, w - rightStart, 32);
-
-              // Coyote zone glow (just past ledge)
-              ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
-              ctx.fillRect(ledgeEnd, floorY - 26, 28, 26);
-              ctx.strokeStyle = '#34d399';
-              ctx.strokeRect(ledgeEnd, floorY - 26, 28, 26);
-
-              // Input buffer zone glow (just above landing)
-              ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
-              ctx.fillRect(rightStart + 6, floorY - 34, 34, 34);
-              ctx.strokeStyle = '#22d3ee';
-              ctx.strokeRect(rightStart + 6, floorY - 34, 34, 34);
-
-              // Runner motion
-              let px, py, status = 'Running toward ledge...';
-              if (t < 0.75) {
-                const u = t / 0.75;
-                px = 20 + u * (ledgeEnd + 16 - 20);
-                py = floorY;
-                if (px > ledgeEnd) status = 'COYOTE WINDOW (120ms): Late jump still succeeds!';
-              } else if (t < 1.55) {
-                const u = (t - 0.75) / 0.8;
-                px = (ledgeEnd + 16) + u * (rightStart + 20 - (ledgeEnd + 16));
-                py = floorY - Math.sin(u * Math.PI) * 58;
-                if (u > 0.78) status = 'INPUT BUFFER (120ms): Early jump queued!';
-                else status = 'Mid-air jump arc';
-              } else {
-                const u = (t - 1.55) / 1.05;
-                px = (rightStart + 20) + u * (w - (rightStart + 20) - 20);
-                py = floorY - Math.sin(Math.min(1, u * 1.8) * Math.PI) * 34;
-                status = 'Buffered jump fired on frame 1 of landing!';
-              }
-
-              // Runner
-              ctx.fillStyle = '#f8fafc';
-              ctx.fillRect(px - 8, py - 20, 16, 20);
-
-              ctx.fillStyle = '#cbd5e1';
-              ctx.font = '11px monospace';
-              ctx.fillText(status, 10, 18);
-            };
+      // Pixel art is drawn on a 240 × 100 grid, then scaled without smoothing.
+      function hero(ctx,x,y,step=0) {
+        const palette=['','#161731','#fff6d9','#66f6ca','#208fa0','#ff775f'];
+        const rows=['  11    11','  13111131','  13333331',' 1332222331',' 1311111111',' 1411211211','  14111111','1155555551','551344431','  1333341','  1444441',step?' 11   111':'  111 111'];
+        rows.forEach((row,j)=>[...row].forEach((c,i)=>{
+          if(c!==' ') {
+            ctx.fillStyle=palette[c];
+            ctx.fillRect(Math.round(x)-5+i,Math.round(y)-12+j,1,1);
           }
-        );
+        }));
+      }
+
+      function mountCoyoteDemo(container) {
+        let slow=false, grace=true, t=1.36;
+        createCanvasDemo(container,`
+          <button class="demo-btn active" id="grace">Coyote time on</button>
+          <button class="demo-btn" id="slow">Slow motion</button>
+          <button class="demo-btn" id="replay">↻ Replay</button>`,(inst,el)=>{
+          el.querySelector('#grace').onclick=e=>{
+            grace=!grace;
+            e.target.classList.toggle('active',grace);
+            e.target.textContent=grace?'Coyote time on':'Coyote time off';
+            t=.45;
+          };
+          el.querySelector('#slow').onclick=e=>{
+            slow=!slow;
+            e.target.classList.toggle('active',slow);
+          };
+          el.querySelector('#replay').onclick=()=>t=0;
+          const {ctx}=inst;
+          ctx.imageSmoothingEnabled=false;
+          const scene=document.createElement('canvas');
+          scene.width=240;
+          scene.height=100;
+          const g=scene.getContext('2d');
+          function rect(x,y,w,h,c) {
+            g.fillStyle=c;
+            g.fillRect(Math.floor(x),Math.floor(y),w,h);
+          }
+          function tree(x,y,s,c) {
+            rect(x-s,y-10*s,2*s,10*s,c);
+            for(let j=0;j<4;j++) rect(x-(j+1)*s,y-(15-j*3)*s,2*(j+1)*s,4*s,c);
+          }
+          function island(x,w) {
+            rect(x,75,w,25,'#201933');
+            for(let i=0;i<w;i+=4) {
+              const n=(i*17+11)%13;
+              rect(x+i,78,4,4+n,'#44315d');
+              rect(x+i,77,3,n,'#765084');
+              rect(x+i,75,4,3+n%4,'#147272');
+              rect(x+i,74,4,2+n%3,'#46cd94');
+              rect(x+i,73,4,2,'#b1f79b');
+              if(n<5) rect(x+i,70+n%3,1,4,'#78e299');
+              if(n===1) rect(x+i-1,69,3,2,'#ffbf69');
+            }
+          }
+          let clock=0;
+          return dt=>{
+            clock+=dt;
+            t=(t+dt*(slow ? .25 : 1))%3.2;
+            const sky=g.createLinearGradient(0,0,0,76);
+            ['#302958','#85519a','#ea8097','#ffbf88'].forEach((c,i)=>sky.addColorStop(i/3,c));
+            rect(0,0,240,100,sky);
+            for(let i=1;i<53;i++) rect(i*37%240,i*i%39,1,1,Math.sin(clock*2+i)>.5?'#ffefcc':'#bd95cc');
+            for(let i=-15;i<=15;i++) {
+              const r=Math.round(Math.sqrt(225-i*i));
+              if(i<5||i%3) rect(173-r,32+i,r*2,1,'#ffe4a1');
+            }
+            for(let i=0;i<12;i++) {
+              const x=(i*79+clock*2)%300-50, y=19+i*29%29;
+              rect(x,y,28,2,'#f9a5aa88');
+              rect(x+8,y-2,11,2,'#ffd0b988');
+            }
+            for(let i=0;i<240;i+=2) {
+              const y=50+Math.sin(i*.057)*10+Math.sin(i*.19)*3;
+              rect(i,y,2,70,'#865383');
+              rect(i,63+Math.cos(i*.075)*9,2,60,'#503765');
+            }
+            for(let i=0;i<39;i++) tree(i*7,82+i%5*2,1+i%2,'#3b3057');
+            tree(10,76,4,'#201e41');
+            tree(28,76,2,'#242044');
+            tree(228,76,3,'#201e41');
+            island(0,88);
+            island(148,92);
+            rect(194,48,2,25,'#39213a');
+            rect(196,49,12,7,'#ff664e');
+            rect(208,50+Math.round(Math.sin(clock*5)),4,5,'#ff9a63');
+            rect(88,72,10,4,'#68f9c1aa');
+            const x=16+t*80, u=(t-1)/.8;
+            // Walk off at 0.9 s, press jump at 1 s, then queue another 100 ms before landing.
+            const queued=(t-1.8)/.6;
+            let y=73;
+            if(t>=.9) y+=180*(t-.9)**2;
+            if(grace && t>=1) y=73-136*u*Math.max(0,1-u)+2*Math.max(0,1-u);
+            if(grace && t>=1.8) y=73-80*queued*Math.max(0,1-queued);
+            if(grace) {
+              for(let i=0;i<=16;i++) {
+                const p=i/16;
+                rect(96+p*64,73-136*p*(1-p),1,1,'#fff1b6');
+              }
+            }
+            if(y<104) hero(g,x,y,Math.floor(t*10)%2);
+
+            ctx.drawImage(scene,0,0,inst.width,inst.height);
+            const label=t<.9?'Approaching edge':t<1?'Off edge':!grace?'Jump missed':t<1.7?
+              'Jump accepted · 100 ms late':t<1.8?'Second jump queued':t<2.4?'Buffered jump fired':'Landed';
+            ctx.fillStyle='#17182ede';
+            ctx.fillRect(10,10,213,25);
+            ctx.fillStyle='#fff4df';
+            ctx.font='bold 12px monospace';
+            ctx.fillText(label,19,27);
+          };
+        });
       }
 
       // ---- DEMO 6: Asymmetric Gravity & Variable Jump Height ----
@@ -2153,6 +1298,7 @@
 
               const floorY = h - 24;
               const midX = w / 2;
+              skyline(ctx,floorY);
 
               // Divider
               ctx.strokeStyle = '#1e293b';
@@ -2189,12 +1335,12 @@
 
               // Draw actors
               ctx.fillStyle = '#94a3b8';
-              ctx.fillRect(midX * 0.5 - 10, floorY - 20 - y1, 20, 20);
+              sprite(ctx,midX*.5,floorY-y1,2);
               ctx.font = '11px monospace';
               ctx.fillText('Newtonian (Floaty)', 10, 18);
 
               ctx.fillStyle = '#22d3ee';
-              ctx.fillRect(midX + midX * 0.5 - 10, floorY - 20 - y2, 20, 20);
+              sprite(ctx,midX*1.5,floorY-y2,2);
               ctx.fillText('Asymmetric 1.9x Fall', midX + 10, 18);
             };
           }
@@ -2268,7 +1414,11 @@
 
             el.querySelector('#btnPlayFlat').addEventListener('click', () => triggerBurst(false));
             el.querySelector('#btnPlayRand').addEventListener('click', () => triggerBurst(true));
-            inst.cleanup = () => timers.forEach(clearTimeout);
+            inst.onPause=()=>timers.forEach(clearTimeout);
+            inst.cleanup=()=>{
+              inst.onPause();
+              if(audioCtx) audioCtx.close();
+            };
 
             return (dt) => {
               const { ctx, width: w, height: h } = inst;
@@ -2321,7 +1471,7 @@
               const wallX = w * 0.62;
               const speed = 190;
 
-              // Simulate a 160ms frame hitch when triggered near wall
+              // Simulate a 220ms frame hitch when triggered near wall
               let simDt = dt;
               if (spikePending && xVar > wallX - 28 && xVar < wallX) {
                 simDt = 0.22;
@@ -2480,82 +1630,187 @@
 
               ctx.fillStyle = '#94a3b8';
               ctx.font = '11px monospace';
-              ctx.fillText('Ghost: Server | Red Dots: 10Hz Packets | Solid: Rendered', 10, 18);
+              ctx.fillText('Ghost: server · Dots: packets · Solid: rendered', 10, 18);
             };
           }
         );
       }
 
-      return { mount, destroyAll };
+
+      return { mount, destroyAll, hero };
     })();
 
-    /* ==========================================================================
-       5. EVENT WIRING (SEARCH, TIMING, BUNDLE BAR, MODAL)
-       ========================================================================== */
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderCards();
-    });
-
-    document.querySelectorAll('[data-timing]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.timing = btn.dataset.timing;
-        document.querySelectorAll('[data-timing]').forEach(b => {
-          b.classList.remove('active', 'active-polish', 'active-early');
-        });
-        if (state.timing === 'polish') btn.classList.add('active-polish');
-        else if (state.timing === 'early') btn.classList.add('active-early');
-        else btn.classList.add('active');
-        renderCards();
+    function drawIcon(canvas,index) {
+      const patterns=[
+        [0,60,66,153,153,66,60,0],
+        [3,7,14,92,56,28,40,64],
+        [8,28,62,8,8,0,28,62],
+        [15,9,9,9,57,55,6,0],
+        [126,255,255,24,255,126,126,0],
+        [66,102,60,24,60,102,66,0],
+        [24,24,24,126,66,66,231,231]
+      ];
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle=['#b79aff','#ff8079','#63efc0','#81caff','#ffcb71','#e892db','#83e1ff'][index];
+      patterns[index].forEach((bits,y)=>{
+        for(let x=0;x<8;x++) if(bits&(128>>x)) ctx.fillRect(2*x,2*y,2,2);
       });
-    });
-
-    // Bundle bar actions
-    const copyBundleBtn = document.getElementById('copyBundleBtn');
-    copyBundleBtn.addEventListener('click', () => {
-      copyTextToClipboard(buildBundleText());
-      flashCopyButton(copyBundleBtn, 'Copy Bundle Prompt');
-    });
-
-    document.getElementById('clearBundleBtn').addEventListener('click', () => {
+    }
+    const $ = id => document.getElementById(id);
+    const lessons = {
+      coyote:['Coyote time','Jump 100 ms after leaving the ledge. Turn off coyote time to see the miss. With it on, a second tap just before landing queues another jump.'],
+      gravity:['Jump gravity','Compare the two landings. Tap instead of holding to cut the second jump short.'],
+      hitstop:['Hitstop','Strike the target. Turn off the freeze, flash or shake to see what gives the hit its weight.'],
+      easing:['Easing curves','Same distance, same duration. Watch which racer overshoots the finish line.'],
+      camera:['Camera follow','Switch between a locked camera and one that eases into a turn. Watch the background as the runner reverses.'],
+      silhouette:['Silhouettes','Try backlighting the scene. Can you still pick out the character without colour cues?'],
+      audio:['Footstep pitch','Play both sets of steps. Listen for the repeated sample and watch the pitch of each step.'],
+      timestep:['Physics ticks','Trigger a lag spike and compare how each simulation handles a thin wall.'],
+      interpolation:['Interpolation','Turn on jitter. Compare the latest packet with motion smoothed by a short delay.']
+    };
+    const demos = Object.keys(lessons).map(key=>CARDS.find(c=>c.demoId===key));
+    let current=0;
+    function showDemo(i) {
+      current=(i+demos.length)%demos.length;
+      const key=demos[current].demoId;
+      [$('title').textContent,$('tip').textContent]=lessons[key];
+      $('position').textContent='0'+(current+1)+' / 09';
+      DemoManager.destroyAll();
+      DemoManager.mount(key,$('stage'));
+      $('stage').querySelector('canvas').setAttribute('aria-label',$('tip').textContent);
+    }
+    $('prev').onclick=()=>showDemo(current-1);
+    $('next').onclick=()=>showDemo(current+1);
+    $('settings').onclick=()=>$('config').showModal();
+    $('bundle').onclick=()=>{
+      $('preview').textContent=state.bundle.size?buildBundleText():'Open a concept and choose “Add to bundle” to combine prompts.';
+      $('clear').disabled=$('copyAll').disabled=!state.bundle.size;
+      $('collection').showModal();
+    };
+    $('clear').onclick=()=>{
       state.bundle.clear();
-      updateBundleUI();
-      renderCards();
-    });
+      updateBundle();
+      $('collection').close();
+    };
+    $('copyAll').onclick=e=>copy(e.target,buildBundleText());
 
-    // Modal
-    const bundleModal = document.getElementById('bundleModal');
-    const modalPreviewText = document.getElementById('modalPreviewText');
-    const modalCopyBtn = document.getElementById('modalCopyBtn');
-
-    function closeModal() {
-      bundleModal.classList.remove('open');
+    async function copy(button,text) {
+      button.disabled=true;
+      const before=button.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent='Copied ✓';
+      } catch {
+        const area=document.createElement('textarea');
+        area.value=text;
+        button.parentElement.append(area);
+        area.select();
+        let ok=false;
+        try { ok=document.execCommand('copy'); } catch {}
+        button.textContent=ok?'Copied ✓':'Select and copy manually';
+        if(ok) area.remove();
+        else area.onblur=()=>area.remove();
+      }
+      setTimeout(()=>{button.textContent=before;button.disabled=false},1600);
     }
 
-    document.getElementById('previewBundleBtn').addEventListener('click', () => {
-      modalPreviewText.textContent = buildBundleText();
-      bundleModal.classList.add('open');
-    });
+    function updateBundle() {
+      $('bundle').textContent='Bundle ('+state.bundle.size+')';
+      $('bundle').classList.toggle('active',!!state.bundle.size);
+      document.querySelectorAll('[data-bundle]').forEach(button=>{
+        const added=state.bundle.has(button.dataset.bundle);
+        button.textContent=added?'Remove from bundle':'+ Add to bundle';
+        button.setAttribute('aria-pressed',added);
+      });
+    }
 
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('closeModalFooterBtn').addEventListener('click', closeModal);
-    bundleModal.addEventListener('click', (e) => {
-      if (e.target === bundleModal) closeModal();
+    function resetFilters() {
+      $('search').value=$('timing').value='';
+      $('category').value='All';
+      $('only').setAttribute('aria-pressed','false');
+      render();
+    }
+    function render() {
+      const q=$('search').value.trim().toLowerCase();
+      const stage=$('timing').value;
+      const category=$('category').value;
+      const only=$('only').getAttribute('aria-pressed')==='true';
+      const matches=CARDS.filter(c=>(!only||c.demoId)&&(!stage||stage===c.timing)&&
+        [c.title,c.category,c.idea,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
+      const list=matches.filter(c=>category==='All'||c.category===category);
+      $('count').textContent=list.length+' / '+CARDS.length;
+      [...$('categories').children].forEach((b,i)=>{
+        const cat=CATEGORIES[i];
+        b.classList.toggle('active',category===cat);
+        b.setAttribute('aria-pressed',category===cat);
+        b.lastChild.textContent=matches.filter(c=>cat==='All'||c.category===cat).length;
+      });
+      $('cards').replaceChildren();
+      if(!list.length) {
+        $('cards').innerHTML='<p>No concepts match these filters.</p><button id="reset">Clear filters</button>';
+        $('reset').onclick=resetFilters;
+      }
+      for(const c of list) {
+        const item=document.createElement('article');
+        item.id=c.id;
+        item.innerHTML=`<details>
+          <summary>
+            <canvas width="16" height="16" class="icon" aria-hidden="true"></canvas>
+            <div>
+              <span class="meta ${c.timing}">${c.timing==='early'?'Build early':'Polish'}${c.demoId?'<span class="live">▶ Demo</span>':''}</span>
+              <h3>${c.title}</h3><p>${c.blurb}</p>
+            </div>
+          </summary>
+          <div class="content">
+            <p>${c.idea}</p>
+            <pre></pre>
+            <div class="actions">
+              <button class="primary">Copy prompt</button>
+              <button data-bundle="${c.id}"></button>
+              ${c.demoId?'<button class="watch">▶ Play demo</button>':''}
+            </div>
+          </div>
+        </details>`;
+        item.querySelector('pre').textContent=c.prompt;
+        item.querySelector('.primary').onclick=e=>copy(e.target,getUnityContextHeader()+c.prompt);
+        item.querySelector('[data-bundle]').onclick=()=>{
+          if(state.bundle.has(c.id)) state.bundle.delete(c.id);
+          else state.bundle.add(c.id);
+          updateBundle();
+        };
+        if(c.demoId) item.querySelector('.watch').onclick=()=>{
+          showDemo(demos.indexOf(c));
+          $('read').focus();
+          $('feature').scrollIntoView({block:'center'});
+        };
+        drawIcon(item.querySelector('canvas'),CATEGORIES.indexOf(c.category)-1);
+        $('cards').append(item);
+      }
+      updateBundle();
+    }
+    $('read').onclick=()=>{
+      const id=demos[current].id;
+      if(!$(id)) resetFilters();
+      $(id).querySelector('details').open=true;
+      $(id).querySelector('summary').focus();
+      $(id).scrollIntoView({block:'start'});
+    };
+    CATEGORIES.forEach(cat=>{
+      $('category').add(new Option(cat==='All'?'All categories':cat,cat));
+      const button=document.createElement('button');
+      button.textContent=cat==='All'?'All concepts':cat;
+      button.append(document.createElement('span'));
+      button.onclick=()=>{$('category').value=cat;render()};
+      $('categories').append(button);
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && bundleModal.classList.contains('open')) closeModal();
-    });
-
-    modalCopyBtn.addEventListener('click', () => {
-      copyTextToClipboard(buildBundleText());
-      flashCopyButton(modalCopyBtn, 'Copy Full Bundle');
-    });
-
-    // Initial render
-    window.addEventListener('load', () => {
-      renderCategoryPills();
-      renderCards();
-    });
+    $('only').onclick=e=>{
+      e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');
+      render();
+    };
+    $('search').oninput=$('category').onchange=$('timing').onchange=render;
+    DemoManager.hero($('logo').getContext('2d'),8,14);
+    showDemo(0);
+    render();
   </script>
 </body>
 </html>

@@ -52,13 +52,14 @@ nav button { display:flex; justify-content:space-between; color:var(--muted); ba
 nav button.active { color:var(--mint); background:#193436 }
 nav span { font:13px monospace; align-self:center }
 article { border:1px solid var(--line); background:var(--panel); border-radius:13px; margin-bottom:12px; overflow:hidden }
-summary { display:flex; gap:16px; align-items:center; padding:20px; list-style:none }
+summary { display:flex; gap:16px; align-items:center; padding:14px; list-style:none }
 summary::-webkit-details-marker { display:none }
 summary::after { content:'+'; color:var(--muted); font:24px monospace; margin-left:auto }
 details[open] summary::after { content:'−' }
 h3 { font-size:18px; line-height:1.3; letter-spacing:-.4px }
 summary p { font-weight:400; font-size:14px; margin-top:4px }
-.icon { border-radius:10px; flex:none; width:92px }
+.scene { border-radius:10px; flex:none; width:29%; max-width:192px }
+summary strong { color:#dbe0f6; font-weight:600 }
 .meta { color:var(--gold); font-size:11px; display:block; margin-bottom:4px }
 .polish { color:#c1acf9 }
 .live { margin-left:12px; color:var(--mint) }
@@ -93,7 +94,9 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
   #tip { font-size:14px }
   .label { font-size:10px }
   summary { padding:14px; gap:10px; align-items:start }
-  .icon { width:54px }
+  summary { flex-wrap:wrap }
+  .scene { width:100%; max-width:320px; height:auto; margin:auto }
+  summary div { width:86% }
   #demo { padding:12px }
   h3 { font-size:16px }
   .content { padding:0 14px 16px }
@@ -198,7 +201,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "After missing a jump, you want another go while the timing is fresh. Put the checkpoint near the challenge and skip the speech you already heard.",
         prompt: "Add a single Retry action to the Unity failure screen. Restore the last safe checkpoint, reset enemies, hazards, camera and temporary effects, and skip previously seen intros. Preserve earned unlocks without duplicating rewards. Ignore repeated presses during the reset and restore control only when the scene is ready.",
         test: "Fail twice and press Retry rapidly. Do you return to the same safe spot with no repeated speech or extra rewards?",
-        art: "M9 12A12 12 0 1 1 10 23M9 5V12H16M18 11L26 16L18 21Z"
+        when: "players spend more time getting back to a challenge than trying it.",
       },
       {
         id: "saves",
@@ -209,7 +212,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A power cut during an autosave shouldn’t cost an evening’s progress. Keep a working copy until its replacement is ready and tell the player if saving fails.",
         prompt: "Adapt my Unity save system to write versioned snapshots using the target platform’s supported storage. Validate a new snapshot before switching to it, keep a last-known-good backup and recover from an incomplete write. Serialise overlapping saves. Show saving, saved and failed states accurately. Test interrupted writes and full storage with disposable saves.",
         test: "Interrupt a save in a test profile. Can you still load the previous checkpoint without losing the original file?",
-        art: "M6 4H29L34 9V28H6ZM12 4V13H26V4M12 28V18H28V28M20 7V10"
+        when: "quitting during an autosave could cost players their progress.",
       },
       {
         id: "resume",
@@ -220,7 +223,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "After a week away, “Slot 3” tells you very little. A picture of the harbour and “Find the ferry captain” put you straight back in the story.",
         prompt: "Build a Unity Continue panel from the most recent valid save. Show its location, last played time, small screenshot and current objective. Capture these together at the checkpoint. Provide a fallback image for older saves and disable Continue with a clear reason if nothing can be loaded.",
         test: "Ask someone to choose between two saves. Can they tell where they’ll appear and what to do next?",
-        art: "M4 5H36V27H4ZM4 23L13 14L21 21L26 16L36 25M25 10H28V13H25Z"
+        when: "players come back after a break and can’t remember their next goal.",
       },
       {
         id: "controls",
@@ -231,7 +234,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "Pick up a controller and “Press E” should become the right button. Plugging it in or brushing a stick shouldn’t make the hints flicker.",
         prompt: "Use my Unity input setup to drive tutorial and menu hints from the player’s actual action bindings. Switch glyphs on meaningful device input, ignore stick drift, handle disconnection and show text if an icon is missing. Support rebinding with conflict resolution, cancellation, reset and saved overrides.",
         test: "Rebind Jump, unplug the controller and open the tutorial. Does it show the new key?",
-        art: "M9 8H31L36 24L31 26L25 20H15L9 26L4 24ZM10 14H16M13 11V17M25 15H26M29 12H30"
+        when: "the tutorial still says “Press E” after someone picks up a controller.",
       },
       {
         id: "menus",
@@ -242,7 +245,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "If you inspect the 40th sword in a shop, Back should return to that sword. Starting again at the top turns shopping into a chore.",
         prompt: "Add focus restoration to my Unity menus. Store a stable item ID and scroll position per screen. On Back, wait for layout, restore the selection and keep it visible. If the item is gone, focus the nearest valid neighbour. Support full keyboard and controller navigation with a visible focus indicator.",
         test: "Using only a controller, inspect an item far down a list, sell it and go back. Is a nearby item selected?",
-        art: "M5 5H35V27H5ZM11 10H24M9 14H27V20H9ZM11 24H24M31 10V18"
+        when: "leaving an item page sends players back to the top of a long list.",
       },
       {
         id: "pacing",
@@ -253,7 +256,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "Two games can draw the same number of pictures in a second. If several pictures arrive in a rush after a pause, a smooth camera pan still looks jerky.",
         prompt: "Profile a repeatable camera pan in a Unity player build on the target device. Record frame times and long frames alongside average FPS. Identify the largest recurring spike in the CPU or GPU timeline, fix its cause and repeat the same pan. Recommend a sustainable frame cap and display sync settings for that device.",
         test: "Pan past a row of evenly spaced posts. Do they slide past at a steady rhythm, including when new scenery loads?",
-        art: "M4 6H36M5 10V16M12 10V16M19 10V16M26 10V16M33 10V16M5 22V28M8 22V28M11 22V28M26 22V28M33 22V28",
+        when: "the camera stutters even though the frame rate looks healthy.",
         demoId: "pacing"
       },
       {
@@ -265,7 +268,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A red circle on a green floor can be hard to spot. Give it a distinct outline or pattern too. A speaker name and a caption can carry a warning when the sound is off.",
         prompt: "Make Unity menus and subtitles scalable with wrapping and safe margins. Add adjustable caption size, contrast and background opacity, speaker labels and captions for important sounds. Pair colour cues with shapes or text. Save preferences and test the largest size with long translations and narrow screens.",
         test: "Sit farther away, mute the sound and enlarge the text. Can you follow a conversation and spot a warning without clipping?",
-        art: "M4 5H36V23H20L14 28V23H4ZM9 12H16M20 12H31M9 17H22M26 17H31"
+        when: "players have to lean forward to read dialogue or spot a warning.",
       },
       {
         id: "safe-settings",
@@ -276,7 +279,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A new resolution might make the confirmation button impossible to reach. Let the old picture come back automatically if the player doesn’t confirm.",
         prompt: "Add a Unity settings preview with live brightness and audio feedback. Keep the last confirmed display mode, show a Keep or Revert dialog with a 15-second unscaled countdown and restore on timeout or cancellation. Persist only confirmed modes and recover safely on relaunch. Hide unsupported settings per platform.",
         test: "Pause the game, change resolution and leave the countdown alone. Does the previous picture return on time?",
-        art: "M4 5H36V22H4ZM20 22V27M13 27H27M15 13L19 17L26 10"
+        when: "a bad display choice can leave players staring at a blank screen.",
       },
       {
         id: "occlusion",
@@ -287,7 +290,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A pillar between you and the camera can hide the exact moment you need to dodge. Fade that pillar while it blocks your view, then bring it back as you pass.",
         prompt: "In my Unity camera rig, detect scenery between the camera and the player’s head and torso. Fade only the blocking renderers with a compatible shader and restore them smoothly on exit or disable. Keep walls solid and prevent camera clipping with a collision probe. Avoid changing shared materials or revealing hidden rooms.",
         test: "Walk behind two overlapping pillars, then back against a wall. Can you see the hero without seeing through the level?",
-        art: "M4 27V6H12V27M28 27V6H36V27M16 27V18H24V27M18 11H22V15H18Z",
+        when: "a wall or pillar hides the hero just as the player needs to dodge.",
         demoId: "occlusion"
       },
       {
@@ -299,7 +302,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "When two objects are close, a tiny movement can switch the target just as you press the button. Keep the highlight steady until the player clearly aims elsewhere.",
         prompt: "Create a Unity interaction selector that ranks in-range visible objects by aim and distance. Keep the current target until a challenger wins by a tunable margin. Use one selection for the outline, action label and button press. Recheck range and visibility before acting and clear unavailable targets without activating a substitute.",
         test: "Stand between a pickup and a door. Nudge the aim, then press Use. Does the highlighted action happen every time?",
-        art: "M5 12V5H12M28 5H35V12M35 20V27H28M12 27H5V20M15 11L27 17L22 19L19 24Z",
+        when: "players keep opening a door when they meant to grab the key beside it.",
         demoId: "targeting"
       },
       {
@@ -311,7 +314,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A boot leaves a print in mud, kicks up dust on gravel and sends ripples across a puddle. When the sound and splash land together, the character feels connected to the ground.",
         prompt: "Use Unity foot contact events to sample the surface beneath each planted foot. Map terrain layers or collider materials to sound and pooled effects for mud, gravel and water. Align footprints to the slope, vary intensity by speed, cap active marks and avoid duplicate effects during animation blends or while airborne.",
         test: "Cross from gravel into water and jump. Do the sounds and effects change under the right foot and stop in mid-air?",
-        art: "M4 23Q8 19 12 23T20 23T28 23T36 23M20 4Q9 17 20 18Q31 17 20 4ZM6 9L10 14M34 9L30 14"
+        when: "running through a puddle feels exactly like running on dry stone.",
       },
       {
         id: "feedback",
@@ -322,7 +325,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "Try to heal with an empty bag and the empty slot can pulse with “No potions left”. The player knows the button worked and what’s missing.",
         prompt: "Have my Unity action checks return a reason when an action is blocked. Map each reason to a brief localised hint beside the relevant control, such as no potions or time remaining. Pair it with optional sound and a reduced-motion alternative. Rate-limit repeated feedback and never consume resources on failure.",
         test: "Try to heal with no potions, then with a potion during cooldown. Can you tell the two reasons apart?",
-        art: "M6 8H34V28H6ZM14 8V4H26V8M20 12V19M20 23V24"
+        when: "players press a button and can’t tell why nothing happened.",
       },
       // ---------------- CATEGORY 1: Visuals & Camera ----------------
       {
@@ -331,7 +334,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'PBR Material Imperfections',
 
         title: "Weathered materials",
-        art: "M6 23L21 8L30 6L28 14L13 28ZM9 20L16 27M16 20L25 11M21 19L23 21",
+        when: "metal, leather and stone all look like shiny plastic.",
         timing: 'polish',
         blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
         idea: "A sword looks freshly moulded when every part shines equally. Let the grip darken with use and the blade catch the light along its worn edge.",
@@ -344,7 +347,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Baked AO, HDR Lighting & Contact Shadows',
 
         title: "Light and contact shadows",
-        art: "M5 26H35M12 24V12H27V24ZM12 12L18 7H33L27 12M33 7V19L27 24M12 12L27 24",
+        when: "objects look like they’re floating just above the floor.",
         timing: 'early',
         blurb: 'Anchor props to the ground without rendering every shadow in real time.',
         idea: "A crate can look like it floats if the floor beneath it is too bright. A soft shadow at the base sells its weight, even when the room lighting is calculated ahead of time.",
@@ -357,7 +360,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Physics-Driven World Reactivity',
 
         title: "Objects that react",
-        art: "M16 28Q16 16 30 7Q30 17 19 18M16 23Q6 22 7 12Q16 14 16 23M4 6H17M9 10H19",
+        when: "players brush past plants or props and nothing moves.",
         timing: 'early',
         blurb: 'Make nearby objects respond when the player passes.',
         idea: "A bush that bends as you brush past tells you how close you came. Let it spring back gently so it feels like a plant rather than a switch.",
@@ -370,7 +373,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Dynamic Camera Feel (Inertia & Look-Ahead)',
 
         title: "Camera follow",
-        art: "M5 10H26V25H5ZM26 15L35 10V25L26 20M10 6H19",
+        when: "the camera jerks at every turn or hides the path ahead.",
         timing: 'polish',
         demoId: 'camera',
         blurb: 'Soften sudden turns while keeping the path ahead in view.',
@@ -384,7 +387,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Value Hierarchy & Silhouette Readability',
 
         title: "Readable silhouettes",
-        art: "M4 26L10 12L16 26ZM23 26V13L20 6L28 11L36 6L33 13V26ZM10 6V8",
+        when: "players lose sight of their character against busy scenery.",
         timing: 'early',
         demoId: 'silhouette',
         blurb: 'Keep the player visible against a busy background.',
@@ -398,7 +401,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Texel Density Consistency',
 
         title: "Consistent texture detail",
-        art: "M6 5H34V27H6ZM6 16H34M15 5V27M24 5V27M6 10H15M6 22H15M10 5V27",
+        when: "one surface looks blurry beside another at the same distance.",
         timing: 'early',
         blurb: 'Match texture sharpness across props of different sizes.',
         idea: "A crisp brick wall beside a blurry wooden door breaks the illusion. Give surfaces seen at the same distance a similar amount of detail.",
@@ -413,7 +416,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Hitstop, Hit Flash & Impact Frames',
 
         title: "A punchier hit",
-        art: "M20 3L23 12L34 7L28 16L36 22L24 21L20 29L16 21L4 24L11 16L5 8L17 12Z",
+        when: "a heavy sword blow feels like it passed straight through the enemy.",
         timing: 'polish',
         demoId: 'hitstop',
         blurb: 'Freeze the action briefly when a blow connects.',
@@ -427,7 +430,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Trauma-Based Screen Shake',
 
         title: "Screen shake",
-        art: "M11 8L30 11L28 25L9 22ZM6 7L3 12L6 17M34 13L37 18L34 23",
+        when: "a footstep rattles the camera as much as an explosion.",
         timing: 'polish',
         blurb: 'Let small jolts fade and big impacts build.',
         idea: "A footstep should barely move the view. An explosion can jolt it hard, then settle quickly so you can aim again.",
@@ -440,7 +443,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Easing & Tweening Curves',
 
         title: "Motion that eases to a stop",
-        art: "M5 26H35M6 23C12 23 10 3 23 7S30 13 35 13M31 10L35 13L32 17",
+        when: "menus and moving objects start and stop like switches.",
         timing: 'polish',
         demoId: 'easing',
         blurb: 'Give motion a quick start, a gentle stop or a little overshoot.',
@@ -454,7 +457,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Squash & Stretch',
 
         title: "Squash and stretch",
-        art: "M5 25Q20 12 35 25Q20 31 5 25ZM16 10Q20 0 24 10Q20 20 16 10Z",
+        when: "a bounce or landing feels stiff and weightless.",
         timing: 'polish',
         blurb: 'Show weight by compressing a character on landing.',
         idea: "Watch a rubber ball land. It flattens on impact and stretches as it takes off, yet it still looks like the same amount of rubber.",
@@ -467,7 +470,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Hit Confirmation',
 
         title: "Hit confirmation",
-        art: "M7 4L16 13M33 4L24 13M7 28L16 19M33 28L24 19M20 15V17",
+        when: "players can’t tell a hit from a near miss.",
         timing: 'polish',
         blurb: 'Tell the player exactly when a shot lands.',
         idea: "A small change to the crosshair or a short sound tells you that a shot connected, even when the target is far away.",
@@ -480,7 +483,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Bullet Magnetism',
 
         title: "A little aiming help",
-        art: "M4 25Q21 24 27 13L23 14M27 13L28 18M31 5A6 6 0 1 1 30 5Z",
+        when: "small aiming errors make controller shots feel unfair.",
         timing: 'polish',
         blurb: 'Nudge near misses towards a valid target.',
         idea: "When a shot would just skim past a target, a small correction can make aiming with a controller feel fairer. Keep the correction subtle so it respects deliberate misses.",
@@ -493,7 +496,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Oneshot Protection',
 
         title: "Surviving a heavy blow",
-        art: "M20 28Q5 22 6 8L20 4L34 8Q35 22 20 28ZM20 10V21M15 16H25",
+        when: "a single blow can end a full-health run before the player can react.",
         timing: 'polish',
         blurb: 'Give players a chance to recover from a single heavy hit.',
         idea: "A character at full health might survive a huge hit with one point left. A short period of protection gives the player a chance to dodge the next attack.",
@@ -506,7 +509,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Enemy Attack Tokens & Telegraphing',
 
         title: "Fair enemy attacks",
-        art: "M20 4L35 27H5ZM20 12V18M20 22V23",
+        when: "a crowd of enemies can attack at once without warning.",
         timing: 'early',
         blurb: 'Space out enemy attacks and show when one is coming.',
         idea: "If five enemies swing at once, there may be no way out. Let a few attack while the rest circle, and give each swing a visible wind-up.",
@@ -521,7 +524,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Coyote Time & Input Buffering',
 
         title: "Coyote time and queued jumps",
-        art: "M3 24H13V28M27 28V24H37M9 19Q20 0 31 19L26 17M31 19L32 14",
+        when: "players press jump just as they leave a ledge and feel ignored.",
         timing: 'polish',
         demoId: 'coyote',
         blurb: 'Accept a jump just after a ledge or just before landing.',
@@ -535,7 +538,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Asymmetric Gravity & Variable Jump Height',
 
         title: "Jump height and gravity",
-        art: "M5 26Q16 -15 24 26M10 26Q16 7 21 26M32 7V24L28 20M32 24L36 20",
+        when: "short hops feel impossible or the character hangs in the air too long.",
         timing: 'polish',
         demoId: 'gravity',
         blurb: 'Make falls faster and let a short tap produce a low hop.',
@@ -549,7 +552,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Acceleration & Turnaround Friction',
 
         title: "Starting and turning",
-        art: "M4 9H26Q37 9 34 19Q33 24 25 24H11L17 18M11 24L17 29",
+        when: "a quick turn feels slippery or a sprint starts too abruptly.",
         timing: 'polish',
         blurb: 'Tune how quickly a character stops and changes direction.',
         idea: "A sprinter takes a moment to build speed. Choose how much ground they cover before stopping or reversing to make movement feel nimble or heavy.",
@@ -562,7 +565,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Corner Correction (Ledge Nudging)',
 
         title: "Forgiving corners",
-        art: "M4 6H23V16H4ZM16 28Q31 28 31 9L27 13M31 9L35 13",
+        when: "the edge of a block stops an otherwise clean jump.",
         timing: 'polish',
         blurb: 'Help a jumping player slide past an overhanging tile.',
         idea: "If only the corner of your head clips a platform, a tiny sideways nudge can let you finish the jump. A direct hit should still stop you.",
@@ -575,7 +578,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Momentum Preservation & Air Strafing',
 
         title: "Steering in the air",
-        art: "M3 14H12M6 20H14M11 8H19M15 25L35 6L29 24L23 19Z",
+        when: "jumping kills the player’s speed or leaves them unable to steer.",
         timing: 'early',
         blurb: 'Carry speed through a jump without losing steering.',
         idea: "Jump from a sprint and you expect to keep moving forward. Decide how much you can steer before landing without losing that speed.",
@@ -588,7 +591,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Weight Transfer & Drift Forgiveness',
 
         title: "Drifting through a turn",
-        art: "M5 27Q29 22 14 7M13 28Q35 22 22 5M23 11L31 6L36 16L28 21Z",
+        when: "a small steering error sends the car into an unrecoverable spin.",
         timing: 'early',
         blurb: 'Let drivers recover from a slide.',
         idea: "When a car slides, a gentle steering assist can help the tyres regain grip. Leave enough slip for the driver to hold a drift.",
@@ -601,7 +604,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Active Ragdolls',
 
         title: "Characters that stumble",
-        art: "M20 5A3 3 0 1 1 19 5ZM19 12L16 21L8 26M16 21L25 23L28 28M7 10L18 15L30 12",
+        when: "a shove barely affects a character or makes them collapse like a doll.",
         timing: 'early',
         blurb: 'Blend animated poses with physical reactions.',
         idea: "A shove can knock a character off balance while they still try to stand. Let their joints follow the hit, then guide them back into their pose.",
@@ -616,7 +619,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'The 40-Second Rule & Visual Weenies',
 
         title: "Landmarks and pacing",
-        art: "M6 27H34M13 27L16 12H24L27 27M14 12L20 5L26 12ZM20 5V2H30L27 5",
+        when: "players wander through long stretches with nothing to aim for.",
         timing: 'early',
         blurb: 'Use landmarks to draw players towards the next discovery.',
         idea: "A distant tower gives you a reason to cross an empty field. Reveal something new before the walk starts to drag, adjusting the spacing to travel speed.",
@@ -629,7 +632,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Sightlines & Invisible Tutorials',
 
         title: "Teaching through scenery",
-        art: "M3 25H12M28 25H37M8 16V12H11V16ZM18 10V6H21V10ZM28 16V12H31V16Z",
+        when: "players need a pop-up to spot the first jump or learn a new move.",
         timing: 'early',
         blurb: 'Teach a mechanic through what the player can see.',
         idea: "A line of coins over a pit quietly suggests where to jump. Give players a safe chance to try the move before the stakes rise.",
@@ -642,7 +645,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Systemic Interactions',
 
         title: "Elements that interact",
-        art: "M18 27Q3 23 13 10L16 16L21 4Q34 24 18 27ZM29 8L33 3M32 15L36 10",
+        when: "fire, water or other elements behave differently in similar situations.",
         timing: 'early',
         blurb: 'Let fire, water and other systems interact consistently.',
         idea: "If fire spreads through dry grass, players will expect rain to put it out. Apply the same rules wherever those elements meet.",
@@ -655,7 +658,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Diegetic UI',
 
         title: "Information in the game world",
-        art: "M10 27V10H30V27ZM15 10V5H25V10M15 15H25M15 20H22",
+        when: "players spend more time watching the HUD than the action.",
         timing: 'early',
         blurb: 'Put information on objects inside the game world.',
         idea: "A glowing strip on a backpack can show health without a bar across the screen. Make sure it stays visible while the player moves.",
@@ -668,7 +671,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Progressive Disclosure & Information Scent',
 
         title: "Menus that reveal more",
-        art: "M6 5H34V27H6ZM11 11H22M11 17H22M11 23H17M27 14L31 17L27 20",
+        when: "a first-time player faces a wall of advanced options.",
         timing: 'polish',
         blurb: 'Reveal options when players are ready to use them.',
         idea: "Start with the actions a new player needs. Keep deeper options a click away and give a hint about what’s inside.",
@@ -681,7 +684,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Audio Pitch Randomisation',
 
         title: "Footsteps that sound natural",
-        art: "M5 15V21M11 10V25M17 4V28M23 12V22M29 8V24M35 14V19",
+        when: "the same footstep repeats like a metronome.",
         timing: 'polish',
         demoId: 'audio',
         blurb: 'Vary repeated sounds so footsteps feel less mechanical.',
@@ -695,7 +698,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Sound Occlusion, Prioritisation & Ducking',
 
         title: "Making important sounds stand out",
-        art: "M5 13H12L21 6V26L12 19H5ZM26 12Q31 16 26 20M31 7Q40 16 31 25",
+        when: "dialogue gets lost in combat or sounds travel through closed doors.",
         timing: 'polish',
         blurb: 'Keep important cues audible in a crowded scene.',
         idea: "A closed door should muffle footsteps behind it. When someone speaks, lowering the music a touch can make the line easier to hear.",
@@ -710,7 +713,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Loot Gradient & Pity Timer',
 
         title: "A safety net for rare loot",
-        art: "M5 26V13Q5 6 12 6H28Q35 6 35 13V26ZM5 15H35M17 14H23V20H17Z",
+        when: "an unlucky player can open dozens of chests without a useful reward.",
         timing: 'polish',
         blurb: 'Limit how long a player can go without a useful drop.',
         idea: "After a long run of empty chests, the game can guarantee a rare reward. Reset the counter once the player finds one.",
@@ -723,7 +726,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Variable Ratio Rewards & Probability Fudging',
 
         title: "Random rewards",
-        art: "M8 5H32V27H8ZM14 10H15M25 10H26M20 16H21M14 22H15M25 22H26",
+        when: "random rewards alternate between long droughts and sudden windfalls.",
         timing: 'polish',
         blurb: 'Balance surprise with protection against unlucky streaks.',
         idea: "A surprise drop feels exciting, but a long losing streak can spoil the fun. Gradually raising the odds after a miss can soften that streak.",
@@ -736,7 +739,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Economy Faucets & Sinks',
 
         title: "Earning and spending",
-        art: "M6 9Q20 1 34 9Q20 17 6 9V24Q20 31 34 24V9M6 16Q20 24 34 16",
+        when: "players earn plenty of coins but have little reason to spend them.",
         timing: 'early',
         blurb: 'Keep currency useful by balancing income and spending.',
         idea: "If coins pile up faster than players can spend them, treasure loses its appeal. Compare what a typical quest earns with the cost of useful upgrades.",
@@ -749,7 +752,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Encumbrance',
 
         title: "Carrying too much",
-        art: "M9 26V11Q20 2 31 11V26ZM15 8V4H25V8M14 17H26V23H14Z",
+        when: "a heavy pickup slows players down without warning.",
         timing: 'early',
         blurb: 'Make carrying weight a meaningful choice.',
         idea: "Heavy gear might slow a sprint or drain stamina faster. Show the cost before players pick something up so they can decide what to leave behind.",
@@ -762,7 +765,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'AI Director & Rubber Banding',
 
         title: "Difficulty that adapts",
-        art: "M5 25A16 16 0 0 1 35 25ZM20 21L29 11M10 19H12M19 11V13",
+        when: "one group breezes through a fight while another gets stuck.",
         timing: 'early',
         blurb: 'Adapt pressure to the player’s recent performance.',
         idea: "A game can give a struggling team a breather or send a fresh challenge when they’re cruising. Make changes gradually so the rules still feel fair.",
@@ -777,7 +780,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Fixed Physics Timestep vs Frame Rate',
 
         title: "Physics ticks",
-        art: "M4 16H36M7 11V21M15 11V21M23 11V21M31 5V27",
+        when: "fast shots slip through walls when a frame takes too long.",
         timing: 'early',
         demoId: 'timestep',
         blurb: 'See how a slow frame can let a projectile skip a wall.',
@@ -791,7 +794,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Object Pooling',
 
         title: "Reusing game objects",
-        art: "M8 13Q16 0 29 10L30 5M29 10L23 12M32 19Q24 32 11 22L10 27M11 22L17 20",
+        when: "spawning a wave of bullets or sparks makes the game hitch.",
         timing: 'polish',
         blurb: 'Keep the game smooth when lots of objects appear at once.',
         idea: "Creating hundreds of bullets at once can cause a stutter. Keep a supply ready and reuse each bullet after it disappears.",
@@ -804,7 +807,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Exposed Tuning Knobs (ScriptableObject Configs)',
 
         title: "Tuning game feel",
-        art: "M6 8H34M6 16H34M6 24H34M13 5V11M26 13V19M17 21V27",
+        when: "trying a different jump height means editing code every time.",
         timing: 'polish',
         blurb: 'Adjust game feel without editing a script.',
         idea: "Put values like jump height and dash speed together in a settings panel. You can try a change while playing and quickly compare it with the previous version.",
@@ -817,7 +820,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Accessibility & Comfort Toggles',
 
         title: "Comfort settings",
-        art: "M4 16Q20 -2 36 16Q20 34 4 16ZM15 16A5 5 0 1 0 25 16A5 5 0 1 0 15 16",
+        when: "screen shake or bright flashes make combat uncomfortable to watch.",
         timing: 'polish',
         blurb: 'Let players reduce flashes, shake and other effects.',
         idea: "Some players find flashes and camera movement uncomfortable. Give them separate controls so they can turn down one effect without losing the others.",
@@ -832,7 +835,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Server Authority',
 
         title: "Who decides what counts?",
-        art: "M6 5H34V14H6ZM6 18H34V27H6ZM11 9H13M11 22H13M22 22L25 25L30 20",
+        when: "two players can claim the same pickup or see different scores.",
         timing: 'early',
         blurb: 'Keep every player’s version of a match in sync.',
         idea: "In a shared match, the server keeps the official score. It checks actions like spending coins so every player sees the same result.",
@@ -845,7 +848,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Client-Side Prediction & Reconciliation (Optimistic UI)',
 
         title: "Instant local controls",
-        art: "M5 8H35V24H5ZM9 12H11M15 12H17M21 12H23M27 12H29M13 19H27",
+        when: "online movement feels delayed after each button press.",
         timing: 'early',
         blurb: 'Respond to local input before the server replies.',
         idea: "Your character starts moving as soon as you press a key. When the server replies, the game gently corrects any difference in position.",
@@ -858,7 +861,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Snapshot Interpolation',
 
         title: "Smooth online movement",
-        art: "M5 24Q20 -7 35 24M5 21V27M20 6V12M35 21V27",
+        when: "other players appear to hop between positions online.",
         timing: 'early',
         demoId: 'interpolation',
         blurb: 'Smooth remote movement between network updates.',
@@ -872,7 +875,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Favour the Shooter (Lag Compensation)',
 
         title: "Allowing for network delay",
-        art: "M20 5A11 11 0 1 1 19 5ZM20 2V10M20 22V30M5 16H13M27 16H35",
+        when: "a shot looks on target locally but the server counts a miss.",
         timing: 'early',
         blurb: 'Check a shot against the target the player actually saw.',
         idea: "A target can move while your shot travels over the network. The server can look back briefly to check what you saw when you fired.",
@@ -885,7 +888,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Tick Rate, Interest Management & Rollback vs Delay',
 
         title: "What to share online",
-        art: "M20 5V14M6 25L20 14L34 25M17 3H23V9H17ZM3 22H9V28H3ZM31 22H37V28H31Z",
+        when: "a busy online match slows down as more players join.",
         timing: 'early',
         blurb: 'Choose what to synchronise and how often.',
         idea: "A nearby opponent needs frequent updates. A distant prop may need very few. Decide which events can wait and which need an immediate response.",
@@ -898,7 +901,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Perceived Latency & Graceful Degradation',
 
         title: "Showing progress during a wait",
-        art: "M5 11H35V21H5ZM10 14V18M15 14V18M20 14V18M25 14V18",
+        when: "players can’t tell whether matchmaking is working or stuck.",
         timing: 'polish',
         blurb: 'Keep players informed while a network action is pending.',
         idea: "When joining a match takes time, show which step is underway. If the connection fails, offer a retry instead of leaving the player staring at a spinner.",
@@ -911,7 +914,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         keywords: 'Liveness & Deadlock Freedom (Matchmaking & Lobbies)',
 
         title: "Keeping lobbies moving",
-        art: "M8 5H32M8 27H32M11 5Q11 15 20 16Q29 17 29 27M29 5Q29 15 20 16Q11 17 11 27",
+        when: "one disconnect can leave everyone waiting in the lobby forever.",
         timing: 'early',
         blurb: 'Help a stalled lobby recover when a player drops out.',
         idea: "If someone disconnects while everyone is readying up, the lobby can wait forever. Set a time limit and give the remaining players a way forward.",
@@ -2120,6 +2123,338 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       DemoManager.hero(ctx,33,35);
     }
     const $ = id => document.getElementById(id);
+    // One still per row. Only the active preview gets an animation frame.
+    function paintScene(canvas,id,t) {
+      const c=canvas.getContext('2d');
+      c.setTransform(2,0,0,2,0,0);
+      const mint='#71f1c7', gold='#ffce74', ice='#fff4dd', ink='#16172e', red='#ff8176', blue='#81cbff';
+      const wave=Math.sin(t*Math.PI), run=18+160*t, late=t>.45;
+      function box(x,y,w,h,color) {
+        c.fillStyle=color;
+        c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+      }
+      function dot(x,y,r,color) {
+        c.fillStyle=color;
+        c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+      }
+      function line(x,y,a,b,color=ice,w=2) {
+        c.strokeStyle=color; c.lineWidth=w;
+        c.beginPath(); c.moveTo(x,y); c.lineTo(a,b); c.stroke();
+      }
+      function label(str,x=10,y=19,color=ice,size=13) {
+        c.fillStyle=color;
+        c.font='bold '+size+'px system-ui';
+        c.fillText(str,x,y,190-x);
+      }
+      function tag(str,color=mint) {
+        box(0,0,196,26,ink); label(str,10,18,color);
+      }
+      function actor(x,y=85,scale=2) {
+        c.save(); c.translate(Math.round(x),Math.round(y)); c.scale(scale,scale);
+        DemoManager.hero(c,0,0,Math.floor(t*12)%2); c.restore();
+      }
+      function platform(x=0,y=85,w=196) {
+        box(x,y,w,108-y,ink); box(x,y,w,3,mint);
+        for(let i=4;i<w-8;i+=14) box(x+i,y+4,10,3,'#414266');
+      }
+      function foe(x,y=85) {
+        box(x-12,y-20,24,20,'#432344'); box(x-10,y-18,20,14,red);
+        box(x-10,y-23,4,6,red); box(x+6,y-23,4,6,red);
+        box(x-7,y-13,4,4,ink); box(x+2,y-13,4,4,ink);
+      }
+      function burst(x,y,r) {
+        for(let i=0;i<9;i++) {
+          const a=i*2*Math.PI/9, dx=r*Math.cos(a),dy=r*Math.sin(a);
+          line(x+dx*.28,y+dy*.28,x+dx,y+dy,gold,3);
+        }
+        dot(x,y,r*.32,ice);
+      }
+      function panel(x,y,w,h) {
+        box(x,y,w,h,'#69618b'); box(x+1,y+1,w-2,h-2,ink);
+      }
+      function meter(name,y,value,color=mint) {
+        label(name,10,y+4); box(76,y-3,104,6,'#484461');
+        box(76,y-3,104*value,6,color); dot(76+104*value,y,6,ice);
+      }
+      function crate(x,y,s=30) {
+        box(x,y-s,s,s,'#673952');box(x+3,y-s+3,s-6,s-6,'#ce805b');
+        line(x+3,y-3,x+s-3,y-s+3,gold,3);
+        line(x+3,y-s+3,x+s-3,y-3,gold,3);
+      }
+      function coin(x,y,r=6) {
+        dot(x,y,r,'#bb642e');dot(x,y-1,r-1,gold);line(x-1,y-r/2,x-1,y+2,ice);
+      }
+      function flag(x,y) {
+        box(x,y-40,3,40,ice); box(x+3,y-40,18,11,red);box(x+20,y-37,6,9,red);
+      }
+      function trail(x,y,w,h) {
+        for(let j=0;j<=14;j++) dot(x+w*j/14,y-h*Math.sin(j*Math.PI/14),1.3,ice);
+      }
+      function ghost(x,y=85) {
+        c.save();c.globalAlpha=.38;actor(x,y);c.restore();
+      }
+      function cross(x,y) {
+        for(const a of [-1,1])for(const b of [-1,1])line(x+a*5,y+b*5,x+a*11,y+b*11,ice,2);
+      }
+      function menu(title,entries,pick) {
+        panel(13,5,170,98);label(title,24,23,gold);
+        entries.forEach((s,i)=>{
+          if(i===pick) box(20,30+i*23,156,21,'#27545a');
+          label(s,27,45+i*23,i===pick?mint:ice);
+        });
+      }
+      const sky=c.createLinearGradient(0,0,0,95);
+      sky.addColorStop(0,'#352d66');sky.addColorStop(.7,'#f08b89');sky.addColorStop(1,gold);
+      box(0,0,196,108,sky);
+      dot(151,34,17,'#ffe6a2');
+      for(let i=0;i<22;i++) box(i*53%196,i*i%33,1,1,ice);
+      for(let k=0;k<2;k++)for(let i=0;i<196;i+=2) {
+        const y=46+19*k+Math.sin(i*.067+k)*10+Math.sin(i*.14)*4;
+        box(i,y,2,80,k?'#37305c':'#715082');
+      }
+      if(id!=='trauma-shake') platform();
+      switch(id) {
+        case 'retry':
+          flag(29,85);ghost(148);actor(47+54*t);
+          for(let x=115;x<175;x+=14)for(let j=0;j<6;j++)box(x+j,84-j*2,12-2*j,2,red);
+          tag('Retry from checkpoint');break;
+        case 'saves':
+          actor(45);flag(19,85);panel(70,19,118,61);
+          label('Slot 1   ✓ Safe',78,39,mint);label('Slot 2',78,61);
+          box(123,52,54,8,'#474663');box(123,52,54*t,8,gold);break;
+        case 'resume':
+          flag(137,85);actor(38);tag('Continue  •  Harbour');
+          box(0,85,196,23,ink);label('Find the captain  →',16,101,gold);break;
+        case 'controls':
+          actor(42,85-24*wave);crate(85,85);panel(106,30,80,32);
+          label(late?'A   Jump':'E   Jump',116,51,mint,15);tag(late?'Controller':'Keyboard');break;
+        case 'menus':
+          menu('Back to inventory',['39   Oak bow','40   Iron sword','41   Torch'],1);
+          if(t<.36)menu('Iron sword',['Damage   +15','Equip','← Back'],2);break;
+        case 'pacing':
+          for(let i=0;i<2;i++){
+            const y=i*54, offset=i?Math.floor(t*12)*10:t*120;
+            box(0,y,196,54,ink);label(i?'Uneven':'Steady',8,y+29,i?gold:mint);
+            for(let j=0;j<5;j++)box(79+(j*23+138-offset)%115,y+10,4,37,ice);
+            actor(132,y+48);box(0,y+49,196,2,i?gold:mint);
+          }break;
+        case 'readable':
+          actor(36,64);foe(159,64);box(0,64,196,44,ink);
+          label('Scout',11,80,gold);label('Behind you!',11,101,ice,late?20:13);break;
+        case 'safe-settings':
+          menu('Keep this display?',[(15-Math.floor(t*15))+'s to restore','Keep changes','Revert'],2);break;
+        case 'occlusion':
+          actor(run);c.globalAlpha=.22+.78*Math.min(1,Math.max(0,(Math.abs(run-98)-24)/20));
+          box(78,11,40,77,'#61517b');for(let j=0;j<5;j++)box(80,13+j*15,34,13,'#b09ac5');
+          box(70,7,56,9,ice);box(70,82,56,8,ice);c.globalAlpha=1;break;
+        case 'targeting':
+          box(51,35,37,50,late?ink:mint);box(54,38,31,47,'#985651');dot(78,64,3,gold);
+          crate(112,85);dot(118,44,7,gold);dot(118,44,4,ink);box(124,42,18,4,gold);box(136,45,4,6,gold);
+          if(late){c.strokeStyle=mint;c.strokeRect(107,32,40,21)}
+          actor(95);tag(late?'E   Take key':'E   Open door');break;
+        case 'surfaces':
+          box(86,85,110,23,'#3587b8');box(86,85,110,3,blue);
+          for(let j=1;j<6;j++)if(run-j*14<83) box(run-j*14,94+j%2*5,6,3,'#af84a5');
+          actor(run);for(let i=0;i<8;i++)dot(run+i*4-16,83-Math.abs(Math.sin(i+t*15))*14,2,run>86?blue:gold);break;
+        case 'feedback':
+          actor(45);panel(75,32,110,41);label('Heal   × 0',90,58,red,16);
+          tag('No potions left',red);break;
+        case 'pbr-imperfections':
+          box(0,0,196,108,ink);
+          for(let i=0;i<2;i++){
+            const x=49+98*i;const g=c.createRadialGradient(x-17+22*t,34,1,x,52,39);
+            g.addColorStop(0,ice);g.addColorStop(.36,'#839cbe');g.addColorStop(1,'#29324a');dot(x,48,35,g);
+            if(i)for(let j=0;j<68;j++){
+              const a=j*4.8,r=31*Math.sqrt(j/68),u=x+r*Math.cos(a),v=48+r*Math.sin(a);
+              line(u,v,u+4,v-3,j%3?'#46537888':'#ffdda999',1);
+            }
+            label(i?'Worn':'New',x-16,100);
+          }break;
+        case 'baked-ao-hdr':
+          c.fillStyle='#0a0924';c.beginPath();c.ellipse(98,87,26+14*wave,6,0,0,7);c.fill();
+          crate(78,85-13*(1-wave),40);tag('Contact shadow');break;
+        case 'physics-reactivity':
+          for(let j=0;j<11;j++){
+            const x=42+j*10,d=22*Math.max(0,1-Math.abs(x-run)/28);
+            line(x,85,x+d-5,55+d*.6,mint,4);dot(x+d-5,55+d*.6,5,'#409c81');
+          }actor(run);break;
+        case 'dynamic-camera':
+          for(let j=0;j<4;j++)crate(200-j*62-50*t,85,19);
+          actor(79-15*wave);line(97,55,166,55,gold);line(160,50,166,55,gold);line(160,60,166,55,gold);tag('Look ahead  →');break;
+        case 'value-silhouette':
+          box(0,0,98,85,'#39305c');for(let i=0;i<14;i++)box(i*7,35+i%4*5,5,50,i%2?mint:red);
+          actor(51,85,3);actor(146,85,3);tag('Clutter           Clear');break;
+        case 'texel-density':
+          box(0,0,196,108,ink);
+          for(let i=0;i<2;i++)for(let j=0;j<16;j++){
+            const size=i?8:16;
+            for(let k=0;k<96/size;k++)box(2+i*97+k*size,26+j*size,size-1,size-1,(k+j)%2?'#82526b':'#cf8768');
+          }tag('Coarse           Fine');break;
+        case 'hitstop-flash':
+          actor(59+22*wave);foe(127+10*wave);line(84,73,122,60,ice,5);burst(119,63,24*wave**6);break;
+        case 'trauma-shake':
+          c.save();c.translate(Math.sin(t*60)*7*wave,Math.cos(t*44)*4*wave);
+          platform(-8,85,212);actor(42);crate(146,85);burst(110,65,34*wave);c.restore();tag('Impact shake');break;
+        case 'easing-tweening':
+          box(0,0,196,108,ink);
+          ['Linear','Ease out','Bounce'].forEach((v,i)=>{
+            const y=23+i*32;
+            label(v,6,y);line(76,y-3,177,y-3,'#454460');
+            dot(76+101*[t,1-(1-t)**3,1+(t-1)**2*(2.7*t-1)][i],y-3,7,[ice,mint,gold][i]);
+          });break;
+        case 'squash-stretch':
+          c.fillStyle=gold;c.beginPath();c.ellipse(98,68-40*(1-wave**8),13+12*wave**8,19-9*wave**8,0,0,7);c.fill();
+          line(71,81,125,81,ice);break;
+        case 'hit-confirmation':
+          foe(113);actor(33);if(late)cross(113,71);dot(40+72*Math.min(1,t*2),72,3,gold);tag(late?'Hit  +25':'Aim');break;
+        case 'bullet-magnetism':
+          actor(26);foe(163);line(38,70,162,38,'#ffffff66');
+          for(let i=0;i<=20;i++){const u=i/20;dot(38+125*u,70-32*u+32*u*u,u<=t?2:1,gold)}break;
+        case 'oneshot-protection':
+          actor(57);foe(130);box(12,34,172,9,ink);box(14,36,late?5:168,5,red);tag(late?'Survived  •  1 HP':'Full health',late?gold:mint);break;
+        case 'attack-tokens':
+          actor(97);[28,57,141,170].forEach((x,i)=>{foe(x);if(i===Math.min(3,Math.floor(t*4)))label('!',x-4,53,gold,24)});tag('One attacker at a time');break;
+
+        case 'coyote-buffer': {
+          box(65,85,74,23,'#27213e');box(65,85,16,3,gold);
+          const u=Math.max(0,Math.min(1,(run-79)/69));
+          trail(79,85,69,45);actor(run,85-45*Math.sin(Math.PI*u));label('Late jump',68,103,gold,12);break;
+        }
+        case 'asymmetric-gravity':
+          trail(14,85,65,21);trail(100,85,80,51);
+          actor(14+65*t,85-21*wave);actor(100+80*t,85-51*wave);
+          label('Tap',31,102);label('Hold',121,102);break;
+        case 'accel-friction':
+          [0,.1,.2].forEach(d=>ghost(23+144*Math.sin(Math.PI*Math.max(0,t-d))));
+          actor(23+144*wave);tag(t<.5?'Accelerate →':'← Turn back');break;
+        case 'corner-correction':
+          crate(61,56,38);ghost(94,73);actor(93+19*wave,85-54*wave);
+          line(92,66,113,66,gold);line(108,62,113,66,gold);break;
+        case 'momentum-airstrafe':
+          trail(16,85,164,44);actor(run,85-44*wave);
+          for(let j=0;j<3;j++)line(run-41,66-44*wave+j*6,run-17,66-44*wave+j*6,mint);break;
+        case 'weight-transfer':
+          box(0,0,196,108,'#29524d');
+          for(let j=0;j<196;j++){const y=67-24*Math.sin(j/52);box(j,y-27,1,54,'#393545');if(j%18<9)box(j,y,1,2,ice)}
+          c.save();c.translate(run,67-24*Math.sin(run/52));c.rotate(-.65*Math.cos(run/52));
+          box(-22,-11,44,22,red);box(-10,-9,20,18,ink);box(4,-8,5,16,blue);
+          for(const y of [-8,8]){box(16,y-2,6,4,gold);line(-21,y,-44,y+6,ink,4)}c.restore();break;
+        case 'active-ragdolls':
+          line(95,84,95+8*wave,68,mint,6);line(95+8*wave,68,124,83,mint,6);
+          line(95+8*wave,68,95+26*wave,49,ice,8);dot(95+32*wave,40,10,gold);
+          line(74,54,136,61-18*wave,ice,5);dot(20+61*wave,53,8,red);break;
+        case '40-second-rule':
+          flag(140,46);box(134,42,19,37,'#463254');box(129,38,29,10,ink);
+          box(140,51,5,11,gold);actor(18+82*t);for(let j=0;j<4;j++)dot(106+j*9,76-j*3,2,gold);break;
+        case 'sightlines-tutorials':
+          box(67,85,62,23,'#261d40');for(let j=0;j<5;j++)coin(48+j*25,70-35*Math.sin(j*Math.PI/4));
+          actor(run,85-40*wave);break;
+        case 'systemic-interactions':
+          for(let i=0;i<13;i++){const x=i*15;line(x,85,x+5,72,mint,3);
+            if(late)line(x,27+(i*29+t*145)%48,x-4,36+(i*29+t*145)%48,blue);
+          }
+          for(let i=0;i<6;i++){const r=(late?1-t:1)*(15+i%2*6);dot(61+i*13,77-r*.6,r,red);dot(61+i*13,76,r*.5,gold)}
+          tag(late?'Rain puts out the fire':'Dry grass');break;
+        case 'diegetic-ui':
+          actor(108,85,5);panel(60,48,27,36);for(let i=0;i<4;i++)box(65,76-i*7,17,4,i<t*4?mint:'#464064');
+          label('O₂',24,69);line(43,65,59,65,ice);break;
+        case 'progressive-disclosure':
+          menu('Settings',late?['▾  Audio','    Music     70%','    Effects   90%']:['▸  Audio','▸  Video','▸  Controls'],0);break;
+        case 'audio-pitch':
+          actor(run,65);box(0,65,196,43,ink);[10,19,14,22,12,17].forEach((h,i)=>box(15+i*29,99-h,20,h,i<=t*6?mint:'#494762'));tag('Footstep pitch');break;
+        case 'audio-occlusion':
+          actor(146);box(96,27,13,58,'#826286');
+          for(let j=0;j<15;j++){const h=(j<7?18:4)*Math.abs(Math.sin(j+t*10));box(16+j*11,49-h,4,2*h,gold)}
+          tag('Muffled behind a wall');break;
+        case 'loot-pity':
+          for(let j=0;j<4;j++){crate(16+j*45,85,28);if(j<3)label('×',23+j*45,46,red,18)}
+          burst(164,43,18*wave);coin(164,43,9);tag('Guaranteed on drop 4');break;
+        case 'variable-ratio':
+          [12,19,28,45,64].forEach((v,i)=>{box(12+i*36,93-v,26,v,i<=4*t?gold:'#474063')});
+          tag('Rare drop odds ↑');break;
+        case 'economy-sinks':
+          actor(42);crate(139,85);coin(42+108*t,51-18*wave,10);tag(late?'Upgrade   −20':'Quest   +20');break;
+        case 'encumbrance':
+          actor(53+33*t);crate(26+33*t,77,25);crate(26+33*t,52,23);
+          box(0,85,196,23,ink);label('Heavy   32 / 30 kg',17,101,gold);break;
+        case 'ai-director':
+          actor(27);for(let j=0;j<(late?1:4);j++)foe(76+j*33);tag(late?'Breather':'Enemy wave');break;
+        case 'fixed-timestep':
+          box(0,0,196,108,ink);box(114,8,8,92,'#92739a');
+          for(let j=0;j<2;j++){const y=30+j*51;line(7,y,189,y,'#554460');
+            for(let x=10;x<114;x+=j?12:80)dot(x,y,2,ice);
+            dot(j?Math.min(107,run):run<90?run:Math.min(185,run+49),y,6,j?mint:red);
+          }label('Big step',8,17);label('Small steps',8,69);break;
+        case 'object-pooling':
+          panel(10,28,47,68);for(let j=0;j<3;j++)dot(33,42+j*19,5,gold);
+          dot(33+144*wave,61-29*Math.sin(t*6.28),6,gold);tag('Reuse');
+          line(148,99,69,99,mint);line(78,94,69,99,mint);line(78,104,69,99,mint);break;
+        case 'tuning-knobs':
+          platform(0,62);actor(98,62-24*t);panel(0,64,196,44);meter('Jump',86,t);break;
+        case 'accessibility-toggles':
+          actor(42,52);burst(87,32,22-16*t);platform(0,52);meter('Shake',72,.86-.8*t);meter('Flashes',95,.78-.7*t);break;
+        case 'server-authority':
+          actor(46);actor(151);if(!late) coin(98,49,10);tag('One pickup • two players');
+          if(late){box(27,31,38,23,ink);box(132,31,38,23,ink);label('+1',36,47,mint);label('0',147,47)}break;
+        case 'client-prediction':
+          ghost(run-24);actor(run);tag('Move now');label('Server catches up',24,102,blue);break;
+        case 'snapshot-interpolation':
+          for(let j=0;j<5;j++)ghost(18+40*j,85-32*Math.sin(j*Math.PI/4));
+          actor(run,85-32*wave);tag('Between updates');break;
+        case 'favour-shooter':
+          actor(22);c.globalAlpha=.5;foe(94);c.globalAlpha=1;foe(103+70*t);cross(94,73);
+          tag('Where you aimed');break;
+        case 'tick-interest-rollback':
+          actor(28);foe(76);foe(167);box(0,0,196,44,ink);label('Near',55,30);label('Far',153,30);
+          for(let j=0;j<8;j++){box(48+j*7,47,4,6,j<=8*t?mint:ink);if(j%4===0)box(144+j*7,47,4,6,j<=8*t?gold:ink)}break;
+        case 'perceived-latency':
+          panel(12,27,172,55);label(late?'Loading map…':'Finding players…',23,50);
+          box(23,62,150,7,'#494461');box(23,62,150*t,7,mint);break;
+        case 'liveness-deadlock':
+          menu('Ready check',['Player 1     Ready',late?'Player 2     Left':'Player 2     Waiting',late?'Start now  →':'Waiting…'],late?2:1);break;
+        default: throw Error('Missing preview: '+id);
+      }
+    }
+
+    function attachPreview(item,id) {
+      const canvas=item.querySelector('summary canvas');
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+      const still=()=>paintScene(canvas,id,id==='accessibility-toggles' ? .88 : .56);
+      still();
+      if(['resume','feedback','value-silhouette','texel-density'].includes(id)) return;
+      let frame;
+      function stop() {
+        cancelAnimationFrame(frame);
+        still();
+      }
+      function play() {
+        if(reduce.matches) return;
+        cancelAnimationFrame(frame);
+        const start=performance.now();
+        function hold(now) {
+          if(!item.isConnected) return;
+          if(now-start<3000) frame=requestAnimationFrame(hold);
+          else still();
+        }
+        function tick(now) {
+          if(!item.isConnected) return;
+          if(reduce.matches) return stop();
+          const t=Math.min(1,Math.max(0,(now-start)/2600));
+          paintScene(canvas,id,t);
+          if(t<1) frame=requestAnimationFrame(tick);
+          else frame=requestAnimationFrame(hold);
+        }
+        frame=requestAnimationFrame(tick);
+      }
+      item.onpointerenter=e=>{if(e.pointerType!=='touch') play()};
+      item.onpointerleave=e=>{if(e.pointerType!=='touch') stop()};
+      const summary=item.querySelector('summary');
+      summary.onfocus=play;
+      summary.onblur=stop;
+      summary.onpointerdown=e=>{if(e.pointerType==='touch') play()};
+    }
+
+
     const lessons = {
       pacing:['Frame pacing','Watch the posts scroll past in slow motion. Both lanes cover the same distance in four updates, but the bottom lane bunches them together. Turn uneven timing off to compare.'],
       occlusion:['Keeping the player in view','Stand behind the pillar and switch fading off and on. Only the scenery hiding the runner needs to change.'],
@@ -2203,7 +2538,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       const category=$('category').value;
       const only=$('only').getAttribute('aria-pressed')==='true';
       const matches=CARDS.filter(c=>(!only||c.demoId)&&(!stage||stage===c.timing)&&
-        [c.keywords,c.title,c.category,c.idea,c.test,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
+        [c.keywords,c.title,c.category,c.idea,c.test,c.when,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
       const list=matches.filter(c=>category==='All'||c.category===category);
       $('count').textContent=list.length+' / '+CARDS.length;
       [...$('categories').children].forEach((b,i)=>{
@@ -2227,13 +2562,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         item.id=c.id;
         item.innerHTML=`<details>
           <summary>
-            <svg class="icon" viewBox="0 0 52 40" aria-hidden="true">
-              <rect width="52" height="40" fill="#111427"/>
-              <path transform="translate(6 4)" d="${c.art}" fill="none" stroke="${['#67efc3','#baabff','#ff9486','#67efc3','#80ceff','#ffcf75','#ffa2da','#90caff'][CATEGORIES.indexOf(c.category)-1]}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-            </svg>
+            <canvas class="scene" width="392" height="216" aria-hidden="true"></canvas>
             <div>
               <span class="meta ${c.timing}">${c.timing==='early'?'Build early':'Polish'}${c.demoId?'<span class="live">▶ Demo</span>':''}</span>
-              <h3>${c.title}</h3><p>${c.blurb}</p>
+              <h3>${c.title}</h3><p><strong>Use this when</strong> ${c.when}</p>
             </div>
           </summary>
           <div class="content">
@@ -2255,6 +2587,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           updateBundle();
         };
         if(c.demoId) item.querySelector('.watch').onclick=()=>showDemo(c.demoId);
+        attachPreview(item,c.id);
         $('cards').append(item);
       }
       updateBundle();

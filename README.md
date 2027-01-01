@@ -2,7 +2,9 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-Explore 115 illustrated Unity concepts with 15 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 124 illustrated Unity concepts with 24 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+
+Start **Visuals & Camera** with **Building up visual quality**. Drag the divider across the lighthouse and switch individual layers on or off. The demos illustrate visual differences. The cost scale is a rough guide, so measure frame times on your target device.
 
 Explore **Risk, reward & mastery** for 14 mechanics, from a well-timed reload to racing your personal best. Search for **exploration** or **shopping list** to find ideas for quieter moments.
 

@@ -21,6 +21,30 @@ const reload = (localStorage = {
   localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
 });
 const guide = reload();
+const additions = [
+  'undo craft-storage quick-stack compare pin-recipe journal dialogue-history suspend hold-confirm ping unstuck practice',
+  'active-reload perfect-dodge rally near-miss momentum bank damage-preview enemy-intent posture weak-point downed best-ghost catch-up style',
+  'shortcut vista curiosity map-pins area-progress trail ability-gate world-state knowledge',
+  'ledge-grab camera-turn last-seen threat-edge music-intensity resume-line companion idle break-props trailing-hp pickup-magnet last-enemy death-recap photo-moment',
+].flatMap(group => group.split(' '));
+assert.equal(new Set(additions).size, 49);
+const paint = new Script(script.slice(script.indexOf('function paintScene('), script.indexOf('function attachPreview('))
+  + '\npaintScene').runInNewContext({ DemoManager: { hero() {} } });
+const context = new Proxy({
+  createLinearGradient: () => ({ addColorStop() {} }),
+  fillRect(x, y, width, height) {
+    assert.ok([x, y, width, height].every(Number.isFinite), 'Invalid canvas rectangle');
+  }
+}, { get: (target, key) => target[key] ?? (() => {}) });
+for (const id of additions) {
+  for (const t of [0, .56, 1]) paint({ getContext: () => context }, id, t);
+  const card = guide.CARDS.find(c => c.id === id);
+  assert.ok(card?.idea && card.when && card.test && card.keywords, id);
+  assert.match(card.prompt, /Unity C#/, id);
+}
+const mastery = guide.CARDS.filter(c => c.category === 'Risk, reward & mastery');
+assert.deepEqual(Array.from(mastery, c => c.id).sort(), additions.slice(12, 26).sort());
+assert.equal(guide.getUnityContextHeader(mastery), '[Unity Context: Input System — C#]\n\n');
 const visual = guide.CARDS.find(c => c.category === 'Visuals & Camera');
 assert.equal(guide.getUnityContextHeader([visual]), '[Unity Context: URP — C#]\n\n');
 guide.state.bundle.add(visual.id);
@@ -53,7 +77,7 @@ const dom = execFileSync(chrome, [
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 63, 'The complete guide must render offline');
+assert.equal(cards.length, 112, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -70,4 +94,7 @@ for (const card of cards) {
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
 assert.equal(cards.filter(card => card.includes('class="watch"')).length, 12);
-console.log('Verified 63 illustrated prompts, 63 playtests and 12 demo controls in Chrome.');
+for (const card of cards) {
+  assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
+}
+console.log('Verified 112 illustrated prompts, 112 playtests and 12 demo controls in Chrome.');

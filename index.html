@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 63 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 112 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -32,7 +32,9 @@ p,#count { color:var(--muted) }
 #tip { margin:10px 0 18px }
 #demo { width:min(780px,96vw) }
 .selected { background:#173937; border-color:var(--mint); box-shadow:inset 4px 0 var(--mint) }
-.selected .meta::after { content:' ✓ In bundle'; color:var(--mint); margin-left:8px }
+article { position:relative }
+[data-bundle] { position:absolute; right:14px; top:36px; width:144px; min-height:44px; padding:8px }
+[data-bundle][aria-pressed=false] { background:#21263e; color:var(--mint) }
 .prompt { display:block; width:100%; text-align:left; margin:16px 0; cursor:copy; background:#0e1020; font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
 .prompt:hover { border-color:var(--mint) }
 .prompt span { display:block; color:var(--mint); margin-bottom:8px; font:600 14px system-ui }
@@ -52,7 +54,7 @@ nav button { display:flex; justify-content:space-between; color:var(--muted); ba
 nav button.active { color:var(--mint); background:#193436 }
 nav span { font:13px monospace; align-self:center }
 article { border:1px solid var(--line); background:var(--panel); border-radius:13px; margin-bottom:12px; overflow:hidden }
-summary { display:flex; gap:16px; align-items:center; padding:14px; list-style:none }
+summary { display:flex; gap:16px; align-items:center; padding:14px 172px 14px 14px; list-style:none; min-height:96px }
 summary::-webkit-details-marker { display:none }
 summary::after { content:'+'; color:var(--muted); font:24px monospace; margin-left:auto }
 details[open] summary::after { content:'−' }
@@ -93,6 +95,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
   .intro { padding:16px }
   #tip { font-size:14px }
   .label { font-size:10px }
+  [data-bundle] { position:static; display:block; margin:12px 14px 0 auto }
   summary { padding:14px; gap:10px; align-items:start }
   summary { flex-wrap:wrap }
   .scene { width:100%; max-width:320px; height:auto; margin:auto }
@@ -119,7 +122,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 63 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 112 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -184,6 +187,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       'Player experience',
       'Visuals & Camera',
       'Game Feel & Combat',
+      'Risk, reward & mastery',
       'Movement & Physics',
       'World, Audio & UX',
       'Progression & Pacing',
@@ -912,7 +916,547 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         prompt: 'Create a Unity AccessibilitySettings ScriptableObject (persisted via PlayerPrefs/JSON) with toggles and sliders for screenShakeScale (0..1), disableHitFlash, disableImpactFrames, and disableMotionBlur. Wire our camera, combat VFX, and post-processing scripts to respect these settings immediately when changed.'
       },
 
-      // ---------------- CATEGORY 7: Multiplayer & Netcode ----------------
+      // Quality of life, mastery, exploration and polish
+      {
+        id: "undo",
+        category: "Player experience",
+        keywords: "QoL quality of life rewind last mistake",
+        timing: "early",
+        title: "Undo the last move",
+        when: "one misplaced block ruins a puzzle.",
+        idea: "Let players rewind a single move, including any switches it triggered.",
+        test: "Push a crate onto a switch and undo. Does the door close too?",
+        prompt: "In Unity C#, record a reversible command per puzzle move with before and after states for affected objects. Undo the whole command atomically and clear history at level boundaries."
+      },
+      {
+        id: "craft-storage",
+        category: "Player experience",
+        keywords: "QoL quality of life crafting nearby storage",
+        timing: "early",
+        title: "Craft from nearby storage",
+        when: "players keep shuttling between a bench and a chest.",
+        idea: "Count ingredients within reach and show which containers will supply them.",
+        test: "Walk away from a chest mid-craft. Do the counts still balance?",
+        prompt: "In Unity C#, query accessible containers in bench range. Plan withdrawals in stable order, revalidate on craft and consume all ingredients together only if the output fits."
+      },
+      {
+        id: "quick-stack",
+        category: "Player experience",
+        keywords: "QoL quality of life quick stack deposit all",
+        timing: "early",
+        title: "Quick stack and deposit all",
+        when: "sorting loot takes longer than a dungeon run.",
+        idea: "Offer one action to top up matching stacks and another to move everything except pinned gear.",
+        test: "Try both actions with a full chest and a favourite sword. What stays in the bag?",
+        prompt: "In Unity C#, implement quick stack and deposit all with stack limits, locked slots and favourites. Return overflow to its original slot and verify totals across both inventories."
+      },
+      {
+        id: "compare",
+        category: "Player experience",
+        keywords: "QoL quality of life compare before committing",
+        timing: "early",
+        title: "Compare before committing",
+        when: "a purchase hides what the player gives up.",
+        idea: "Place the equipped item beside the offer and show the net change after bonuses.",
+        test: "Preview a helmet that breaks a set. Is the lost bonus included?",
+        prompt: "In Unity C#, calculate a hypothetical equipment swap on a copy of the loadout. Show final stat deltas and cost, then apply only on confirmation after rechecking funds."
+      },
+      {
+        id: "pin-recipe",
+        category: "Player experience",
+        keywords: "QoL quality of life shopping list missing ingredients",
+        timing: "early",
+        title: "Pin missing ingredients",
+        when: "players reopen the crafting menu after every pickup.",
+        idea: "Turn a pinned recipe into a shopping list that shrinks as supplies arrive.",
+        test: "Spend a tracked ingredient on another recipe. Does it reappear on the list?",
+        prompt: "In Unity C#, track pinned recipe IDs and quantities, subtract usable inventory on each inventory change and hide satisfied lines. Unsubscribe when the HUD closes."
+      },
+      {
+        id: "journal",
+        category: "Player experience",
+        keywords: "QoL quality of life automatic discovery journal linking clues",
+        timing: "early",
+        title: "A journal that links clues",
+        when: "players forget where they saw a familiar symbol.",
+        idea: "Automatically link discoveries with shared evidence while keeping unseen clues secret.",
+        test: "Find the inscription before the key. Does the link work in both directions?",
+        prompt: "In Unity C#, store discovered clue IDs in the save, derive journal links between known entries from shared tags and suppress duplicate discovery events and spoilers."
+      },
+      {
+        id: "dialogue-history",
+        category: "Player experience",
+        keywords: "QoL quality of life dialogue history",
+        timing: "early",
+        title: "Dialogue history",
+        when: "a missed line sends players hunting for instructions.",
+        idea: "Keep a readable transcript with speaker names and the choices the player actually made.",
+        test: "Skip a conversation and review it. Are unseen branches absent?",
+        prompt: "In Unity C#, append displayed lines and selected responses to a bounded scrollback with speaker IDs and resolved text. Never replay quest effects when browsing."
+      },
+      {
+        id: "suspend",
+        category: "Player experience",
+        keywords: "QoL quality of life suspend anywhere mid-session",
+        timing: "early",
+        title: "Suspend mid-session",
+        when: "a long encounter leaves no convenient time to quit.",
+        idea: "Save a temporary snapshot at a safe simulation boundary so the next session resumes the same fight.",
+        test: "Suspend mid-wave and relaunch. Are enemy health and cooldowns intact?",
+        prompt: "In Unity C#, capture an offline suspend snapshot with stable entity IDs, timers, RNG and pending wave state at the next safe tick. Write atomically, keep normal saves separate and retire the snapshot after successful restore."
+      },
+      {
+        id: "hold-confirm",
+        category: "Player experience",
+        keywords: "QoL quality of life hold to confirm",
+        timing: "early",
+        title: "Hold to confirm",
+        when: "one stray tap can scrap prized gear.",
+        idea: "Fill a ring or bar while the button is held. Releasing early cancels the action.",
+        test: "Release just before completion, then hold through it. Is exactly one item scrapped?",
+        prompt: "In Unity C#, use unscaled time for hold progress. Cancel on release, lost focus or target change, fire once per hold and offer an accessible two-step alternative."
+      },
+      {
+        id: "ping",
+        category: "Player experience",
+        keywords: "QoL quality of life contextual ping system",
+        timing: "early",
+        title: "Contextual pings",
+        when: "teammates need to coordinate without voice chat.",
+        idea: "The same button can mark danger on an enemy or offer supplies on a crate.",
+        test: "Ping through a wall and then at empty ground. What can teammates see?",
+        prompt: "In Unity C#, resolve the aim ray against visible targets and ground. Send a rate-limited team ping with type, position and expiry. Validate visibility and team on the server."
+      },
+      {
+        id: "unstuck",
+        category: "Player experience",
+        keywords: "QoL quality of life unstuck safe ground",
+        timing: "early",
+        title: "Back to safe ground",
+        when: "a player gets wedged between rocks.",
+        idea: "Remember a recent clear foothold and offer a way back without skipping a locked route.",
+        test: "Get trapped under a moving platform. Is the return point still clear?",
+        prompt: "In Unity C#, cache grounded poses on stable walkable surfaces. Recheck capsule clearance, hazards and progression region before teleporting, reset velocity and fall back to a valid checkpoint."
+      },
+      {
+        id: "practice",
+        category: "Player experience",
+        keywords: "QoL quality of life consequence-free practice",
+        timing: "early",
+        title: "Practice without penalties",
+        when: "learning a tricky move burns rare supplies.",
+        idea: "Give players a rehearsal space where failed attempts cost nothing and rewards stay behind.",
+        test: "Use a potion and win a prize in practice. Does either change the real save?",
+        prompt: "In Unity C#, run practice on a disposable copy of the loadout, block progression and achievement writes and restore the original state on exit, restart or disconnect."
+      },
+      {
+        id: "active-reload",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay perfect timing bonus active reload",
+        timing: "early",
+        title: "Perfect timing on a reload",
+        when: "reloading feels like dead time.",
+        idea: "A second tap inside a marked window finishes the reload early. Waiting still works.",
+        test: "Tap just before, inside and after the zone. Does ammo change only once?",
+        prompt: "In Unity C#, add an optional active reload window to the reload state. Drive its marker and input checks from one clock, award a perfect timing bonus once and handle weapon swaps."
+      },
+      {
+        id: "perfect-dodge",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay perfect dodge slow motion",
+        timing: "early",
+        title: "Slow motion on a perfect dodge",
+        when: "a last-second escape feels like an ordinary sidestep.",
+        idea: "Briefly slow the action when a dodge narrowly avoids an incoming hit.",
+        test: "Dodge in empty space, then through two strikes. Does time return to normal?",
+        prompt: "In Unity C#, check dodge start against predicted contact on an actual threat. Request one short slow-motion effect per attack with unscaled expiry, respecting pause and other time modifiers."
+      },
+      {
+        id: "rally",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay recoverable health fighting back",
+        timing: "early",
+        title: "Fight back to recover health",
+        when: "taking a hit always leads to hiding.",
+        idea: "Leave part of the damage recoverable for a moment. Landing a hit wins some back.",
+        test: "Strike after the recovery window closes. Does the lost health stay lost?",
+        prompt: "In Unity C#, track recent recoverable damage separately from HP. Consume it on valid outgoing hits up to a cap, expire it on schedule and exclude self-damage and dead targets."
+      },
+      {
+        id: "near-miss",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay near-miss rewards",
+        timing: "early",
+        title: "Reward a close call",
+        when: "dodging by a hair earns nothing extra.",
+        idea: "Give a small bonus for brushing past danger without taking a hit.",
+        test: "Graze a projectile for several frames. Does the bonus trigger only once?",
+        prompt: "In Unity C#, track a near-miss volume outside the hurtbox. Award on exit only if the projectile never hit, deduplicate by projectile lifetime and reset pooled IDs."
+      },
+      {
+        id: "momentum",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay momentum chaining combo multiplier",
+        timing: "early",
+        title: "Keep a combo alive",
+        when: "players pause between every successful move.",
+        idea: "Chain actions before a timer runs out to build a score multiplier.",
+        test: "Land a hit on each side of the timeout. Does the chain reset fairly?",
+        prompt: "In Unity C#, track qualifying action timestamps and a capped combo multiplier. Refresh on success, show remaining time and reset on timeout or damage without counting duplicate contacts."
+      },
+      {
+        id: "bank",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay bank or gamble gains",
+        timing: "early",
+        title: "Bank the loot or risk it",
+        when: "every run ends with the same obvious decision.",
+        idea: "Offer a safe payout now or a tougher room where unbanked loot is at stake.",
+        test: "Bank half, then lose the next room. Is the protected amount untouched?",
+        prompt: "In Unity C#, separate banked and at-risk rewards. Preview both outcomes at the exit, commit each choice once and persist the decision before starting another room."
+      },
+      {
+        id: "damage-preview",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay damage preview before committing",
+        timing: "early",
+        title: "Preview damage before a move",
+        when: "players have to guess whether a strike will finish a target.",
+        idea: "Shade the predicted loss on the health bar while aiming. Show a range for uncertain damage.",
+        test: "Aim at an armoured target and cancel. Did health and random state stay unchanged?",
+        prompt: "In Unity C#, share a side-effect-free damage calculation between preview and resolution. Include armour, show bounds for random rolls and revalidate the target on commit."
+      },
+      {
+        id: "enemy-intent",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay enemy intent indicators next action",
+        timing: "early",
+        title: "Show the enemy’s next action",
+        when: "turns feel unfair because the next threat is hidden.",
+        idea: "Show the planned action and target early enough to plan a counter.",
+        test: "Stun the attacker or move its target. Does the indicator update?",
+        prompt: "In Unity C#, publish enemy intent from the actual queued command, including target and timing. Update indicators on cancellation or retargeting and clear them after execution."
+      },
+      {
+        id: "posture",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay breakable posture",
+        timing: "early",
+        title: "Break an enemy’s guard",
+        when: "constant blocking makes fights drag.",
+        idea: "Pressure fills a posture meter. Break the guard for a short opening before it recovers.",
+        test: "Hold pressure, then back away. Can you see when posture starts recovering?",
+        prompt: "In Unity C#, accumulate posture damage on blocked hits, decay after a delay and enter one timed stagger at threshold. Prevent repeated breaks during recovery."
+      },
+      {
+        id: "weak-point",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay weak points change behaviour",
+        timing: "early",
+        title: "Weak points that change behaviour",
+        when: "hitting a glowing spot only changes a number.",
+        idea: "Break a turret’s cannon to stop ranged attacks while its legs keep moving.",
+        test: "Disable the cannon during a wind-up. Can a queued shot still fire?",
+        prompt: "In Unity C#, route collider hits to damageable parts. On break, cancel dependent attacks, update visuals and AI choices once and retain a valid fallback behaviour."
+      },
+      {
+        id: "downed",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay second-chance recovery while downed",
+        timing: "early",
+        title: "A second chance while downed",
+        when: "one mistake ends a promising run too abruptly.",
+        idea: "Give a downed player a few seconds to earn a recovery with one decisive action.",
+        test: "Earn a rescue on the final tick. Can both revival and defeat trigger?",
+        prompt: "In Unity C#, add a downed state with a countdown, limited actions and one recovery condition. Resolve competing expiry and revive events in a defined order and cap rescues per run."
+      },
+      {
+        id: "best-ghost",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay personal best ghost competitors",
+        timing: "early",
+        title: "Race your personal best",
+        when: "a finish time gives no clue where seconds slipped away.",
+        idea: "Race a translucent copy of the best run and compare progress at corners.",
+        test: "Restart halfway through a lap. Does the ghost start alongside you?",
+        prompt: "In Unity C#, record timestamped poses on valid laps. Save only a faster complete run per course version, interpolate a non-colliding ghost on the race clock and reset on restart."
+      },
+      {
+        id: "catch-up",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay skill-based catch-up shortcuts",
+        timing: "early",
+        title: "A risky shortcut to catch up",
+        when: "a player who falls behind has no way back.",
+        idea: "A tight jump can save seconds, but a miss costs more than the long route.",
+        test: "Race both routes with a beginner and an expert. Does execution decide the gain?",
+        prompt: "In Unity C#, add a clearly marked skill-based shortcut with a narrow landing and slower recovery path. Validate checkpoint order and log route times and misses without changing racer speed."
+      },
+      {
+        id: "style",
+        category: "Risk, reward & mastery",
+        keywords: "gameplay style and variety scoring",
+        timing: "early",
+        title: "Score variety and style",
+        when: "repeating one safe move gives the best score.",
+        idea: "Pay less for repeated tricks and restore their value as players mix in new moves.",
+        test: "Compare five identical moves with five different ones. Which scores higher?",
+        prompt: "In Unity C#, track recent successful move IDs in a bounded history. Scale style points by repetition, expose the penalty and reset history between encounters."
+      },
+      {
+        id: "shortcut",
+        category: "World, Audio & UX",
+        keywords: "exploration unlockable shortcuts",
+        timing: "early",
+        title: "Unlock a shortcut home",
+        when: "return trips repeat an entire dungeon.",
+        idea: "Open a gate from the far side and turn a long detour into a short walk.",
+        test: "Unlock the gate and revisit the scene. Is the short route still open?",
+        prompt: "In Unity C#, persist shortcut IDs when opened from the allowed side. Restore collision, animation and navigation links together when loading the area."
+      },
+      {
+        id: "vista",
+        category: "World, Audio & UX",
+        keywords: "exploration see destinations before reaching them",
+        timing: "early",
+        title: "See the destination early",
+        when: "players follow a marker without knowing where it leads.",
+        idea: "Frame a distant tower before the trail bends, then reveal it again from a new angle.",
+        test: "Hide the waypoint. Can a player point to the goal after the bend?",
+        prompt: "In Unity C#, set up approach viewpoints and check sightlines to a destination landmark at supported camera heights. Flag obstructions and retain its silhouette at distant LODs."
+      },
+      {
+        id: "curiosity",
+        category: "World, Audio & UX",
+        keywords: "exploration curiosity rewards exploration unusual places",
+        timing: "early",
+        title: "Reward the curious",
+        when: "interesting corners always turn out empty.",
+        idea: "Hide a small discovery behind the waterfall without making it mandatory.",
+        test: "Take the unlikely path twice. Is the discovery memorable without repeat farming?",
+        prompt: "In Unity C#, place optional discovery triggers off the main route. Grant a one-time reward per stable ID, persist it and keep the critical path independent."
+      },
+      {
+        id: "map-pins",
+        category: "World, Audio & UX",
+        keywords: "exploration player-placed map markers",
+        timing: "early",
+        title: "Leave a mark on the map",
+        when: "players spot something worth returning to later.",
+        idea: "Drop a labelled pin on a locked door and find it again after getting the key.",
+        test: "Zoom, pan and reopen the map. Does the pin still mark the same door?",
+        prompt: "In Unity C#, convert pointer positions through the map transform into area-local coordinates. Save player markers with icon and label, support removal and test different zoom levels."
+      },
+      {
+        id: "area-progress",
+        category: "World, Audio & UX",
+        keywords: "exploration completed-area indicators remaining items",
+        timing: "early",
+        title: "What’s left in this area?",
+        when: "players search rooms they already cleared.",
+        idea: "Show how many items remain in a visited area without giving away exact locations.",
+        test: "Collect the last chest and reload. Is the area still marked complete?",
+        prompt: "In Unity C#, build area totals from unique collectible IDs, compare against saved pickups and refresh remaining counts on collection. Exclude repeatable drops and hidden future areas."
+      },
+      {
+        id: "trail",
+        category: "World, Audio & UX",
+        keywords: "exploration environmental breadcrumb trails wind wildlife",
+        timing: "early",
+        title: "Follow wind or wildlife",
+        when: "a trail gets lost in open terrain.",
+        idea: "Let leaves drift towards the pass or birds lift off along a hidden path.",
+        test: "Turn off navigation arrows. Can a newcomer follow the gusts from both approaches?",
+        prompt: "In Unity C#, sample authored route tangents to direct local leaf particles or bird paths at junctions. Pool nearby cues, limit density and provide a still directional cue for reduced motion."
+      },
+      {
+        id: "ability-gate",
+        category: "World, Audio & UX",
+        keywords: "exploration return with a new ability",
+        timing: "early",
+        title: "Return with a new ability",
+        when: "new moves only matter in the room that teaches them.",
+        idea: "Show a high ledge early. Let the player recognise it later as a place to use a double jump.",
+        test: "Visit before and after unlocking the move. Can you always get back out?",
+        prompt: "In Unity C#, build an ability-gated route around measured jump reach, mark the blocked location on discovery and update its map hint when the ability unlocks. Test the return path."
+      },
+      {
+        id: "world-state",
+        category: "World, Audio & UX",
+        keywords: "exploration persistent world consequences",
+        timing: "early",
+        title: "Leave a lasting mark",
+        when: "the world forgets what happened after a scene change.",
+        idea: "Drain a lake and let the exposed path remain on the return trip.",
+        test: "Leave while the water falls and reload. Do collision and water level agree?",
+        prompt: "In Unity C#, persist the outcome of each world change by stable ID. Restore final geometry, hazards and navigation before spawning actors, without replaying rewards."
+      },
+      {
+        id: "knowledge",
+        category: "World, Audio & UX",
+        keywords: "exploration knowledge as progression",
+        timing: "early",
+        title: "Knowledge opens the way",
+        when: "every gate needs another key in the inventory.",
+        idea: "Teach a sequence in a mural. Anyone who remembers it can open the gate on a fresh run.",
+        test: "Enter the correct sequence before seeing the mural. Does it work?",
+        prompt: "In Unity C#, validate the puzzle input sequence directly without a quest flag. Give reset feedback on mistakes and let the journal recall discovered hints without gating solutions."
+      },
+      {
+        id: "ledge-grab",
+        category: "Movement & Physics",
+        keywords: "polish automatic ledge grabbing",
+        timing: "polish",
+        title: "Catch the ledge",
+        when: "a jump misses a platform by a fingertip.",
+        idea: "Catch a reachable edge while falling and let the player climb or drop.",
+        test: "Try grabbing a ledge under a low roof. Can you drop without clipping?",
+        prompt: "In Unity C#, probe forward for a wall and down for a ledge while descending. Validate hand reach and capsule clearance, follow moving surfaces and support climb, drop and a regrab delay."
+      },
+      {
+        id: "camera-turn",
+        category: "Movement & Physics",
+        keywords: "polish camera-relative movement forgiveness camera changes",
+        timing: "polish",
+        title: "Keep direction through camera cuts",
+        when: "holding forward sends a character backwards after a camera change.",
+        idea: "Keep the old movement direction until the player releases or deliberately turns the stick.",
+        test: "Cross a cut while holding forward, then reverse. Does the new input take over immediately?",
+        prompt: "In Unity C#, cache the planar camera basis for held movement across a camera cut. Switch to the new basis on neutral or deliberate direction change with dead-zone hysteresis."
+      },
+      {
+        id: "last-seen",
+        category: "Game Feel & Combat",
+        keywords: "polish last-known player position enemy perception",
+        timing: "polish",
+        title: "Search the last known position",
+        when: "guards follow players through solid walls.",
+        idea: "A guard should investigate where it last saw you before widening its search.",
+        test: "Break sight and sneak away. Does the guard check the old spot first?",
+        prompt: "In Unity C#, update last-known position only on confirmed perception. On lost sight, send the NavMeshAgent to that point, search nearby reachable nodes and time out without tracking the hidden transform."
+      },
+      {
+        id: "threat-edge",
+        category: "Visuals & Camera",
+        keywords: "polish off-screen threat indicators",
+        timing: "polish",
+        title: "Warn about off-screen threats",
+        when: "attacks arrive from outside the camera view.",
+        idea: "Put a directional marker on the screen edge just before an unseen attack.",
+        test: "Move the threat behind the camera. Does the marker point to the correct side?",
+        prompt: "In Unity C#, project imminent threats into camera space, handle behind-camera directions, clamp arrows to the safe area and merge nearby markers by urgency. Hide them on screen entry."
+      },
+      {
+        id: "music-intensity",
+        category: "World, Audio & UX",
+        keywords: "polish dynamic music intensity",
+        timing: "polish",
+        title: "Music that follows the action",
+        when: "combat music keeps restarting at the edge of a fight.",
+        idea: "Bring in a rhythm layer as danger rises and let it fade after the last threat.",
+        test: "Step in and out of combat rapidly. Do the layers stay in time?",
+        prompt: "In Unity C#, mix the project’s existing synchronised stems with AudioMixer snapshots driven by smoothed threat levels. Use separate entry and exit thresholds and preserve playback position across transitions."
+      },
+      {
+        id: "resume-line",
+        category: "World, Audio & UX",
+        keywords: "polish interrupted dialogue resumption",
+        timing: "polish",
+        title: "Resume interrupted dialogue",
+        when: "a fight cuts off a clue halfway through a conversation.",
+        idea: "After danger passes, replay the interrupted sentence and carry on from there.",
+        test: "Interrupt the same line twice. Does its quest reward fire only once?",
+        prompt: "In Unity C#, store the current conversation node and line ID on interruption. Resume subtitles and voice at the sentence boundary when speakers are available, guarding effects against repeated execution."
+      },
+      {
+        id: "companion",
+        category: "Movement & Physics",
+        keywords: "polish companion speed matching",
+        timing: "polish",
+        title: "A companion who keeps pace",
+        when: "players alternate between sprinting and waiting for an escort.",
+        idea: "Ease the companion into a jog as the gap grows and slow down alongside the player.",
+        test: "Sprint, stop and turn around. Does the companion avoid bumping into you?",
+        prompt: "In Unity C#, adjust companion NavMeshAgent speed from path distance and player velocity with a dead band, acceleration limit and stopping radius. Handle blocked paths separately."
+      },
+      {
+        id: "idle",
+        category: "World, Audio & UX",
+        keywords: "polish idle character behaviour",
+        timing: "polish",
+        title: "Give idle characters a habit",
+        when: "characters freeze as soon as input stops.",
+        idea: "Let a waiting character glance around or adjust a glove, then react instantly to movement.",
+        test: "Move halfway through an idle gesture. Does the first step respond immediately?",
+        prompt: "In Unity C#, schedule weighted idle Animator variations after inactivity with cooldowns and no immediate repeats. Interrupt on input, damage or dialogue and suppress root drift."
+      },
+      {
+        id: "break-props",
+        category: "World, Audio & UX",
+        keywords: "polish reactive environmental destruction",
+        timing: "polish",
+        title: "Scenery that breaks on impact",
+        when: "a heavy strike leaves fragile scenery untouched.",
+        idea: "A wooden fence can splinter open while a light tap only rattles it.",
+        test: "Strike several fences at once. Are the paths clear after debris disappears?",
+        prompt: "In Unity C#, use collision impulse thresholds to swap intact props for pooled fragments once. Update blocking colliders and navigation, cap debris count and retire sleeping pieces."
+      },
+      {
+        id: "trailing-hp",
+        category: "Player experience",
+        keywords: "polish delayed damage trailing health bar",
+        timing: "polish",
+        title: "Show how much health was lost",
+        when: "a health bar shrinks too quickly to judge the hit.",
+        idea: "Drop current health immediately and leave a delayed strip showing the lost amount.",
+        test: "Take two fast hits and heal. Does the trailing strip catch up cleanly?",
+        prompt: "In Unity C#, bind two health fills to the same damage event. Update real HP immediately, delay and ease the trailing fill, restart from its visible value on repeat hits and reset on heal or respawn."
+      },
+      {
+        id: "pickup-magnet",
+        category: "Movement & Physics",
+        keywords: "polish pickup magnetism",
+        timing: "polish",
+        title: "Pull nearby loot within reach",
+        when: "players circle a tiny drop several times to collect it.",
+        idea: "Give nearby pickups a gentle pull towards the player once the path is clear.",
+        test: "Stand beside a drop across a wall with a full bag. Does it stay put?",
+        prompt: "In Unity C#, apply capped pickup magnetism within a radius after checking line of sight and capacity. Reserve a single collector, grant once on arrival and release on cancellation."
+      },
+      {
+        id: "last-enemy",
+        category: "Game Feel & Combat",
+        keywords: "polish last enemy audiovisual emphasis",
+        timing: "polish",
+        title: "Make the last enemy count",
+        when: "players keep searching after a fight is over.",
+        idea: "A final impact accent and short sound can signal that the room is clear.",
+        test: "Defeat two enemies together before a delayed wave. Does the cue wait for the true end?",
+        prompt: "In Unity C#, trigger a single visual accent and audio cue when the encounter director confirms no live enemies or pending spawns. Handle simultaneous deaths and respect reduced effects settings."
+      },
+      {
+        id: "death-recap",
+        category: "Player experience",
+        keywords: "polish death recap",
+        timing: "polish",
+        title: "Explain what ended the run",
+        when: "players cannot tell which hit killed them.",
+        idea: "Show the last few hits with sources and timing so the player can try a different response.",
+        test: "Take poison damage just after a sword hit. Is the finishing effect clear?",
+        prompt: "In Unity C#, keep a bounded timestamped damage log with attacker, cause and applied amount. Freeze it on death, highlight the fatal event and clear it on respawn."
+      },
+      {
+        id: "photo-moment",
+        category: "Visuals & Camera",
+        keywords: "polish automatic photo moments interesting situations",
+        timing: "polish",
+        title: "Catch a photo-worthy moment",
+        when: "the best jump is over before players can pause.",
+        idea: "Recognise a close finish or a high leap and offer a preview the player can keep.",
+        test: "Chain five jumps. Is there one useful shot without a noticeable frame hitch?",
+        prompt: "In Unity C#, detect candidate moments from gameplay events, score framing and visibility, then capture a HUD-free preview on a cooldown with bounded memory. Save locally only on explicit choice and allow opt-out."
+      },
+      // Multiplayer & Netcode
       {
         id: 'server-authority',
         category: 'Multiplayer & Netcode',
@@ -1030,10 +1574,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       const fields = [];
       if (categories.has('Visuals & Camera') || categories.has('World, Audio & UX'))
         fields.push(document.getElementById('ctxPipeline').value);
-      if (['Movement & Physics', 'Game Feel & Combat', 'Player experience'].some(cat => categories.has(cat))
+      if (['Movement & Physics', 'Game Feel & Combat', 'Risk, reward & mastery', 'Player experience'].some(cat => categories.has(cat))
           || cards.some(c => ['input-replay', 'debug-overlay'].includes(c.id)))
         fields.push(document.getElementById('ctxInput').value);
-      if (categories.has('Multiplayer & Netcode'))
+      if (categories.has('Multiplayer & Netcode') || cards.some(c => c.id === 'ping'))
         fields.push(document.getElementById('ctxNetcode').value);
       return fields.length ? `[Unity Context: ${fields.join(' | ')} — C#]\n\n` : '';
     }
@@ -2319,6 +2863,104 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       }
       if(id!=='trauma-shake') platform();
       switch(id) {
+        case 'undo':
+          actor(38); ghost(138); crate(138-60*wave,85); tag('Undo push'); break;
+        case 'craft-storage':
+          crate(30,85); crate(154,85); actor(95); coin(30+60*t,43); tag('Bench + nearby chests'); break;
+        case 'quick-stack':
+          menu('Store loot',['Stack matches','Deposit all','Keep ★ sword'],late?1:0); break;
+        case 'compare':
+          menu('Swap boots?',['Speed    +2','Armour   −1','Cost       30'],late?1:0); break;
+        case 'pin-recipe':
+          menu('Build a raft',['Wood   '+(late?'4/4':'3/4'),'Rope    1/2','Unpin'],late?1:0); break;
+        case 'journal':
+          panel(10,30,176,45); label('Key',20,57,gold); line(53,52,53+48*wave,52,mint); label('Gate',114,57); tag('Same crest'); break;
+        case 'dialogue-history':
+          menu('Conversation',['Ada: Which pier?','You: West','Ada: Follow me'],late?2:0); break;
+        case 'suspend':
+          actor(45); foe(150); tag(late?'Resume wave 4':'Suspend wave 4'); meter('Time',96,.6); break;
+        case 'hold-confirm':
+          crate(98,78); tag('Hold to scrap'); meter('Hold',96,wave,gold); break;
+        case 'ping':
+          foe(145); crate(45,85); tag(late?'Danger!':'Supplies'); cross(late?145:45,43); break;
+        case 'unstuck':
+          crate(119,85); crate(170,85); flag(25,85); actor(late?48:144); tag('Unstuck'); break;
+        case 'practice':
+          actor(42); foe(140); burst(130,60,16*wave); tag('Practice • free retries'); break;
+        case 'active-reload':
+          tag('Active reload'); panel(10,44,176,24); box(90,46,28,20,mint); box(run,42,4,28,gold); break;
+        case 'perfect-dodge':
+          actor(85,84-32*wave); line(135,72,115-70*t,72,red,4); foe(149); tag('Perfect dodge'); break;
+        case 'rally':
+          actor(50); foe(120); tag('Rally'); box(16,94,150,7,red); box(16,94,70+65*t,7,mint); break;
+        case 'near-miss':
+          actor(94); dot(run,51,5,red); tag(late?'Near miss +5':'Stay close'); break;
+        case 'momentum':
+          actor(38); foe(134); tag('Chain ×'+(1+Math.floor(t*4))); meter('Combo',96,1-t); break;
+        case 'bank':
+          menu('100 coins at risk',['Bank 100','Try for 200','Loss costs 100'],late?1:0); break;
+        case 'damage-preview':
+          foe(98); tag('After strike: 35 HP'); box(20,35,156,9,red); box(20,35,70,9,mint); line(90,32-3*wave,90,48+3*wave,ice); break;
+        case 'enemy-intent':
+          actor(36); foe(150); line(136,53,50,53,red); dot(136-86*t,53,3,gold); cross(46,53); tag('Next turn: strike'); break;
+        case 'posture':
+          actor(45); foe(135); meter('Guard',96,1-t,gold); tag(t>.8?'Stagger!':'Break posture'); break;
+        case 'weak-point':
+          foe(120); if(!late)line(113,69,76,56,ink,7); burst(80,56,14*wave); tag(late?'Cannon disabled':'Aim at cannon'); break;
+        case 'downed':
+          actor(60,85,late?2:1); foe(150); tag(late?'Back up!':'Last chance'); meter('Time',96,1-t); break;
+        case 'best-ghost':
+          ghost(run); actor(run-28*wave); flag(180,85); tag('Personal best'); break;
+        case 'catch-up':
+          platform(0,63,64); platform(136,63,60); actor(run,63-28*wave); tag('Clear the gap'); break;
+        case 'style':
+          menu('Style score',['Kick       +100','Kick         +40','Vault      +120'],late?2:1); break;
+        case 'shortcut':
+          actor(34+120*t); box(96,36,8,late?12:49,ink); flag(168,85); tag(late?'Gate open':'Far side latch'); break;
+        case 'vista':
+          box(146,38,20,47,ink); flag(155,38); actor(22+60*t); tag('Reach the tower'); break;
+        case 'curiosity':
+          for(let i=0; i<4; i++)line(68+i*7,26,68+i*7,85,blue,6); actor(30+105*t); coin(146,64); tag('Behind the falls'); break;
+        case 'map-pins':
+          panel(16,27,164,72); line(28,82,147,42,mint); dot(115,51,6,gold); line(115,51,115,68,gold); tag('My pin • locked door'); break;
+        case 'area-progress':
+          menu('Cove',['Chests   '+(late?'3/3':'2/3'),'Relics    1/1',late?'Complete':'1 left'],2); break;
+        case 'trail':
+          actor(36); flag(167,85); for(let j=0; j<5; j++)line(45+18*j+24*t,65-j*5,54+18*j+24*t,61-j*5,mint,3); tag('Follow the wind'); break;
+        case 'ability-gate':
+          platform(117,45,79); coin(161,34); actor(42+96*t,85-45*wave-35*t); tag('Double jump'); break;
+        case 'world-state':
+          box(0,36+40*t,196,49-40*t,blue); platform(77,60,45); tag('Drain the lake'); break;
+        case 'knowledge':
+          menu('Mural code',['Sun','Moon','Sun'],Math.floor(t*2.99)); break;
+        case 'ledge-grab':
+          platform(102,48,94); actor(89,76-6*wave); line(88,59,104,48,ice,4); tag('Catch the edge'); break;
+        case 'camera-turn':
+          actor(run); line(52,42,144,42,mint,4); line(144,42,132,35,mint,4); tag(late?'Camera B • keep →':'Camera A • hold →'); break;
+        case 'last-seen':
+          foe(25+46*t); ghost(89); crate(119,85,38); actor(160); tag('Last seen here'); break;
+        case 'threat-edge':
+          actor(91); line(158,44,178,56,red,5); line(158,68,178,56,red,5); tag('Threat on right'); break;
+        case 'music-intensity':
+          panel(3,28,190,73); meter('Base',49,.8); meter('Drums',79,wave,gold); tag('Music intensity'); break;
+        case 'resume-line':
+          menu('Conversation',['Meet me at…','Combat!', '…the west gate'],late?2:1); break;
+        case 'companion':
+          actor(93+64*t); actor(33+90*t,85,1.6); tag('Match pace'); break;
+        case 'idle':
+          actor(96,85-3*wave); dot(111+8*wave,51,3,gold); tag('Idle • glance around'); break;
+        case 'break-props':
+          actor(42); if(!late)crate(111,85); else for(let i=0; i<5; i++)crate(80+i*18,82-30*wave*(i%2),10); tag('Break the fence'); break;
+        case 'trailing-hp':
+          actor(94); box(20,36,156,10,ink); box(20,36,145-65*t,10,gold); box(20,36,80,10,mint); tag('Recent damage'); break;
+        case 'pickup-magnet':
+          actor(94); for(let j=-1; j<=1; j+=2)coin(94+j*70*(1-t),60-16*wave); tag('Collect nearby'); break;
+        case 'last-enemy':
+          actor(47); if(!late)foe(137); else burst(137,69,24*wave); tag(late?'Room clear':'Last enemy'); break;
+        case 'death-recap':
+          menu('Final seconds',['−2s  Blade   30','−1s  Fall      10','Fatal  Poison 5'],late?2:0); break;
+        case 'photo-moment':
+          actor(run,85-32*wave); cross(98,51); flag(168,85); tag('Photo • peak jump'); break;
         case 'retry':
           flag(29,85);ghost(148);actor(47+54*t);
           for(let x=115;x<175;x+=14)for(let j=0;j<6;j++)box(x+j,84-j*2,12-2*j,2,red);
@@ -2601,7 +3243,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     };
     $('settings').onclick=()=>$('config').showModal();
     $('bundle').onclick=()=>{
-      $('preview').textContent=state.bundle.size?buildBundleText():'Open a concept and choose “Add to bundle” to combine prompts.';
+      $('preview').textContent=state.bundle.size?buildBundleText():'Choose “Add to bundle” on any card to combine prompts.';
       $('clear').disabled=$('copyAll').disabled=!state.bundle.size;
       $('collection').showModal();
     };
@@ -2639,7 +3281,9 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       document.querySelectorAll('[data-bundle]').forEach(button=>{
         const added=state.bundle.has(button.dataset.bundle);
         button.closest('article').classList.toggle('selected',added);
-        button.textContent=added?'Remove from bundle':'+ Add to bundle';
+        button.textContent=added?'✓ In bundle':'+ Add to bundle';
+        button.title=added?'Remove from bundle':'Add to bundle';
+        button.setAttribute('aria-label',button.title+': '+button.closest('article').querySelector('h3').textContent);
         button.setAttribute('aria-pressed',added);
       });
     }
@@ -2679,7 +3323,8 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       for(const c of list) {
         const item=document.createElement('article');
         item.id=c.id;
-        item.innerHTML=`<details>
+        item.innerHTML=`<button data-bundle="${c.id}"></button>
+        <details>
           <summary>
             <canvas class="scene" width="392" height="216" aria-hidden="true"></canvas>
             <div>
@@ -2691,16 +3336,14 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
             <p>${c.idea}</p>
             <p class="playtest"><strong>Try this after implementing</strong> ${c.test}</p>
             <button class="prompt"><span aria-live="polite">Click to copy this prompt</span></button>
-            <div class="actions">
-              <button data-bundle="${c.id}"></button>
-              ${c.demoId?'<button class="watch">▶ Play demo</button>':''}
-            </div>
+            ${c.demoId?'<button class="watch">▶ Play demo</button>':''}
           </div>
         </details>`;
         item.querySelector('details').open=expanded.has(c.id);
         item.querySelector('.prompt').append(c.prompt);
         item.querySelector('.prompt').onclick=e=>copy(e.currentTarget,getUnityContextHeader([c])+c.prompt);
-        item.querySelector('[data-bundle]').onclick=()=>{
+        const bundleButton=item.querySelector('[data-bundle]');
+        bundleButton.onclick=()=>{
           if(state.bundle.has(c.id)) state.bundle.delete(c.id);
           else state.bundle.add(c.id);
           saveBundle();

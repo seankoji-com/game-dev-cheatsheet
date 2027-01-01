@@ -159,6 +159,23 @@ const demoTest = `<main></main><script>
     const snapshot = () => stage.querySelector('canvas').toDataURL();
     const initial = snapshot();
     const inputs = stage.querySelectorAll('input');
+    if (id === 'buildup') {
+      const canvas = stage.querySelector('canvas');
+      const box = canvas.getBoundingClientRect();
+      // Synthetic pointers lack native capture. Exercise the direction decision directly.
+      canvas.setPointerCapture = () => {};
+      const touch = {isPrimary:true, button:0, pointerType:'touch', pointerId:1,
+        clientX:box.left+box.width/2, clientY:40};
+      canvas.onpointerdown(touch);
+      canvas.onpointermove({...touch, clientY:65, clientX:touch.clientX+3});
+      if (snapshot() !== initial) throw Error('Scrolling moved the divider');
+      canvas.onpointercancel(touch);
+      canvas.onpointerdown(touch);
+      canvas.onpointermove({...touch, clientX:box.left+box.width*.8});
+      canvas.onpointerup(touch);
+      if (inputs[0].value !== '80') throw Error('Horizontal drag failed');
+      stage.querySelector('button').click();
+    }
     if (!inputs.length || (id === 'buildup' && inputs.length !== 8)) throw Error(id);
     for (const input of inputs) {
       if (input.type === 'checkbox') input.click();

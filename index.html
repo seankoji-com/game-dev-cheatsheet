@@ -2026,8 +2026,26 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           slider.value=100*(e.clientX-bounds.left)/bounds.width;
           slider.oninput();
         }
-        canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId); slide(e);};
-        canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))slide(e);};
+        let drag;
+        canvas.onpointerdown=e=>{
+          if(!e.isPrimary || e.button!==0) return;
+          canvas.setPointerCapture(e.pointerId);
+          drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:e.pointerType!=='touch'};
+          if(drag.active) slide(e);
+        };
+        canvas.onpointermove=e=>{
+          if(drag?.id!==e.pointerId) return;
+          if(!drag.active){
+            const dx=Math.abs(e.clientX-drag.x), dy=Math.abs(e.clientY-drag.y);
+            if(Math.max(dx,dy)<6) return;
+            if(dy>=dx){ drag=null; return; }
+            drag.active=true;
+          }
+          slide(e);
+        };
+        canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
+          if(drag?.id===e.pointerId) drag=null;
+        };
         const list=document.createElement('div');
         list.className='layer-notes';
         for(const [,name,,note] of layers) list.insertAdjacentHTML('beforeend','<p><strong>'+name+'</strong> · '+note+'</p>');

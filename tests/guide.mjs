@@ -13,7 +13,7 @@ const settings = {
   ctxInput: { value: 'Input System' }, ctxNetcode: { value: 'Mirror' }
 };
 const model = new Script(script.slice(script.indexOf('const CARDS ='), script.indexOf('const DemoManager ='))
-  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader })');
+  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader, frameStats, stampFrame, readStamp })');
 const storage = new Map();
 const reload = (localStorage = {
   getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)
@@ -21,6 +21,35 @@ const reload = (localStorage = {
   localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
 });
 const guide = reload();
+for (const id of ['benchmark', 'quality']) {
+  const lesson = guide.CARDS.find(c => c.id === id);
+  assert.equal(lesson.demoId, id);
+  assert.equal(guide.getUnityContextHeader([lesson]), '[Unity Context: URP | Input System — C#]\n\n');
+}
+const gaps = [30, ...Array(118).fill(10), 50];
+assert.equal(guide.frameStats(gaps).mean, 10.5);
+assert.equal(guide.frameStats(gaps).low, 25);
+const ranked = Array.from({length:120}, (_, i) => 120-i);
+assert.equal(guide.frameStats(ranked).median, 60.5);
+assert.equal(guide.frameStats(ranked).p95, 114);
+assert.equal(gaps[0], 30, 'Chart order survives tail calculation');
+const pixels = new Uint8Array(112 * 8 * 4);
+const stampCanvas = {
+  fillRect(x, y, width, height) {
+    for (let row = y; row < y + height; row++) {
+      const offset = 4 * (row * 112 + x);
+      pixels.fill(this.fillStyle === '#fff' ? 255 : 0, offset, offset + width * 4);
+    }
+  }
+};
+function sample(counter) {
+  guide.stampFrame(stampCanvas, counter);
+  return guide.readStamp(pixels);
+}
+for (let id = 0; id < 1024; id++) assert.equal(sample(id), id);
+assert.deepEqual([1023, 1024, 1024, 1026].map(sample), [1023, 0, 0, 2]);
+guide.stampFrame(stampCanvas, 1027);
+assert.equal(sample(1028), 4, 'An overwritten stamp leaves no evidence of the earlier draw');
 const visual = guide.CARDS.find(c => c.category === 'Visuals & Camera');
 assert.equal(guide.getUnityContextHeader([visual]), '[Unity Context: URP — C#]\n\n');
 guide.state.bundle.add(visual.id);
@@ -53,7 +82,7 @@ const dom = execFileSync(chrome, [
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 63, 'The complete guide must render offline');
+assert.equal(cards.length, 65, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -69,5 +98,5 @@ for (const card of cards) {
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-assert.equal(cards.filter(card => card.includes('class="watch"')).length, 12);
-console.log('Verified 63 illustrated prompts, 63 playtests and 12 demo controls in Chrome.');
+assert.equal(cards.filter(card => card.includes('class="watch"')).length, 14);
+console.log('Verified 65 illustrated prompts, 65 playtests and 14 demo controls in Chrome.');

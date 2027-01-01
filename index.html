@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 63 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 65 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -109,6 +109,13 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 .playtest strong { display:block; color:var(--mint) }
 .demo-controls input[type=range] { width:100%; padding:0; accent-color:var(--mint) }
 .demo-controls output { color:var(--mint); font-size:14px }
+.ratings { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.ratings label { margin:4px 0 }
+#stage button:disabled,#stage select:disabled { opacity:.55; cursor:default }
+#stage p,.results { font-size:14px; overflow-wrap:anywhere }
+#stage summary { padding:8px 0; border-top:1px solid var(--line) }
+.results canvas { background:#101221; margin:5px 0 10px }
+#stage .results p,#stage > p { margin:10px 0 }
 </style>
 </head>
 <body>
@@ -119,7 +126,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 63 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 65 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -258,6 +265,30 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         test: "Pan past a row of evenly spaced posts. Do they slide past at a steady rhythm, including when new scenery loads?",
         when: "the camera stutters even though the frame rate looks healthy.",
         demoId: "pacing"
+      },
+      {
+        id: "benchmark",
+        category: "Player experience",
+        timing: "early",
+        title: "Benchmarking without distorting performance",
+        blurb: "Compare frame times with capture off and on.",
+        when: "turning on a recorder changes which renderer looks faster.",
+        idea: "In one trial, full-frame capture slowed one renderer much more than the other. In another, a tiny crop caught repeats, overwrites and ID wrap correctly, yet reading it slowed the game far more than stamping alone. Use plain runs for timing when capture changes the result. Before timing, compare the same camera views and count visible landmarks. A missing forest can make a broken build look fast.",
+        test: "On the target device, alternate the order of matched runs. Keep cold launches separate from warmed repeats. Save failed runs and their logs. After graphics loss, check the actual fallback renderer, scenery and checkpoint, then relaunch offline and load that save.",
+        prompt: "Build a Unity C# player benchmark for each renderer on real hardware. Replay fixed-tick inputs from one snapshot and compare camera pose, state hashes and reference views before timing. Balance the order of plain drawing, stamping alone, stamping with a small readback and full capture. Log actual graphics API, resolution, sync, cold or warm start, raw intervals and failures. Report FPS and 1% lows. Compare median with median and p95 with p95 against plain drawing on each platform and renderer. Never subtract a fixed capture cost. Separate CPU submission, GPU completion and presentation evidence.",
+        demoId: "benchmark"
+      },
+      {
+        id: "quality",
+        category: "Player experience",
+        timing: "polish",
+        title: "Benchmarking perceived quality",
+        blurb: "Blind A/B scoring for readability and polish.",
+        when: "you want to know whether players can spot a hazard sooner.",
+        idea: "Hide build names and randomise A/B order. Match the route, speed, camera and resolution. Have players score each version privately before discussion. A 1.5× target would turn 4 out of 5 into an impossible 6. Moving from 2 to 3 tells you the player chose the next rating. The scale cannot tell you how much better it felt.",
+        test: "Repeat on routes you held out of tuning. Report how many players improved, tied or scored lower for each trait, with the spread of paired changes. A few split votes leave the result uncertain. Test input feel with live controls on the same device.",
+        prompt: "Create a Unity C# blind test that replays identical motion with two visual treatments in random order. Hide the mapping until both sets of anchored readability and polish ratings are locked. Keep ties, record order and compare paired scores per player on held-out scenes. Run a separate playable input test and record missed hazards and reaction times.",
+        demoId: "quality"
       },
       {
         id: "readable",
@@ -844,7 +875,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         when: "a rare combat miss disappears on the next attempt.",
         timing: "early",
         blurb: "Record the seed and the inputs that led to the miss.",
-        idea: "Start from the same snapshot. Compare positions and damage each tick to find the first difference. Physics can still diverge with the same seed.",
+        idea: "Start from the same snapshot. At double replay speed, run twice as many fixed ticks per second without doubling the physics step. A display frame can cover several ticks. Compare camera pose, positions and damage at matching ticks. Physics can still diverge with the same seed.",
         test: "Replay twice at different render rates. Which simulation tick first differs, if any?",
         prompt: "Isolate seeded gameplay RNG in Unity. Capture initial state, seed, fixed step and ordered input edges and values stamped with frame and simulation tick. Disable live input during replay, feed the same ticks and report the first state divergence. Avoid assuming deterministic physics."
       },
@@ -1028,7 +1059,8 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       if (!document.getElementById('ctxPrepend').checked) return '';
       const categories = new Set(cards.map(c => c.category));
       const fields = [];
-      if (categories.has('Visuals & Camera') || categories.has('World, Audio & UX'))
+      if (categories.has('Visuals & Camera') || categories.has('World, Audio & UX') ||
+          cards.some(c => ['benchmark','quality'].includes(c.id)))
         fields.push(document.getElementById('ctxPipeline').value);
       if (['Movement & Physics', 'Game Feel & Combat', 'Player experience'].some(cat => categories.has(cat))
           || cards.some(c => ['input-replay', 'debug-overlay'].includes(c.id)))
@@ -1046,6 +1078,30 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         .map((c, idx) => `### ${idx + 1}. ${c.title} (${c.category})\n${c.prompt}`)
         .join('\n\n');
       return `${header}Please apply the following Unity improvements.${scope}\n\n${body}`;
+    }
+
+    function frameStats(gaps) {
+      const average=values=>values.reduce((sum,x)=>sum+x,0)/values.length;
+      const sorted=[...gaps].sort((a,b)=>a-b);
+      const tail=sorted.slice(-Math.ceil(gaps.length/100));
+      const mid=Math.floor(sorted.length/2);
+      const median=sorted.length%2?sorted[mid]:average(sorted.slice(mid-1,mid+1));
+      return {mean:average(gaps),median,p95:sorted[Math.ceil(sorted.length*.95)-1],low:1000/average(tail)};
+    }
+
+    function stampFrame(ctx, counter) {
+      const id=counter%1024;
+      for(let bit=0;bit<10;bit++){
+        ctx.fillStyle=id & (1<<bit)?'#fff':'#000';
+        ctx.fillRect(6+bit*10,0,10,8);
+      }
+    }
+
+    function readStamp(pixels) {
+      let id=0;
+      for(let bit=0;bit<10;bit++)
+        if(pixels[4*(4*112+11+bit*10)]>127) id|=1<<bit;
+      return id;
     }
 
     const DemoManager = (() => {
@@ -1282,9 +1338,253 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       }
 
 
+      // Both exercises use the same route. Drawing depends only on phase and treatment.
+      function harbour(ctx, phase, enhanced=true) {
+        const rect=(x,y,w,h,colour)=>{
+          ctx.fillStyle=colour;
+          ctx.fillRect(Math.round(x),Math.round(y),w,h);
+        };
+        const ink='#10172f', foam='#bff9ee', coral='#ff735f';
+        rect(0,0,768,288,'#9279ac');
+        rect(0,92,768,78,'#f6ad89');
+        ctx.fillStyle='#ffe298';
+        ctx.beginPath(); ctx.arc(556,121,52,0,Math.PI*2); ctx.fill();
+        for(let i=0;i<32;i++){
+          const x=i*28-phase*88, h=17+(i*47)%63;
+          rect(x,164-h,30,h,'#584976');
+          rect(x+5,169-h,5,5,'#ffd493');
+        }
+        rect(0,164,768,124,'#215172');
+        for(let i=0;i<90;i++){
+          const x=(i*127+900-phase*900)%900, y=168+i*31%119;
+          rect(x,y,12+i%34,4,'#397896');
+        }
+        const x=720-phase*780, y=205+4*Math.sin(phase*32);
+        if(enhanced){
+          rect(x-19,y-49,38,54,ink);
+          rect(x-14,y-44,28,44,'#ffe378');
+          rect(x-7,y-68,14,10,foam);
+        }
+        rect(x-10,y-38,20,38,enhanced?coral:'#427d97');
+        rect(x-10,y-26,20,8,enhanced?foam:'#69a1aa');
+        rect(x-18,y-5,36,10,ink);
+        const bob=4*Math.sin(phase*42);
+        if(enhanced) for(let i=0;i<22;i++){
+          const d=(i*13+phase*780)%132;
+          rect(144-d,230+Math.sin(i*5)*d/9,14,4,foam);
+        }
+        rect(125,207+bob,102,15,ink);
+        rect(134,222+bob,80,8,coral);
+        rect(148,181+bob,48,26,foam);
+        rect(168,186+bob,22,15,ink);
+        rect(143,175+bob,53,7,coral);
+      }
+
+      function mountBenchmark(container) {
+        container.innerHTML=`
+          <canvas width="768" height="288"></canvas>
+          <div class="demo-controls"><button class="primary">Run comparison</button>
+            <output>Ready</output></div>
+          <div class="results" aria-live="polite"></div>
+          <p>Each pass warms up for 20 draws, then repeats the same 120 steps. Normal draws only. Stamp only adds a 10-bit ID. Tracking adds the same stamp and reads 112 × 8 pixels. Full frame reads all 768 × 288 pixels without a stamp. Neither readback saves video.</p>
+          <details><summary>What the numbers mean</summary>
+            <p>Calibrate each platform and renderer separately. Compare p95 with p95 to check slow frames and median with median to check a typical frame. A crop can identify every frame and still change the timing. Repeat with capture off instead of subtracting a fixed cost.</p>
+            <p>The median averages the two middle gaps. For p95, sort the 120 gaps from shortest to longest and take the 114th. Compare the same percentile across passes. Frame time here is the gap between requestAnimationFrame timestamps. FPS = 1,000 ÷ mean gap in ms. The 1% low uses the mean of the slowest 1%, rounded up to two gaps here. Overhead = 100 × (pass mean ÷ normal mean − 1)%. Negative values can reflect noise. Repeat before drawing conclusions.</p>
+            <p>Probe time averages performance.now() around the extra work per draw, including any wait for earlier commands. Timer precision can hide short reads. A probe can consume spare time while FPS stays flat.</p>
+            <p>Callbacks are chances to draw. Submitting work can leave it queued. Reading pixels may force a wait or change how the browser accelerates this canvas. A sample tells you what was in the bitmap. The compositor can skip or reuse it, and physical display scanout happens separately. These numbers cannot establish presented FPS.</p>
+          </details>
+          <details><summary>How to check a frame stamp</summary>
+            <p>An experimental pilot stamped the final framebuffer and sampled 112 × 8 pixels instead of reading 2560 × 1600. This smaller canvas checks IDs immediately, starting near wrap. It cannot detect later overwrites.</p>
+            <p>Log a full counter beside the 10 bits. Verify 1023 rolls to 0, deliberately repeat one ID, skip another and overwrite a stamp before sampling. Compare the trace with the injected events. A gap alone cannot distinguish a dropped frame from a missed read. Check the last pass preserves the stamp and time the probe separately on each renderer.</p>
+          </details>`;
+        let canvas=container.querySelector('canvas');
+        const button=container.querySelector('button'), status=container.querySelector('output');
+        const results=container.querySelector('.results');
+        const names=['Normal','Stamp only','Tracking','Full frame'];
+        let running=false, order, rows;
+        const inst={container,cleanup(){
+          stop();
+          document.removeEventListener('visibilitychange',interrupt);
+        }};
+        instances.push(inst);
+        harbour(canvas.getContext('2d'),.44);
+        function stop(message){
+          running=false;
+          cancelAnimationFrame(inst.rafId);
+          button.textContent='Run comparison';
+          status.textContent=message || 'Stopped';
+        }
+        function interrupt(){
+          if(document.hidden && running) stop('Tab hidden. Run again.');
+        }
+        document.addEventListener('visibilitychange',interrupt);
+        function pass(){
+          // A browser may move a frequently read canvas to software rendering.
+          const fresh=canvas.cloneNode();
+          canvas.replaceWith(fresh);
+          canvas=fresh;
+          const ctx=canvas.getContext('2d');
+          const mode=order.shift(), gaps=[];
+          let step=-20, previous, errors=0, probeMs=0;
+          status.textContent=names[mode]+' · pass '+(names.length-order.length)+' of '+names.length;
+          function frame(now){
+            if(ctx.isContextLost?.()) return stop('Canvas lost. Run again.');
+            if(step>0) gaps.push(now-previous);
+            if(step===120){
+              rows[mode]={gaps,...frameStats(gaps),errors,probeMs};
+              if(order.length) pass();
+              else {
+                stop('Complete');
+                showResults();
+              }
+              return;
+            }
+            previous=now;
+            harbour(ctx,Math.max(0,step)/120);
+            if(mode){
+              const begin=performance.now();
+              try {
+                if(mode===3) ctx.getImageData(0,0,canvas.width,canvas.height);
+                else checkStamp(mode===2);
+              } catch {
+                return stop('Pixel read failed. No comparison available.');
+              }
+              if(step>=0) probeMs+=performance.now()-begin;
+            }
+            step++;
+            inst.rafId=requestAnimationFrame(frame);
+          }
+          function checkStamp(sample){
+            const counter=1000+step;
+            stampFrame(ctx,counter);
+            if(!sample) return;
+            const pixels=ctx.getImageData(0,0,112,8).data;
+            if(readStamp(pixels)!==counter%1024 && step>=0) errors++;
+          }
+          inst.rafId=requestAnimationFrame(frame);
+        }
+        function showResults(){
+          const max=Math.ceil(Math.max(...rows.flatMap(r=>r.gaps)));
+          if(!rows.every(r=>r.mean>0)) {
+            status.textContent='Clock unavailable. Retry.';
+            return;
+          }
+          results.innerHTML='<p>Callback gaps in ms · 120 intervals per row, left to right · shared scale 0–'+max+'</p>';
+          rows.forEach(({mean,median,p95,low,gaps,errors,probeMs},i)=>{
+            const cost=Math.round(1000*(mean/rows[0].mean-1))/10;
+            const row=document.createElement('div');
+            row.innerHTML=`<strong>${names[i]}</strong> · mean ${mean.toFixed(2)} ms · median ${median.toFixed(2)} ms · p95 ${p95.toFixed(2)} ms<br>${(1000/mean).toFixed(1)} FPS · 1% low ${low.toFixed(1)} FPS · ${i?cost.toFixed(1)+'% overhead · probe '+(probeMs/gaps.length).toFixed(3)+' ms':'baseline'}
+              <canvas width="720" height="48" aria-label="Longest gap ${Math.max(...gaps).toFixed(2)} ms"></canvas>`;
+            results.append(row);
+            const chart=row.querySelector('canvas').getContext('2d');
+            chart.fillStyle=['#7cebd0','#ffdc78','#beaaff','#ffac83'][i];
+            gaps.forEach((ms,j)=>chart.fillRect(j*6,48,5,-48*ms/max));
+            if(i===2) row.append(errors+' mismatched stamps out of 120');
+          });
+        }
+        button.onclick=()=>{
+          if(running) return stop();
+          rows=[];
+          order=Math.random()<.5?[0,1,2,3]:[3,2,1,0];
+          results.replaceChildren();
+          running=true;
+          button.textContent='Stop';
+          pass();
+        };
+      }
+
+      function mountQuality(container) {
+        container.innerHTML=`
+          <canvas width="768" height="288"></canvas>
+          <div class="demo-controls"><button>Play crossing</button><output></output></div>
+          <p>Readability · 1 missed the buoy, 3 saw it alongside, 5 saw it well ahead.<br>
+          Polish · 1 distracting rough edges, 3 serviceable, 5 cohesive details.</p>
+          <div class="ratings"></div>
+          <div class="demo-controls"><button disabled>Lock A</button></div>
+          <p role="status"></p>`;
+        const ctx=container.querySelector('canvas').getContext('2d');
+        const [play,lock]=container.querySelectorAll('button');
+        const label=container.querySelector('output'), result=container.querySelector('[role=status]');
+        const ratings=container.querySelector('.ratings');
+        function interrupt(){
+          if(playing && document.hidden) play.click();
+        }
+        document.addEventListener('visibilitychange',interrupt);
+        const inst={container,cleanup:()=>document.removeEventListener('visibilitychange',interrupt)};
+        instances.push(inst);
+        let first, side, start, playing, watched;
+        function load(sideName){
+          side=sideName;
+          if(side==='A'){
+            first=Math.random()<.5;
+            result.textContent='';
+          }
+          watched=false;
+          label.textContent='Version '+side;
+          play.disabled=false;
+          play.textContent='Play crossing';
+          lock.textContent=side==='A'?'Lock A':'Lock B and reveal';
+          lock.disabled=true;
+          ratings.innerHTML=['Readability','Polish'].map(trait=>
+            `<label>${side} · ${trait}<select disabled><option value="">Score</option>
+              ${[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')}</select></label>`).join('');
+          harbour(ctx,0,side==='A'?first:!first);
+        }
+        const scores=()=>Array.from(ratings.querySelectorAll('select'),s=>s.value);
+        ratings.onchange=()=>lock.disabled=playing || !watched || scores().includes('');
+        play.onclick=()=>{
+          if(playing){
+            cancelAnimationFrame(inst.rafId);
+            playing=false;
+            play.textContent='Restart crossing';
+            ratings.onchange();
+            return;
+          }
+          playing=true;
+          lock.disabled=true;
+          play.textContent='Stop';
+          start=null;
+          function frame(now){
+            start??=now;
+            const phase=Math.min(1,(now-start)/3000);
+            harbour(ctx,phase,side==='A'?first:!first);
+            if(phase<1) inst.rafId=requestAnimationFrame(frame);
+            else {
+              playing=false;
+              watched=true;
+              play.textContent='Replay';
+              ratings.querySelectorAll('select').forEach(s=>s.disabled=false);
+              ratings.onchange();
+            }
+          }
+          inst.rafId=requestAnimationFrame(frame);
+        };
+        let a;
+        lock.onclick=()=>{
+          if(side==='A'){
+            a=scores();
+            load('B');
+            play.focus();
+          } else if(side==='B'){
+            const b=scores();
+            side=null;
+            ratings.querySelectorAll('select').forEach(s=>s.disabled=true);
+            play.disabled=true;
+            result.textContent=`Locked scores (readability / polish) · A ${a.join(' / ')} · B ${b.join(' / ')}. ${first?'A':'B'} used a bright outline and wake. ${first?'B':'A'} used muted colours and no wake. One vote cannot establish a winner or measure input feel.`;
+            lock.textContent='New blind pair';
+          } else {
+            load('A');
+            play.focus();
+          }
+        };
+        load('A');
+      }
+
       function mount(demoId, container) {
         switch (demoId) {
           case 'pacing': mountPacing(container); break;
+          case 'benchmark': mountBenchmark(container); break;
+          case 'quality': mountQuality(container); break;
           case 'occlusion': mountOcclusion(container); break;
           case 'targeting': mountTargeting(container); break;
           case 'camera': mountCameraDemo(container); break;
@@ -2343,6 +2643,19 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
             for(let j=0;j<5;j++)box(79+(j*23+138-offset)%115,y+10,4,37,ice);
             actor(132,y+48);box(0,y+49,196,2,i?gold:mint);
           }break;
+        case 'benchmark':
+          actor(34+36*t,53);box(0,53,196,3,mint);
+          for(let i=0;i<23;i++){
+            const spike=(i+Math.floor(t*23))%8===0;
+            box(8+i*8,spike?62:87,5,spike?38:13,spike?gold:mint);
+          }break;
+        case 'quality':
+          for(let i=0;i<2;i++){
+            const x=98*i;
+            panel(x,0,98,108);label(i?'B':'A',x+9,20);
+            actor(x+23,84,1.5);foe(x+68,82-9*wave);
+            if(i)burst(x+68,42-9*wave,10);
+          }break;
         case 'readable':
           actor(36,64);foe(159,64);box(0,64,196,44,ink);
           label('Scout',11,80,gold);label('Behind you!',11,101,ice,late?20:13);break;
@@ -2576,6 +2889,8 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 
     const lessons = {
       pacing:['Frame pacing','Watch the posts scroll past in slow motion. Both lanes cover the same distance in four updates, but the bottom lane bunches them together. Turn uneven timing off to compare.'],
+      benchmark:['Capture cost','Run the same harbour crossing four ways. Keep this tab visible. Compare Normal with Stamp only, then Stamp only with Tracking to see what reading pixels adds.'],
+      quality:['Blind A/B','Watch for the reef buoy as the boat approaches. Score each crossing on its own. You can give both the same marks.'],
       occlusion:['Keeping the player in view','Stand behind the pillar and switch fading off and on. Only the scenery hiding the runner needs to change.'],
       targeting:['Choosing a target','Move the slider a little either side of centre. With steady aim on, the outline stays put until you move farther. Try the highlighted action, then compare with steady aim off.'],
       coyote:['Coyote time','Jump 100 ms after leaving the ledge. Turn off coyote time to see the miss. With it on, a second tap just before landing queues another jump.'],

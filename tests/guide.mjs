@@ -21,6 +21,18 @@ const reload = (localStorage = {
   localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
 });
 const guide = reload();
+// The illustration can name a prop without making it part of the player's game.
+const depth = guide.CARDS.find(c => c.id === 'surface-depth');
+assert.match(depth.prompt, /parallax occlusion mapping/i);
+assert.doesNotMatch(depth.prompt, /brick|mortar|wall/i);
+guide.state.bundle.add(depth.id);
+assert.equal(guide.buildBundleText(), guide.getUnityContextHeader([depth])
+  + `Please apply the following Unity improvements.\n\n### 1. ${depth.title} (${depth.category})\n${depth.prompt}`);
+guide.state.bundle.clear();
+const rewards = guide.CARDS.find(c => c.id === 'variable-ratio');
+assert.match(rewards.prompt, /reward/i);
+assert.doesNotMatch(rewards.prompt, /health bar|hit.chance/i);
+assert.doesNotMatch(guide.CARDS.find(c => c.id === 'ability-gate').prompt, /jump reach/i);
 const mountDepth = new Script(script.slice(script.indexOf('function mountDepthDemo('), script.indexOf('function mountCameraDemo('))
   + '\nmountDepthDemo').runInThisContext();
 const slider = { value: '0' };

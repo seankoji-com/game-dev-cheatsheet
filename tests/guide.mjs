@@ -29,6 +29,9 @@ for (const id of ['benchmark', 'quality']) {
 const gaps = [30, ...Array(118).fill(10), 50];
 assert.equal(guide.frameStats(gaps).mean, 10.5);
 assert.equal(guide.frameStats(gaps).low, 25);
+const ranked = Array.from({length:120}, (_, i) => 120-i);
+assert.equal(guide.frameStats(ranked).median, 60.5);
+assert.equal(guide.frameStats(ranked).p95, 114);
 assert.equal(gaps[0], 30, 'Chart order survives tail calculation');
 const pixels = new Uint8Array(112 * 8 * 4);
 const stampCanvas = {

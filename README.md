@@ -2,7 +2,9 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-Explore 65 illustrated Unity concepts with 14 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 114 illustrated Unity concepts with 14 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+
+Explore **Risk, reward & mastery** for 14 mechanics, from a well-timed reload to racing your personal best. Search for **exploration** or **shopping list** to find ideas for quieter moments.
 
 Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
 
@@ -18,7 +20,7 @@ Choose **Demos only**, open **Coyote time and queued jumps**, then select **Play
 
 - Search for a problem or API, or choose a category. **Build early** highlights decisions that affect the rest of the project. **Polish** covers refinements.
 - Open **Unity settings** to choose the render pipeline, input system and networking library. Turn off the context header if you don’t need it.
-- Expand a concept and click the prompt text to copy it. Paste it into your AI assistant with the relevant code. Use **Add to bundle** to combine several prompts, then open **Bundle** to review them before copying. Selected rows stay green when collapsed.
+- Expand a concept and click the prompt text to copy it. Paste it into your AI assistant with the relevant code. Choose **Add to bundle** without expanding a card. Selected cards show **✓ In bundle**. Choose **− Remove** to take one out. Open **Bundle** to review them before copying. Selected rows stay green when collapsed.
 
 ## Use offline
 

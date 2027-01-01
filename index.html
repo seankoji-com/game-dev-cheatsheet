@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 56 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 63 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -119,7 +119,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 56 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 63 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -504,6 +504,30 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         prompt: 'Add Oneshot Protection to our Unity C# HealthComponent: if currentHealth >= maxHealth * 0.9f and incoming damage would reduce health to <= 0, clamp health to 1, trigger a brief invulnerability window (e.g. 0.4s) with a distinct warning audio/vignette cue, and enforce a cooldown before protection can trigger again.'
       },
       {
+        id: 'animation-windows',
+        category: 'Game Feel & Combat',
+        keywords: "Animation sync and cancel windows, i-frames",
+        title: "When a swing connects",
+        when: "a sword deals damage before it reaches the target.",
+        timing: "early",
+        blurb: "Tie damage and cancels to the pose.",
+        idea: "Mark the part of a swing that can hit. Give dodges and follow-up attacks their own windows so they stay in sync when the clip speeds up.",
+        test: "Double playback speed and interrupt a swing. Can the abandoned swing still hurt anyone?",
+        prompt: "Drive Unity hitboxes, invulnerability and dodge or combo cancels from animation events or normalised curves. Handle skipped thresholds, clear windows on interruption and prevent repeat hits per swing per target."
+      },
+      {
+        id: 'anticipation',
+        category: 'Game Feel & Combat',
+        keywords: "Telegraphing, anticipation, wind-up, audio chirp",
+        title: "A warning before impact",
+        when: "players only spot a boss strike or fast serve after it lands.",
+        timing: "early",
+        blurb: "Show where the action will go while there’s time to react.",
+        idea: "A server leans back and raises the racket. A bright toss and a short chirp draw attention to the ball before contact.",
+        test: "Mute the audio. Can a new player predict the shot and move before it arrives?",
+        prompt: "Telegraph the attack or serve in Unity with a distinct anticipation pose, a high-contrast directional cue and a brief audio chirp. Expose lead time and cancel cues if interrupted."
+      },
+      {
         id: 'attack-tokens',
         category: 'Game Feel & Combat',
         keywords: 'Enemy Attack Tokens & Telegraphing',
@@ -625,6 +649,18 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A distant tower gives you a reason to cross an empty field. Reveal something new before the walk starts to drag, adjusting the spacing to travel speed.",
         test: "Walk towards the most interesting landmark. Is there another reason to keep moving when you reach it?",
         prompt: 'Write a Unity Editor Gizmo / Scene-view pacing overlay tool that marks placed PointOfInterest components with radius rings equal to 40 seconds of player sprint distance (configurable metres/sec), helping us spot dead zones or overcrowded clusters and verify clear sightlines to major horizon landmarks.'
+      },
+      {
+        id: 'foot-sliding',
+        category: 'World, Audio & UX',
+        keywords: "Root motion vs code-driven speed, foot sliding, Animator, NavMeshAgent",
+        title: "Feet that grip the ground",
+        when: "a running character skates across the floor.",
+        timing: "polish",
+        blurb: "Match stride speed to distance travelled.",
+        idea: "Watch a boot against a floor tile. If the body slows on a slope while the legs keep sprinting, the boot slides backwards.",
+        test: "Walk, sprint and stop against a wall. Does the planted foot stay on the same tile?",
+        prompt: "Choose one owner for Unity movement. For code-driven motion, scale locomotion playback by actual planar Rigidbody or NavMeshAgent speed relative to clip speed, with an idle threshold. For root motion, apply Animator deltas once and synchronise navigation without double movement."
       },
       {
         id: 'sightlines-tutorials',
@@ -789,6 +825,54 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         prompt: 'Audit and refactor this Unity movement/projectile script for deterministic physics: read player input in Update(), apply all Rigidbody forces/velocities strictly inside FixedUpdate() using Time.fixedDeltaTime, enable Rigidbody.interpolation = Interpolate for smooth rendering, and use ContinuousDynamic collision detection for fast projectiles.'
       },
       {
+        id: 'debug-overlay',
+        category: 'Unity Guardrails',
+        keywords: "In-game debug overlay, cheat console, Time.timeScale",
+        title: "Jump to the bug",
+        when: "reaching the boss takes longer than testing the fix.",
+        timing: "early",
+        blurb: "Skip to a state and inspect it in slow motion.",
+        idea: "Jump straight to phase two. Show the hitboxes and watch health change as the attack lands.",
+        test: "Pause with the panel, resume and close it. Can you control the game at its previous speed?",
+        prompt: "Build a toggleable Unity editor and development-build overlay for state jumps, hitbox display, live values and Time.timeScale. Use unscaled UI time, restore prior speed and input on close or disable, and exclude cheats from release builds."
+      },
+      {
+        id: 'input-replay',
+        category: 'Unity Guardrails',
+        keywords: "Deterministic RNG, seeded randomness, input replay",
+        title: "Replay a flaky bug",
+        when: "a rare combat miss disappears on the next attempt.",
+        timing: "early",
+        blurb: "Record the seed and the inputs that led to the miss.",
+        idea: "Start from the same snapshot. Compare positions and damage each tick to find the first difference. Physics can still diverge with the same seed.",
+        test: "Replay twice at different render rates. Which simulation tick first differs, if any?",
+        prompt: "Isolate seeded gameplay RNG in Unity. Capture initial state, seed, fixed step and ordered input edges and values stamped with frame and simulation tick. Disable live input during replay, feed the same ticks and report the first state divergence. Avoid assuming deterministic physics."
+      },
+      {
+        id: 'lifecycle-audit',
+        category: 'Unity Guardrails',
+        keywords: "Event and lifecycle leak audit, Fast Enter Play Mode, Domain Reload",
+        title: "One callback per event",
+        when: "each scene change adds another copy of the same sound.",
+        timing: "early",
+        blurb: "Track what survives a scene or play session.",
+        idea: "A listener left behind can react to the next scene. Count listeners and persistent managers after each load, then check the frame where the new scene activates.",
+        test: "Load a scene three times and enter Play twice with Domain Reload off. Does one pickup still play one sound?",
+        prompt: "Audit Unity OnEnable subscriptions against OnDisable cleanup, duplicate DontDestroyOnLoad singletons and stale static fields or delegates with Domain Reload off. Reset session state at SubsystemRegistration where appropriate. Profile async scene activation for main-thread hitches separately."
+      },
+      {
+        id: 'gc-allocations',
+        category: 'Unity Guardrails',
+        keywords: "GC allocation hunter, Update, LINQ, boxing, GetComponent",
+        title: "Find garbage every frame",
+        when: "a steady game stutters every few seconds.",
+        timing: "polish",
+        blurb: "Trace recurring allocations to the line that creates them.",
+        idea: "A score label rebuilt every frame can allocate strings even when the score stays put. Refresh it only when the value changes.",
+        test: "Profile the same busy scene twice. Did GC Alloc per frame fall and did the spikes change?",
+        prompt: "Profile Unity Update loops in a development build with GC.Alloc call stacks. Check LINQ, string interpolation and concatenation, and boxing. Measure repeated GetComponent lookups separately for CPU cost. Cache stable references where useful and compare bytes per frame before and after."
+      },
+      {
         id: 'object-pooling',
         category: 'Unity Guardrails',
         keywords: 'Object Pooling',
@@ -924,23 +1008,44 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     ];
 
 
-    const state = { bundle: new Set() };
-    function getUnityContextHeader() {
-      const prepend = document.getElementById('ctxPrepend').checked;
-      if (!prepend) return '';
-      const pipe = document.getElementById('ctxPipeline').value;
-      const input = document.getElementById('ctxInput').value;
-      const net = document.getElementById('ctxNetcode').value;
-      return `[Unity Context: ${pipe} | ${input} | ${net} — C#]\n\n`;
+    const bundleKey = 'unity-cheatsheet.bundle.v1';
+    function loadBundle() {
+      try {
+        const ids = JSON.parse(localStorage.getItem(bundleKey));
+        if (Array.isArray(ids)) return new Set(CARDS.filter(c => ids.includes(c.id)).map(c => c.id));
+      } catch { /* Storage may be blocked or contain invalid JSON. */ }
+      return new Set();
+    }
+    const state = { bundle: loadBundle() };
+    function saveBundle() {
+      try {
+        localStorage.setItem(bundleKey, JSON.stringify([...state.bundle]));
+      } catch { /* Keep the in-memory bundle usable. */ }
+      updateBundle();
+    }
+
+    function getUnityContextHeader(cards) {
+      if (!document.getElementById('ctxPrepend').checked) return '';
+      const categories = new Set(cards.map(c => c.category));
+      const fields = [];
+      if (categories.has('Visuals & Camera') || categories.has('World, Audio & UX'))
+        fields.push(document.getElementById('ctxPipeline').value);
+      if (['Movement & Physics', 'Game Feel & Combat', 'Player experience'].some(cat => categories.has(cat))
+          || cards.some(c => ['input-replay', 'debug-overlay'].includes(c.id)))
+        fields.push(document.getElementById('ctxInput').value);
+      if (categories.has('Multiplayer & Netcode'))
+        fields.push(document.getElementById('ctxNetcode').value);
+      return fields.length ? `[Unity Context: ${fields.join(' | ')} — C#]\n\n` : '';
     }
 
     function buildBundleText() {
       const selectedCards = CARDS.filter(c => state.bundle.has(c.id));
-      const header = getUnityContextHeader();
+      const header = getUnityContextHeader(selectedCards);
+      const scope = selectedCards.length > 1 ? ' Keep changes minimal and avoid unrequested refactors.' : '';
       const body = selectedCards
         .map((c, idx) => `### ${idx + 1}. ${c.title} (${c.category})\n${c.prompt}`)
         .join('\n\n');
-      return `${header}Please apply the following Unity improvements cleanly and modularly:\n\n${body}`;
+      return `${header}Please apply the following Unity improvements.${scope}\n\n${body}`;
     }
 
     const DemoManager = (() => {
@@ -2312,6 +2417,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           for(let i=0;i<=20;i++){const u=i/20;dot(38+125*u,70-32*u+32*u*u,u<=t?2:1,gold)}break;
         case 'oneshot-protection':
           actor(57);foe(130);box(12,34,172,9,ink);box(14,36,late?5:168,5,red);tag(late?'Survived  •  1 HP':'Full health',late?gold:mint);break;
+        case 'animation-windows':
+          actor(45);actor(148);line(55,59,98+42*wave,25+54*t,gold,4);box(12,93,172,4,ice);box(81,93,43,4,mint);dot(12+172*t,95,5,gold);tag(t>.4&&t<.65?'Hit active':'Swing');break;
+        case 'anticipation':
+          actor(36);actor(162);line(46,57,late?76:22,late?53:30,gold,4);if(!late)line(64,53,148,53,mint,2);dot(late?65+190*(t-.5):45,53,6,gold);tag(late?'Serve':'Wind-up');break;
         case 'attack-tokens':
           actor(97);[28,57,141,170].forEach((x,i)=>{foe(x);if(i===Math.min(3,Math.floor(t*4)))label('!',x-4,53,gold,24)});tag('One attacker at a time');break;
 
@@ -2346,6 +2455,8 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         case '40-second-rule':
           flag(140,46);box(134,42,19,37,'#463254');box(129,38,29,10,ink);
           box(140,51,5,11,gold);actor(18+82*t);for(let j=0;j<4;j++)dot(106+j*9,76-j*3,2,gold);break;
+        case 'foot-sliding':
+          platform(0,81);actor(62+70*t,75);for(let i=0;i<6;i++)box(10+i*35,82,2,12,ice);line(62+70*t,68,80+35*Math.floor(t*2),81,mint,4);tag('Planted foot');break;
         case 'sightlines-tutorials':
           box(67,85,62,23,'#261d40');for(let j=0;j<5;j++)coin(48+j*25,70-35*Math.sin(j*Math.PI/4));
           actor(run,85-40*wave);break;
@@ -2385,6 +2496,14 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
             for(let x=10;x<114;x+=j?12:80)dot(x,y,2,ice);
             dot(j?Math.min(107,run):run<90?run:Math.min(185,run+49),y,6,j?mint:red);
           }label('Big step',8,17);label('Small steps',8,69);break;
+        case 'debug-overlay':
+          actor(39);panel(72,20,114,66);label('Phase 2',82,38);label('HP '+Math.round(100-50*t),82,56,mint);label('Speed 0.25x',82,74,gold);break;
+        case 'input-replay':
+          for(let j=0;j<2;j++){label(j?'Replay':'Record',8,34+45*j);line(68,31+45*j,182,31+45*j,ice);dot(68+114*t,31+45*j,5,mint)}break;
+        case 'lifecycle-audit':
+          tag('One event');dot(30,60,7,gold);for(let j=0;j<3;j++){if(late&&j!==1)continue;line(38,60,144,32+j*28,ice);dot(151,32+j*28,7,j===1?mint:red)}break;
+        case 'gc-allocations':
+          tag('GC Alloc');for(let i=0;i<15;i++){const h=i<8?12+6*i:5;box(10+i*12,90-h,8,h,i<8?gold:mint)}line(10+176*t,26,10+176*t,93,ice);break;
         case 'object-pooling':
           panel(10,28,47,68);for(let j=0;j<3;j++)dot(33,42+j*19,5,gold);
           dot(33+144*wave,61-29*Math.sin(t*6.28),6,gold);tag('Reuse');
@@ -2488,7 +2607,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     };
     $('clear').onclick=()=>{
       state.bundle.clear();
-      updateBundle();
+      saveBundle();
       $('collection').close();
     };
     $('copyAll').onclick=e=>copy(e.target,buildBundleText());
@@ -2580,11 +2699,11 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         </details>`;
         item.querySelector('details').open=expanded.has(c.id);
         item.querySelector('.prompt').append(c.prompt);
-        item.querySelector('.prompt').onclick=e=>copy(e.currentTarget,getUnityContextHeader()+c.prompt);
+        item.querySelector('.prompt').onclick=e=>copy(e.currentTarget,getUnityContextHeader([c])+c.prompt);
         item.querySelector('[data-bundle]').onclick=()=>{
           if(state.bundle.has(c.id)) state.bundle.delete(c.id);
           else state.bundle.add(c.id);
-          updateBundle();
+          saveBundle();
         };
         if(c.demoId) item.querySelector('.watch').onclick=()=>showDemo(c.demoId);
         attachPreview(item,c.id);

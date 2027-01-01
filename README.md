@@ -1,12 +1,16 @@
 # Game Dev Cheatsheet for Unity
 
-[Open the interactive guide](https://seankoji-com.github.io/game-dev-cheatsheet/)
+[Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-Explore 112 illustrated Unity concepts with 12 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 114 illustrated Unity concepts with 14 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
 Explore **Risk, reward & mastery** for 14 mechanics, from a well-timed reload to racing your personal best. Search for **exploration** or **shopping list** to find ideas for quieter moments.
 
 Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
+
+## Compare two builds
+
+Search for **benchmarking** under **Player experience**. In **Benchmarking without distorting performance**, run the harbour crossing to compare browser frame callbacks with and without pixel reads. In **Benchmarking perceived quality**, watch both crossings and lock your ratings before the reveal.
 
 ## Try a late jump
 

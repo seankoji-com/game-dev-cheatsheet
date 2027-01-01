@@ -8,6 +8,43 @@ const html = readFileSync(page, 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new Script(script);
 
+const settings = {
+  ctxPrepend: { checked: true }, ctxPipeline: { value: 'URP' },
+  ctxInput: { value: 'Input System' }, ctxNetcode: { value: 'Mirror' }
+};
+const model = new Script(script.slice(script.indexOf('const CARDS ='), script.indexOf('const DemoManager ='))
+  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader })');
+const storage = new Map();
+const reload = (localStorage = {
+  getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)
+}) => model.runInNewContext({
+  localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
+});
+const guide = reload();
+const visual = guide.CARDS.find(c => c.category === 'Visuals & Camera');
+assert.equal(guide.getUnityContextHeader([visual]), '[Unity Context: URP — C#]\n\n');
+guide.state.bundle.add(visual.id);
+assert.doesNotMatch(guide.buildBundleText(), /unrequested refactors/);
+guide.state.bundle.add('input-replay');
+guide.state.bundle.add('server-authority');
+guide.saveBundle();
+const restored = reload();
+assert.match(restored.buildBundleText(), /^\[Unity Context: URP \| Input System \| Mirror — C#\][\s\S]*unrequested refactors/);
+settings.ctxPrepend.checked = false;
+assert.doesNotMatch(restored.buildBundleText(), /Unity Context/);
+restored.state.bundle.delete(visual.id);
+restored.saveBundle();
+assert.equal(reload().state.bundle.size, 2);
+restored.state.bundle.clear();
+restored.saveBundle();
+assert.equal(reload().state.bundle.size, 0);
+for (const raw of ['{', '{}', '["obsolete"]'])
+  assert.equal(reload({ getItem: () => raw }).state.bundle.size, 0);
+const blocked = reload(null);
+blocked.state.bundle.add(visual.id);
+blocked.saveBundle();
+assert.equal(blocked.state.bundle.size, 1);
+
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
@@ -16,7 +53,7 @@ const dom = execFileSync(chrome, [
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 56, 'The complete guide must render offline');
+assert.equal(cards.length, 63, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -33,4 +70,4 @@ for (const card of cards) {
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
 assert.equal(cards.filter(card => card.includes('class="watch"')).length, 12);
-console.log('Verified 56 illustrated prompts, 56 playtests and 12 demo controls in Chrome.');
+console.log('Verified 63 illustrated prompts, 63 playtests and 12 demo controls in Chrome.');

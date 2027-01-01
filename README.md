@@ -2,7 +2,7 @@
 
 [Open the interactive guide](https://seankoji-com.github.io/game-dev-cheatsheet/)
 
-Explore 56 illustrated Unity concepts with 12 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 63 illustrated Unity concepts with 12 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
 Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
 
@@ -18,4 +18,4 @@ Choose **Demos only**, open **Coyote time and queued jumps**, then select **Play
 
 ## Use offline
 
-Download [index.html](index.html) and open it in a browser. The artwork, animations and synthesised footsteps run locally. No build step or external assets are required. Reloading clears the bundle and resets the settings.
+Download [index.html](index.html) and open it in a browser. The artwork, animations and synthesised footsteps run locally. No build step or external assets are required. Your bundle survives a reload when browser storage is available. Unity settings reset on reload. Copied prompts include only relevant settings.

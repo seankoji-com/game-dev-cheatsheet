@@ -26,9 +26,17 @@ const depth = guide.CARDS.find(c => c.id === 'surface-depth');
 assert.match(depth.prompt, /parallax occlusion mapping/i);
 assert.doesNotMatch(depth.prompt, /brick|mortar|wall/i);
 guide.state.bundle.add(depth.id);
-assert.equal(guide.buildBundleText(), guide.getUnityContextHeader([depth])
-  + `Please apply the following Unity improvements.\n\n### 1. ${depth.title} (${depth.category})\n${depth.prompt}`);
+const implementation=guide.buildBundleText();
+assert.ok(implementation.startsWith(guide.getUnityContextHeader([depth])));
+assert.ok(implementation.endsWith(`### 1. ${depth.title} (${depth.category})\n${depth.prompt}\nPlaytest: ${depth.test}`));
+assert.match(implementation,/dependencies and conflicts.*budgets.*minimal batches/);
+const review=guide.buildBundleText(true);
+assert.match(review,/Review only.*Do not modify code.*existing, not applicable or gap.*impact and effort.*staged plan.*acceptance tests/);
+assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
+assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,150);
+assert.equal(guide.state.bundle.size,0);
 const rewards = guide.CARDS.find(c => c.id === 'variable-ratio');
 assert.match(rewards.prompt, /reward/i);
 assert.doesNotMatch(rewards.prompt, /health bar|hit.chance/i);
@@ -122,7 +130,7 @@ guide.state.bundle.add('input-replay');
 guide.state.bundle.add('server-authority');
 guide.saveBundle();
 const restored = reload();
-assert.match(restored.buildBundleText(), /^\[Unity Context: URP \| Input System \| Mirror — C#\][\s\S]*unrequested refactors/);
+assert.match(restored.buildBundleText(), /^\[Unity Context: URP \| Input System \| Netcode: Mirror — C#\][\s\S]*unrequested refactors/);
 settings.ctxPrepend.checked = false;
 assert.doesNotMatch(restored.buildBundleText(), /Unity Context/);
 restored.state.bundle.delete(visual.id);
@@ -141,6 +149,27 @@ assert.equal(blocked.state.bundle.size, 1);
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
+
+// Exercise the same simulation math and motion preference branch as the page.
+const labs = new Script(script.slice(script.indexOf('const labs='), script.indexOf('function mountLab('))
+  + '\nlabs').runInNewContext();
+assert.match(labs.submissions.draw(context,[false,false,false]), /1000 props submitted · 1000 draws · 1,000,000 triangles/);
+assert.match(labs.submissions.draw(context,[true,false,false]), /1000 props submitted · 10 draws · 1,000,000 triangles/);
+assert.match(labs.submissions.draw(context,[true,true,true]), /400 props submitted · 4 draws · 220,000 triangles/);
+assert.match(labs['frame-budget'].draw(context,[false,false,true],11), /512 KB.*within budget/);
+assert.match(labs['frame-budget'].draw(context,[false,false,true],12), /collection.*over budget/);
+assert.match(labs.blend.draw(context,[true,true],150), /Run 50% · Turn 50%.*aligned/);
+assert.match(labs.blend.draw(context,[false,false],150), /Turn 100%.*clipping/);
+const stillLabels=[];
+const summary={};
+const preview={querySelector:selector=>selector==='summary'?summary:{getContext:()=>context}};
+context.fillText=text=>stillLabels.push(text);
+const attach=new Script(script.slice(script.indexOf('function attachPreview('),script.indexOf('const lessons ='))
+  + '\nattachPreview').runInNewContext({paintScene:paint,matchMedia:()=>({matches:true})});
+attach(preview,'anticipation');
+preview.onpointerenter({pointerType:'mouse'});
+summary.onfocus();
+assert.deepEqual(stillLabels,['Wind-up']);
 // Exercise the real canvas controls offline, without adding a browser dependency.
 const studyIds = ['buildup','bevel','scatter','outline','fill-light','transmission','atmosphere','highlights','decals'];
 assert.equal(guide.CARDS.find(c => c.category === 'Visuals & Camera').id, 'buildup');
@@ -204,7 +233,7 @@ const dom = execFileSync(chrome, [
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 124, 'The complete guide must render offline');
+assert.equal(cards.length, 150, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -220,8 +249,8 @@ for (const card of cards) {
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-assert.equal(cards.filter(card => card.includes('class="watch"')).length, 24);
+assert.equal(cards.filter(card => card.includes('class="watch"')).length, 27);
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 124 illustrated prompts, 124 playtests and 24 demo controls in Chrome.');
+console.log('Verified 150 illustrated prompts, 150 playtests and 27 demo controls in Chrome.');

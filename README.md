@@ -2,13 +2,25 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-Explore 124 illustrated Unity concepts with 24 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 150 illustrated Unity concepts with 27 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
 Start **Visuals & Camera** with **Building up visual quality**. Drag the divider across the lighthouse and switch individual layers on or off. The demos illustrate visual differences. The cost scale is a rough guide, so measure frame times on your target device.
 
 Explore **Risk, reward & mastery** for 14 mechanics, from a well-timed reload to racing your personal best. Search for **exploration** or **shopping list** to find ideas for quieter moments.
 
 Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
+
+## Review a project
+
+Choose **Assess my game** to copy a review prompt for the cards in your bundle. Leave the bundle empty to review the whole guide. The prompt asks your assistant to inspect the project without editing it, rank gaps by impact and effort, and propose stages and acceptance tests. The website has no access to your project.
+
+Use **Bundle** for implementation. Each prompt includes a playtest. The assistant checks dependencies, conflicts and performance budgets before making changes in small batches.
+
+## Try the simulations
+
+- In **Performance & Rendering**, open **Draw a thousand props**. Toggle instancing, culling and level of detail separately. Compare submitted objects, draws and triangles. See Unity's [draw call guidance](https://docs.unity3d.com/Manual/optimizing-draw-calls.html) for pipeline differences.
+- Open **Where the frame goes**. Inspect frames 11 and 12 to see an allocation burst followed by a collection. The numbers illustrate a 60 Hz budget. Measure your own build on the target device with the [Unity Profiler](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/profiler/visualizing-data).
+- In **Animation**, scrub **Walk, run, turn and stop**. Switch off blending and foot placement separately. Unity explains [blend weights](https://docs.unity.com/en-us/engine/6000.7/manual/animation-section/animation-mecanim/animation-animator-controller/animation-state-machines/animation-blend-trees/blend-tree-1dblending) and [inverse kinematics](https://docs.unity.com/en-us/engine/6000.7/manual/animation-section/animation-mecanim/avatar-creationand-setup/inverse-kinematics).
 
 ## Surface depth
 
@@ -25,9 +37,10 @@ Choose **Demos only**, open **Coyote time and queued jumps**, then select **Play
 ## Find a prompt
 
 - Search for a problem or API, or choose a category. **Build early** highlights decisions that affect the rest of the project. **Polish** covers refinements.
-- Open **Unity settings** to choose the render pipeline, input system and networking library. Turn off the context header if you don’t need it.
+- Pick a recipe to polish a prototype, prepare for mobile or diagnose low FPS. Narrow it with search or **Demos only**. **Copy filter link** shares the search and filters. **Copy card link** opens one concept. Offline copies link to the public guide so your local path stays private.
+- Open **Unity settings** to record your editor version, 2D or 3D setup, pipeline, input, networking, target platform, device budget and optional genre. Leave unknowns blank. Turn off the context header if you don’t need it.
 - Expand a concept and click the prompt text to copy it. Paste it into your AI assistant with the relevant code. Choose **Add to bundle** without expanding a card. Selected cards show **✓ In bundle**. Choose **− Remove** to take one out. Open **Bundle** to review them before copying. Selected rows stay green when collapsed.
 
 ## Use offline
 
-Download [index.html](index.html) and open it in a browser. The artwork, animations and synthesised footsteps run locally. No build step or external assets are required. Your bundle survives a reload when browser storage is available. Unity settings reset on reload. Copied prompts include only relevant settings.
+Download [index.html](index.html) and open it in a browser. The artwork, animations and synthesised footsteps run locally. No build step or external assets are required. Your bundle and Unity settings survive a reload when browser storage is available. Copied prompts include only relevant settings.

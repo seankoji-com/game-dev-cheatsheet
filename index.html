@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 124 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 150 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -90,7 +90,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 }
 @media(max-width:620px) {
   header { padding:16px 0 }
-  header .actions { width:100% }
+  header .actions { width:100%; align-items:stretch }
   header button { flex:1 }
   .tools { margin:24px 0 14px; gap:7px }
   #search,#category { width:100% }
@@ -129,17 +129,24 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 .layer-notes { border-top:1px solid var(--line); margin-top:12px }
 .layer-notes p { margin:8px 0 }
 .layer-notes strong { color:var(--gold) }
+#config input[type=text] { display:block; width:100%; margin-top:4px }
+.context-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:14px }
+.context-fields label { margin:0; min-width:0 }
+#stage output { display:block; margin:12px 0; color:var(--mint) }
+#stage .lab { width:100%; height:auto; background:#101221 }
+article { scroll-margin-top:12px }
+#recipe { max-width:100% }
 </style>
 </head>
 <body>
 <header>
   <h1><canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>Game Dev Cheatsheet <small>Unity / C#</small></h1>
-  <div class="actions"><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
+  <div class="actions"><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
 </header>
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 124 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Explore 150 concepts and 27 demos. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle, or for all 150 cards if it’s empty.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -153,6 +160,11 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
   <input type="search" id="search" aria-label="Search concepts and prompts" placeholder="Search concepts, APIs, prompts…">
   <select id="category" aria-label="Category"></select>
   <select id="timing" aria-label="When to implement"><option value="">All stages</option><option value="early">Build early</option><option value="polish">Polish</option></select>
+  <select id="recipe" aria-label="Recipe">
+    <option value="">All recipes</option><option value="prototype">Polish a prototype</option>
+    <option value="mobile">Ship on mobile</option><option value="fps">Diagnose FPS</option>
+  </select>
+  <button id="share">Copy filter link</button>
   <button id="only" aria-pressed="false">▶ Demos only</button>
 </div>
 <main>
@@ -162,11 +174,18 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <footer>Unity &amp; C# · Use Unity settings to customise copied prompts. <a href="https://github.com/seankoji-com/game-dev-cheatsheet">GitHub ↗</a></footer>
 <dialog id="config" aria-label="Unity settings">
   <div class="row"><h2>Unity settings</h2><button onclick="this.closest('dialog').close()">Done</button></div>
+      <p>Leave unknown details blank. Settings and your bundle stay in this browser when storage is available.</p>
       <div class="context-fields">
+        <label>Unity version<input type="text" maxlength="50" id="ctxVersion" placeholder="Inspect project"></label>
+        <label>Space<select id="ctxSpace"><option value="">Inspect project</option><option>2D</option><option>3D</option></select></label>
+        <label>Target platform<input type="text" maxlength="80" id="ctxTarget"></label>
+        <label>Device budget<input type="text" maxlength="100" id="ctxBudget" placeholder="Device, ms/frame, memory"></label>
+        <label>Genre (optional)<input type="text" maxlength="60" id="ctxGenre"></label>
         <label class="select-group">
           Pipeline
           <select id="ctxPipeline">
-            <option value="URP" selected>URP</option>
+            <option value="">Inspect project</option>
+            <option value="URP">URP</option>
             <option value="HDRP">HDRP</option>
             <option value="Built-in">Built-in</option>
           </select>
@@ -174,14 +193,16 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         <label class="select-group">
           Input
           <select id="ctxInput">
-            <option value="New Input System" selected>New Input System</option>
+            <option value="">Inspect project</option>
+            <option value="New Input System">New Input System</option>
             <option value="Legacy Input">Legacy Input</option>
           </select>
         </label>
         <label class="select-group">
           Netcode
           <select id="ctxNetcode">
-            <option value="Netcode for GameObjects (NGO)" selected>Netcode for GameObjects (NGO)</option>
+            <option value="">Inspect project</option><option>None</option><option>Unknown</option>
+            <option value="Netcode for GameObjects (NGO)">Netcode for GameObjects (NGO)</option>
             <option value="FishNet">FishNet</option>
             <option value="Mirror">Mirror</option>
           </select>
@@ -193,9 +214,9 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       </label>
 
 </dialog>
-<dialog id="collection" aria-label="Prompt bundle">
-  <div class="row"><h2>Prompt bundle</h2><button onclick="this.closest('dialog').close()">Close</button></div>
-  <pre id="preview"></pre>
+<dialog id="collection" aria-labelledby="modeTitle">
+  <div class="row"><h2 id="modeTitle">Prompt bundle</h2><button onclick="this.closest('dialog').close()">Close</button></div>
+  <pre style="max-height:50vh;overflow:auto" tabindex="0" id="preview"></pre>
   <div class="actions"><button class="primary" id="copyAll">Copy bundle</button><button id="clear">Clear bundle</button></div>
 </dialog>
 <script>
@@ -209,7 +230,12 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       'World, Audio & UX',
       'Progression & Pacing',
       'Unity Guardrails',
-      'Multiplayer & Netcode'
+      'Multiplayer & Netcode',
+      'Performance & Rendering',
+      'Animation',
+      'Platform readiness',
+      'AI & simulation',
+      'Audio & accessibility'
     ];
 
     const CARDS = [
@@ -1710,9 +1736,297 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "If someone disconnects while everyone is readying up, the lobby can wait forever. Set a time limit and give the remaining players a way forward.",
         test: "Disconnect one player during the ready check. Can the others still start or leave?",
         prompt: "Keep my Unity lobby and match start responsive when a player disconnects or loading stalls. Define timeouts, cancellation and recovery for each waiting state. Test that remaining players can proceed or return safely to the lobby."
+      },
+      {
+        id: "frame-budget",
+        category: "Performance & Rendering",
+        timing: "early",
+        title: "Where the frame goes",
+        keywords: "fps CPU GPU bottleneck profiler timeline gc alloc stutter",
+        when: "a busy scene misses its frame target.",
+        idea: "CPU and GPU work can overlap. A wait marker can point to work elsewhere.",
+        prompt: "In my Unity project, capture a representative player build on target hardware. Separate active CPU work, GPU time, waits and allocation spikes. Vary resolution alone before choosing a fix.",
+        test: "Replay the same route at two resolutions. Which track changes and does the slowest stretch meet budget?",
+        demoId: "frame-budget"
+      },
+      {
+        id: "visibility",
+        category: "Performance & Rendering",
+        timing: "early",
+        title: "Spend detail where it shows",
+        keywords: "LODGroup occlusion frustum culling level of detail",
+        when: "distant props cost as much as nearby ones.",
+        idea: "Culling skips hidden objects. A simpler mesh keeps a distant silhouette at lower cost.",
+        prompt: "In my Unity project, audit bounds and visibility first. Set screen-relative LOD thresholds from the gameplay camera and check shadows before enabling occlusion where useful.",
+        test: "Sweep a doorway and zoom out. Check for holes, popping and reduced triangle counts."
+      },
+      {
+        id: "submissions",
+        category: "Performance & Rendering",
+        timing: "early",
+        title: "Draw a thousand props",
+        keywords: "draw calls GPU instancing static batching SRP Batcher SetPass",
+        when: "the render thread stalls on repeated props.",
+        idea: "Sharing a mesh and material can allow instances to share a draw. The SRP Batcher can reduce setup without merging draws.",
+        prompt: "In my Unity project, use Frame Debugger to identify batch breaks. Compare compatible instancing or batching options for the active pipeline and retain per-object variation and useful culling.",
+        test: "Compare identical views with and without grouping. Check draw counts, render thread time and memory.",
+        demoId: "submissions"
+      },
+      {
+        id: "overdraw",
+        category: "Performance & Rendering",
+        timing: "polish",
+        title: "Pixels painted twice",
+        keywords: "fill rate transparency particles fragment shader",
+        when: "smoke or stacked menus tank the frame rate.",
+        idea: "Transparent layers can shade the same pixel repeatedly, even where a sprite looks empty.",
+        prompt: "In my Unity project, locate overlapping transparent passes. Trim sprite bounds, cap particle coverage and hide fully covered UI while preserving blend order.",
+        test: "Stack the busiest effects. Compare GPU time at fixed resolution and inspect edges for clipping."
+      },
+      {
+        id: "asset-budget",
+        category: "Performance & Rendering",
+        timing: "early",
+        title: "Budget a scene by distance",
+        keywords: "mesh texture shader variants mipmaps VRAM",
+        when: "one new asset tips a scene over budget.",
+        idea: "A small distant prop rarely needs the same texture resolution or shader passes as a hero.",
+        prompt: "In my Unity project, measure visible triangles, resident texture bytes and shader pass cost by device tier. Set import limits from those captures and flag exceptions without bulk reimporting.",
+        test: "Inspect close and distant views on the lowest tier. Check detail and all three limits after a fresh build."
+      },
+      {
+        id: "unload",
+        category: "Performance & Rendering",
+        timing: "early",
+        title: "Release a level safely",
+        keywords: "memory leaks addressables asset unloading handles",
+        when: "memory climbs after every level change.",
+        idea: "A surviving reference can keep an entire group of assets resident.",
+        prompt: "In my Unity project, trace scene ownership and persistent references. Pair each load with the matching release after its last consumer, including cancellation. Avoid forced cleanup during play.",
+        test: "Cycle two levels ten times and cancel a load. Compare settled snapshots and check shared textures still draw."
+      },
+      {
+        id: "blend",
+        category: "Animation",
+        timing: "polish",
+        title: "Walk, run, turn and stop",
+        keywords: "blend trees Animator locomotion damping",
+        when: "a character snaps from walking to sprinting.",
+        idea: "Blend clips from measured speed and direction. Match the phase when each foot lands.",
+        prompt: "In my Unity project, drive a locomotion blend tree from local velocity and turn rate. Align foot contacts and damp noisy inputs without delaying a stop.",
+        test: "Ease through walking and running, reverse and stop on a slope. Look for foot slide and sudden pose jumps.",
+        demoId: "blend"
+      },
+      {
+        id: "root",
+        category: "Animation",
+        timing: "early",
+        title: "Who moves the character?",
+        keywords: "root motion OnAnimatorMove",
+        when: "a lunge travels twice as far as intended.",
+        idea: "A clip and a controller can both apply the same displacement.",
+        prompt: "In my Unity project, assign translation and rotation ownership per state. Route root deltas through existing collision handling and return control cleanly on interruption.",
+        test: "Lunge into a wall and cancel halfway. Check for penetration, double movement and snapping back."
+      },
+      {
+        id: "contacts",
+        category: "Animation",
+        timing: "early",
+        title: "Hands and feet on target",
+        keywords: "hand foot IK inverse kinematics rigging",
+        when: "hands miss a handle or boots float over steps.",
+        idea: "A contact target guides the limb during just the planted part of a clip.",
+        prompt: "In my Unity project, use the existing rig to weight hand and foot IK during contact. Clamp reach, align soles to ground normals and fade out on missing targets.",
+        test: "Move a handle out of reach and step off a curb. Look for elbow flips, hovering and stuck limbs."
+      },
+      {
+        id: "interrupt",
+        category: "Animation",
+        timing: "early",
+        title: "Interrupt a gesture",
+        keywords: "animation layers avatar mask interruption transitions",
+        when: "reloading freezes the legs or survives a stun.",
+        idea: "A masked layer can free the legs while an action plays above the waist.",
+        prompt: "In my Unity project, mask upper-body actions, define transition priority and cancel pending gameplay events when interrupted. Restore weights on exit.",
+        test: "Stun mid-reload while running. Verify legs keep their intended state and ammo changes at most once."
+      },
+      {
+        id: "follow-through",
+        category: "Animation",
+        timing: "polish",
+        title: "Let a pack settle",
+        keywords: "secondary motion spring damping",
+        when: "straps feel rigid or swing forever.",
+        idea: "An accessory can lag a turn briefly without changing the collision shape.",
+        prompt: "In my Unity project, add bounded damped follow-through to a cosmetic bone after the main pose. Reset on teleport and honour reduced motion.",
+        test: "Turn sharply at two frame rates and teleport. Check for similar settling time and no stretched straps."
+      },
+      {
+        id: "web-cache",
+        category: "Platform readiness",
+        timing: "early",
+        title: "First load and repeat visits",
+        keywords: "WebGL web caching IndexedDB compression",
+        when: "a browser build downloads slowly or stays stale.",
+        idea: "A returning player needs fresh build metadata and can often reuse unchanged data.",
+        prompt: "In my Unity project, inspect Web build compression and host headers. Plan versioned asset URLs, revalidation of the entry page and a storage-denied fallback. Show download progress and retry.",
+        test: "Try a cold load, a warm reload and an updated build with site storage blocked. Confirm the correct version starts."
+      },
+      {
+        id: "thermal",
+        category: "Platform readiness",
+        timing: "early",
+        title: "Sustain a long session",
+        keywords: "mobile thermal throttling battery adaptive performance",
+        when: "a phone runs smoothly only while cold.",
+        idea: "Heat can reduce sustainable speed after several minutes.",
+        prompt: "In my Unity project, profile a sustained session on the target phone. Step down expensive effects before gameplay and add recovery hysteresis to avoid oscillation.",
+        test: "Repeat the busiest route through warm-up and cooldown. Check frame time and count quality switches."
+      },
+      {
+        id: "safe-touch",
+        category: "Platform readiness",
+        timing: "early",
+        title: "Reach around the notch",
+        keywords: "touch safe areas Screen.safeArea mobile",
+        when: "a thumb or screen cutout hides a control.",
+        idea: "A safe rectangle can change during rotation or window resizing.",
+        prompt: "In my Unity project, anchor touch controls inside the current safe area in canvas coordinates. Separate hit regions, track finger IDs and clear cancelled touches.",
+        test: "Rotate with two fingers down. Check corners, simultaneous actions and release after interruption."
+      },
+      {
+        id: "reconnect",
+        category: "Platform readiness",
+        timing: "early",
+        title: "Reconnect the right pad",
+        keywords: "controller hotplug device pairing gamepad",
+        when: "a dropped controller leaves movement held.",
+        idea: "A replacement pad needs an owner before it can drive a character.",
+        prompt: "In my Unity project, clear held actions on disconnect, preserve player pairing and offer an accessible rejoin flow without stealing another player’s device.",
+        test: "Unplug player two while steering. Reconnect in reverse order and confirm both players retain control."
+      },
+      {
+        id: "migration",
+        category: "Platform readiness",
+        timing: "early",
+        title: "Upgrade an old save",
+        keywords: "save migrations schema version serialization",
+        when: "a new build changes the shape of stored progress.",
+        idea: "Each version needs a tested path to the next. A newer unknown format needs protection.",
+        prompt: "In my Unity project, version the save format. Migrate a copy step by step, validate it before replacing anything and preserve the original on failure or future versions.",
+        test: "Load fixtures from each old version twice. Interrupt migration and verify the source and unknown future saves stay intact."
+      },
+      {
+        id: "repath",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Recover a blocked route",
+        keywords: "pathfinding NavMeshAgent partial path stuck",
+        when: "an enemy walks into a closed door forever.",
+        idea: "A valid destination can become unreachable while an agent is moving.",
+        prompt: "In my Unity project, check path completion and progress over time. Retry with backoff, then pick a reachable fallback and release stale reservations.",
+        test: "Block the route mid-chase and reopen it. Check bounded requests and eventual recovery."
+      },
+      {
+        id: "steering",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Move through a crowd",
+        keywords: "crowd steering avoidance separation neighbours",
+        when: "agents pile up at narrow exits.",
+        idea: "Local separation needs a yielding rule when nobody has space to pass.",
+        prompt: "In my Unity project, bound nearby queries with a spatial grid. Blend separation with desired velocity and give opposing agents stable right of way.",
+        test: "Send two groups through a gate. Measure stuck agents, jitter and neighbour checks as density doubles."
+      },
+      {
+        id: "utility",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Choose when to switch tactics",
+        keywords: "utility AI FSM state machines hysteresis",
+        when: "an enemy alternates between fleeing and attacking.",
+        idea: "A small score difference need not interrupt a useful action.",
+        prompt: "In my Unity project, score eligible actions at bounded intervals. Give the current state a switching margin, explicit exits and an emergency override.",
+        test: "Oscillate health around the threshold then trigger danger. Check stable decisions and immediate escape."
+      },
+      {
+        id: "formation",
+        category: "AI & simulation",
+        timing: "polish",
+        title: "Keep a squad together",
+        keywords: "formations slot assignment squad",
+        when: "followers cross paths whenever the leader turns.",
+        idea: "Stable slots reduce swapping. A column can fit where a line cannot.",
+        prompt: "In my Unity project, assign persistent formation slots relative to the leader. Project onto reachable ground and compress into a column at choke points.",
+        test: "Turn the squad around, lose a member and pass a narrow bridge. Check for vacant or contested slots."
+      },
+      {
+        id: "seed",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Repeat a generated world",
+        keywords: "seeded reproducibility RNG procedural generation PRNG",
+        when: "a reported level cannot be recreated.",
+        idea: "Cosmetic random draws can shift every later layout choice if they share a stream.",
+        prompt: "In my Unity project, record the seed and generator version. Isolate random streams and order inputs consistently. Compare layout fingerprints without assuming deterministic physics.",
+        test: "Generate twice with extra cosmetic draws and compare layouts. Change the seed and confirm variation."
+      },
+      {
+        id: "falloff",
+        category: "Audio & accessibility",
+        timing: "polish",
+        title: "Hear distance",
+        keywords: "spatial falloff AudioSource attenuation rolloff",
+        when: "a faraway machine sounds close enough to touch.",
+        idea: "Distance curves give the listener a sense of scale.",
+        prompt: "In my Unity project, tune spatial blend and rolloff against world units and listener placement. Keep interface sounds separate and define the intended far-distance floor.",
+        test: "Walk towards and away from the source with headphones. Check near volume, direction and the far limit."
+      },
+      {
+        id: "voices",
+        category: "Audio & accessibility",
+        timing: "early",
+        title: "Protect a critical voice",
+        keywords: "voice priority virtualization concurrency polyphony",
+        when: "a warning vanishes in a crowded battle.",
+        idea: "Mixer volume alone cannot guarantee a voice survives a playback limit.",
+        prompt: "In my Unity project, audit real voice limits. Prioritise critical sources, cap overlapping repeats and release pooled voices on cancellation.",
+        test: "Flood the scene with impacts while a warning plays. Check audibility and peak active voices."
+      },
+      {
+        id: "captions",
+        category: "Audio & accessibility",
+        timing: "early",
+        title: "Caption a sound that matters",
+        keywords: "meaningful sound captions deaf hard of hearing",
+        when: "an unseen sound is the only clue to danger.",
+        idea: "A short caption can name the event and its direction without revealing hidden information.",
+        prompt: "In my Unity project, emit optional captions from perceptible gameplay sound events. Include useful direction, merge repeats and prioritise urgent cues over ambience.",
+        test: "Mute audio and turn away from danger. Verify direction updates and inaudible hidden events stay hidden."
+      },
+      {
+        id: "shapes",
+        category: "Audio & accessibility",
+        timing: "early",
+        title: "Read cues without colour",
+        keywords: "color blind colour-independent cues daltonism",
+        when: "red and green alone separate friend from foe.",
+        idea: "Shape and pattern survive a loss of hue.",
+        prompt: "In my Unity project, pair each colour-coded state with a consistent icon, outline or pattern across HUD and world markers. Include a legend.",
+        test: "View the busiest encounter in greyscale at small size. Identify each state without guessing."
+      },
+      {
+        id: "remap",
+        category: "Audio & accessibility",
+        timing: "early",
+        title: "Play with one hand",
+        keywords: "remapping rebinding one-handed play chords accessibility",
+        when: "a required chord puts an action out of reach.",
+        idea: "Rebinding helps reach. A toggle or sequence can remove simultaneous presses.",
+        prompt: "In my Unity project, provide conflict-aware rebinding, single-hand alternatives to chords and hold toggles. Update hints, persist overrides and keep a reset route reachable.",
+        test: "Complete menus and a core encounter one-handed. Try a conflict, reload and restore defaults without a second device."
       }
     ];
-
 
     const bundleKey = 'unity-cheatsheet.bundle.v1';
     function loadBundle() {
@@ -1732,27 +2046,37 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 
     function getUnityContextHeader(cards) {
       if (!document.getElementById('ctxPrepend').checked) return '';
-      const categories = new Set(cards.map(c => c.category));
       const fields = [];
-      if (categories.has('Visuals & Camera') || categories.has('World, Audio & UX') ||
-          cards.some(c => ['benchmark','quality'].includes(c.id)))
-        fields.push(document.getElementById('ctxPipeline').value);
-      if (['Movement & Physics', 'Game Feel & Combat', 'Risk, reward & mastery', 'Player experience'].some(cat => categories.has(cat))
-          || cards.some(c => ['input-replay', 'debug-overlay'].includes(c.id)))
-        fields.push(document.getElementById('ctxInput').value);
-      if (categories.has('Multiplayer & Netcode') || cards.some(c => c.id === 'ping'))
-        fields.push(document.getElementById('ctxNetcode').value);
+      function include(key, prefix='') {
+        const value=document.getElementById('ctx'+key)?.value.trim();
+        if(value) fields.push(prefix+value);
+      }
+      include('Version','Unity ');
+      include('Space');
+      include('Target','Target: ');
+      include('Budget','Budget: ');
+      const has=(...ids)=>cards.some(c=>ids.includes(c.id));
+      const category=name=>cards.some(c=>c.category===name);
+      if(category('Visuals & Camera') || has('benchmark','quality','frame-budget','visibility','submissions','overdraw','asset-budget','thermal'))
+        include('Pipeline');
+      if(category('Movement & Physics') || category('Game Feel & Combat') ||
+          has('active-reload','perfect-dodge','bank','downed','benchmark','quality','input-replay','debug-overlay','safe-touch','reconnect','remap','retry','targeting','hold-confirm','ping','controls'))
+        include('Input');
+      if(category('Multiplayer & Netcode') || has('ping')) include('Netcode','Netcode: ');
+      if(category('Risk, reward & mastery') || category('Progression & Pacing') ||
+          category('Game Feel & Combat') || category('AI & simulation') || has('blend','remap')) include('Genre','Genre: ');
       return fields.length ? `[Unity Context: ${fields.join(' | ')} — C#]\n\n` : '';
     }
 
-    function buildBundleText() {
-      const selectedCards = CARDS.filter(c => state.bundle.has(c.id));
-      const header = getUnityContextHeader(selectedCards);
-      const scope = selectedCards.length > 1 ? ' Keep changes minimal and avoid unrequested refactors.' : '';
-      const body = selectedCards
-        .map((c, idx) => `### ${idx + 1}. ${c.title} (${c.category})\n${c.prompt}`)
-        .join('\n\n');
-      return `${header}Please apply the following Unity improvements.${scope}\n\n${body}`;
+    function buildBundleText(assess=false) {
+      const cards = assess && !state.bundle.size ? CARDS : CARDS.filter(c => state.bundle.has(c.id));
+      const header = getUnityContextHeader(cards);
+      const scope = cards.length > 1 ? ' Keep changes minimal and avoid unrequested refactors.' : '';
+      const brief = assess
+        ? 'Assess my Unity game. Review only. Do not modify code, assets, settings or files. Inspect the project and cite evidence for each topic. Classify as existing, not applicable or gap. Flag missing evidence instead of guessing. Rank gaps by impact and effort. Recommend a staged plan with dependencies, conflicts, performance budgets and acceptance tests. Stop after the report.'
+        : 'Please apply the following Unity improvements.'+scope+' Inspect the project first. Identify dependencies and conflicts. Confirm target-device frame time, allocation and memory budgets before changing code. Implement in minimal batches. Run each playtest and compare against baseline and budgets before continuing. Stop on regressions and report anything unverified.';
+      const body = cards.map((c,i)=>`### ${i+1}. ${c.title} (${c.category})\n${assess?'Relevant when '+c.when:c.prompt}\nPlaytest: ${c.test}`).join('\n\n');
+      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body;
     }
 
     function frameStats(gaps) {
@@ -3542,7 +3866,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     }
     const $ = id => document.getElementById(id);
     // One still per row. Only the active preview gets an animation frame.
-    function paintScene(canvas,id,t) {
+    function paintScene(canvas,id,t,title) {
       const c=canvas.getContext('2d');
       c.setTransform(2,0,0,2,0,0);
       const mint='#71f1c7', gold='#ffce74', ice='#fff4dd', ink='#16172e', red='#ff8176', blue='#81cbff';
@@ -3632,6 +3956,52 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       }
       if(id!=='trauma-shake') platform();
       switch(id) {
+        case 'frame-budget':
+        case 'asset-budget':
+        case 'web-cache':
+        case 'thermal':
+        case 'utility':
+          [24,41,32,49,26,33].forEach((h,i)=>box(16+i*28,85-h*wave,18,h*wave,i===3?red:mint));
+          line(9,45,187,45,gold);
+          tag(title); break;
+        case 'visibility':
+        case 'submissions':
+        case 'seed':
+          for(let i=0;i<10;i++){
+            const x=14+i*19,h=10+28*((i*3)%10)/10;
+            box(x,85-h,4,h,ink);dot(x+2,85-h,h*.38,i%2?mint:gold);
+          }
+          tag(title); break;
+        case 'overdraw':
+        case 'unload':
+        case 'interrupt':
+        case 'migration':
+          for(let i=0;i<3;i++){
+            box(36+i*22,34+i*9,73,30,ink);box(40+i*22,38+i*9,65*wave,6,[mint,blue,gold][i]);
+          }
+          tag(title); break;
+        case 'blend':
+        case 'root':
+        case 'contacts':
+        case 'follow-through':
+          actor(45+76*t,85,3);line(106,84,170,64,mint,4);dot(138,74,5,gold);
+          tag(title); break;
+        case 'safe-touch':
+        case 'reconnect':
+        case 'shapes':
+        case 'remap':
+          panel(20,32,156,46);dot(59,55,13,mint);box(120,43,24,24,gold);label('A',54,60,ink);label('B',127,60,ink);
+          tag(title); break;
+        case 'repath':
+        case 'steering':
+        case 'formation':
+          actor(25+100*t);crate(94,85);flag(167,85);for(let i=0;i<11;i++)dot(29+i*13,70-29*Math.sin(i*.314),3,mint);
+          tag(title); break;
+        case 'falloff':
+        case 'voices':
+        case 'captions':
+          actor(38);for(let i=0;i<14;i++){const h=6+wave*35*Math.abs(Math.sin(i*2));box(62+i*9,61-h/2,5,h,mint)}
+          tag(title); break;
         case 'undo':
           actor(38); ghost(138); crate(138-60*wave,85); tag('Undo push'); break;
         case 'craft-storage':
@@ -3984,10 +4354,10 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       }
     }
 
-    function attachPreview(item,id) {
+    function attachPreview(item,id,title) {
       const canvas=item.querySelector('summary canvas');
       const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-      const still=()=>paintScene(canvas,id,id==='accessibility-toggles' ? .88 : .56);
+      const still=()=>paintScene(canvas,id,id==='anticipation' ? .3 : id==='accessibility-toggles' ? .88 : .56,title);
       still();
       if(['resume','feedback','value-silhouette','texel-density'].includes(id)) return;
       let frame;
@@ -4008,7 +4378,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           if(!item.isConnected) return;
           if(reduce.matches) return stop();
           const t=Math.min(1,Math.max(0,(now-start)/2600));
-          paintScene(canvas,id,t);
+          paintScene(canvas,id,t,title);
           if(t<1) frame=requestAnimationFrame(tick);
           else frame=requestAnimationFrame(hold);
         }
@@ -4043,31 +4413,215 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
     for(const card of CARDS.filter(card=>studies[card.demoId])) {
       lessons[card.demoId]=[card.title,card.id==='buildup'?'Drag the divider. The left stays unchanged. Switch layers on the right to see what each adds.':card.test+' Illustrative simulation.'];
     }
+    const labs={
+      submissions:{
+        tip:'Start with 1,000 identical props. Cull 600 hidden props, simplify the far half or group up to 100 matching instances per draw. Each mesh detail level needs its own group.',
+        options:['Instancing','Culling','LOD'],
+        draw(c,[instance,cull,lod]) {
+          const count=cull?400:1000;
+          const draws=instance?count/100:count;
+          const triangles=count*(lod?550:1000);
+          for(let i=0;i<1000;i++) {
+            const x=10+i%50*11, y=10+Math.floor(i/50)*11;
+            const removed=cull && (i%50<15 || i%50>=35);
+            const small=lod && i<500;
+            c.fillStyle=removed?'#34364d':small?'#ffce74':instance?'#71f1c7':'#81cbff';
+            const r=removed?2:small?4:8;
+            c.fillRect(x+4-r/2,y+4-r/2,r,r);
+          }
+          return `${count} props submitted · ${draws} draws · ${triangles.toLocaleString('en-US')} triangles. Saved vs baseline: ${1000-count} props, ${1000-draws} draws and ${(1000000-triangles).toLocaleString('en-US')} triangles. Near mesh 1,000 triangles, far LOD 100.`;
+        }
+      },
+      'frame-budget':{
+        tip:'Compare 20 illustrative frames against 16.67 ms at 60 Hz. Gold lines mark the budget. CPU and GPU work can overlap. A simulated collection adds CPU work after a burst of allocations. Real collection timing varies.',
+        options:['CPU load','GPU load','Allocation spike'],
+        slider:['Inspect frame',1,20,12],
+        draw(c,[cpu,gpu,spike],frame) {
+          let report;
+          c.font='bold 17px system-ui';
+          for(let i=1;i<=20;i++) {
+            const x=53+(i-1)*25;
+            const a=7+i%4+(cpu?10:0)+(spike&&i===12?13:0);
+            const b=10+i%3+(gpu?8:0);
+            if(i===frame) {
+              c.fillStyle='#383959';c.fillRect(x-3,0,24,240);
+              report=`Frame ${i} · CPU ${a} ms · GPU ${b} ms · allocated ${spike&&i===11?512:0} KB${spike&&i===12?' · collection +13 ms':''} · ${Math.max(a,b)>16.67?'over budget':'within budget'}`;
+            }
+            c.fillStyle='#71f1c7';c.fillRect(x,105-a*2.7,17,a*2.7);
+            c.fillStyle='#81cbff';c.fillRect(x,224-b*2.7,17,b*2.7);
+          }
+          c.fillStyle='#ffce74';
+          for(const y of [105,224]) c.fillRect(48,y-16.67*2.7,510,2);
+          c.fillText('CPU',4,100);c.fillText('GPU',4,220);
+          if(spike) c.fillText('+512 KB → GC',218,19);
+          return report;
+        }
+      },
+      blend:{
+        tip:'Scrub from walk to run, turn and stop. Compare snapped poses with blended ones. Foot IK adjusts each planted leg to reach its step.',
+        options:['Blend poses','Foot IK'],
+        slider:['Motion',0,300,150],
+        draw(c,[blend,ik],value) {
+          const phase=Math.min(2,Math.floor(value/100));
+          const fraction=value/100-phase;
+          const w=blend?fraction:Math.round(fraction);
+          const mix=values=>values[phase]*(1-w)+values[phase+1]*w;
+          const stride=mix([23,52,31,17]), face=mix([1,1,-1,-1]), lean=mix([4,22,-12,0]);
+          const hip=278, shoulder=hip+lean;
+          function bone(x,y,u,v,color,width=10) {
+            c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';
+            c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+          }
+          c.fillStyle='#373b60';c.fillRect(0,214,280,26);c.fillRect(280,181,280,59);
+          for(const side of [-1,1]) {
+            const x=hip+side*stride,y=ik?(side<0?208:175):193;
+            const color=side<0?'#81cbff':'#71f1c7';
+            const knee=(hip+x)/2+face*22;
+            bone(hip,119,knee,153,color);bone(knee,153,x,y,color);
+            bone(x,y,x+face*14,y,'#ffce74',8);
+            bone(shoulder,70,shoulder-side*stride,108,color,8);
+          }
+          bone(hip,119,shoulder,65,'#fff4dd',22);
+          c.fillStyle='#ffce74';c.beginPath();c.arc(shoulder,40,17,0,Math.PI*2);c.fill();
+          c.fillStyle='#101221';c.fillRect(shoulder+face*10-3,36,6,6);
+          c.fillStyle='#fff4dd';c.font='bold 19px system-ui';
+          c.fillText('Walk → Run',18,45);c.fillText('Turn → Stop',410,45);
+          const names=['Walk','Run','Turn','Stop'], pct=Math.round(w*100);
+          return `${names[phase]} ${100-pct}% · ${names[phase+1]} ${pct}% · ${ik?'Feet aligned to steps':'Left foot hovering, right foot clipping'}`;
+        }
+      }
+    };
+    function mountLab(lab,stage) {
+      stage.innerHTML='<canvas class="lab" width="560" height="240"></canvas><div class="demo-controls"></div><output></output>';
+      const controls=stage.querySelector('div');
+      controls.innerHTML=lab.options.map(name=>`<label><input type="checkbox" checked> ${name}</label>`).join('');
+      if(lab.slider) {
+        const [name,min,max,value]=lab.slider;
+        controls.insertAdjacentHTML('beforeend',`<label style="width:100%">${name}<input type="range" min="${min}" max="${max}" value="${value}"></label>`);
+      }
+      const c=stage.querySelector('canvas').getContext('2d');
+      const toggles=controls.querySelectorAll('[type=checkbox]');
+      const slider=controls.querySelector('[type=range]');
+      controls.oninput=()=>{
+        c.clearRect(0,0,560,240);
+        stage.querySelector('output').textContent=lab.draw(c,Array.from(toggles,t=>t.checked),slider?.valueAsNumber);
+      };
+      controls.oninput();
+    }
     function showDemo(key) {
-      [$('title').textContent,$('tip').textContent]=lessons[key];
-      DemoManager.mount(key,$('stage'));
+      const lab=labs[key];
+      if(lab) {
+        $('title').textContent=CARDS.find(c=>c.demoId===key).title;
+        $('tip').textContent='Illustrative browser simulation, not measured Unity performance. '+lab.tip;
+        mountLab(lab,$('stage'));
+      } else {
+        [$('title').textContent,$('tip').textContent]=lessons[key];
+        DemoManager.mount(key,$('stage'));
+      }
       if(key!=='depth') $('stage').querySelector('canvas').setAttribute('aria-label',$('tip').textContent);
       $('demo').showModal();
     }
+
     $('demo').onclose=()=>{
       DemoManager.destroyAll();
       $('stage').replaceChildren();
       $('stage').onclick=null;
     };
-    $('settings').onclick=()=>$('config').showModal();
-    $('bundle').onclick=()=>{
-      $('preview').textContent=state.bundle.size?buildBundleText():'Choose “Add to bundle” on any card to combine prompts.';
-      $('clear').disabled=$('copyAll').disabled=!state.bundle.size;
-      $('collection').showModal();
+    const projectFields=[...$('config').querySelectorAll('input,select')];
+    const projectKey='unity-cheatsheet.project.v1';
+    try {
+      const saved=JSON.parse(localStorage.getItem(projectKey));
+      for(const field of projectFields) {
+        const value=saved?.[field.id];
+        if(field.type==='checkbox') {
+          if(typeof value==='boolean') field.checked=value;
+        } else if(typeof value==='string') {
+          if(field.type==='text') field.value=value.slice(0,field.maxLength);
+          else if([...field.options].some(o=>o.value===value)) field.value=value;
+        }
+      }
+    } catch { /* Defaults remain usable without storage. */ }
+    $('config').oninput=()=>{
+      const settings=Object.fromEntries(projectFields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]));
+      try { localStorage.setItem(projectKey,JSON.stringify(settings)); } catch { /* Session only. */ }
     };
+    $('settings').onclick=()=>$('config').showModal();
+    function previewPrompt(assess) {
+      const empty=!state.bundle.size;
+      $('modeTitle').textContent=assess?'Assess my game · '+(empty?'Whole guide':'Bundle'):'Prompt bundle';
+      $('preview').textContent=assess||!empty?buildBundleText(assess):'Choose “Add to bundle” on any card to combine prompts.';
+      $('clear').hidden=assess;
+      $('clear').disabled=$('copyAll').disabled=!assess&&empty;
+      $('copyAll').textContent=assess?'Copy review prompt':'Copy bundle';
+      $('collection').showModal();
+    }
+    $('bundle').onclick=()=>previewPrompt(false);
+    $('assess').onclick=()=>previewPrompt(true);
     $('clear').onclick=()=>{
       state.bundle.clear();
       saveBundle();
       $('collection').close();
     };
-    $('copyAll').onclick=e=>copy(e.target,buildBundleText());
+    $('copyAll').onclick=e=>copy(e.target,$('preview').textContent);
+
+    const recipes={
+      prototype:['retry','feedback','dynamic-camera','anticipation','hitstop-flash','blend'],
+      mobile:['thermal','safe-touch','migration','overdraw','asset-budget','unload','remap'],
+      fps:['frame-budget','benchmark','pacing','gc-allocations','visibility','submissions','overdraw']
+    };
+    const aliases={
+      'gc-allocations':'GC.Alloc garbage collection heap',
+      'object-pooling':'ObjectPool pool Instantiate Destroy',
+      'dynamic-camera':'Cinemachine damping',
+      anticipation:'telegraph windup',
+      'frame-budget':'frame debugger profiler CPU-bound GPU-bound milliseconds',
+      submissions:'DrawMeshInstanced RenderMeshInstanced drawcalls',
+      contacts:'OnAnimatorIK foot placement',
+      repath:'NavMesh.CalculatePath navigation',
+      remap:'InputActionRebindingExtensions one handed',
+      'safe-touch':'safe area multitouch'
+    };
+    function resetFilters() {
+      $('recipe').value='';
+      applyRecipe();
+    }
+    function applyRecipe() {
+      $('search').value=$('timing').value='';
+      $('category').value='All';
+      $('only').setAttribute('aria-pressed','false');
+      render();
+    }
+    function linkFor(card) {
+      const params=new URLSearchParams();
+      if(card) params.set('card',card);
+      else {
+        for(const key of ['search','category','timing','recipe']) if($(key).value) params.set(key,$(key).value);
+        if($('only').getAttribute('aria-pressed')==='true') params.set('demos','1');
+      }
+      const base=location.protocol==='file:'?'https://game-dev-cheatsheet.seankoji.com/':location.href.split('#')[0];
+      return base+'#'+params;
+    }
+    $('share').onclick=e=>copy(e.currentTarget,linkFor());
+    function restoreLink() {
+      const params=new URLSearchParams(location.hash.slice(1));
+      const card=CARDS.find(c=>c.id===(params.get('card')||location.hash.slice(1)));
+      $('search').value=params.get('search')||'';
+      for(const key of ['category','timing','recipe']) {
+        const field=$(key);
+        field.value=params.get(key)||'';
+        if(field.selectedIndex<0) field.selectedIndex=0;
+      }
+      $('only').setAttribute('aria-pressed',params.get('demos')==='1');
+      render();
+      if(card && $(card.id)) {
+        $(card.id).querySelector('details').open=true;
+        $(card.id).scrollIntoView();
+      }
+    }
+
 
     async function copy(button,text) {
+      const mode=$('modeTitle').textContent;
       button.disabled=true;
       const feedback=button.querySelector('span')||button;
       const before=feedback.textContent;
@@ -4085,7 +4639,12 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         if(ok) area.remove();
         else area.onblur=()=>area.remove();
       }
-      setTimeout(()=>{feedback.textContent=before;button.disabled=false},1600);
+      setTimeout(()=>{
+        if(button!==$('copyAll') || mode===$('modeTitle').textContent) {
+          feedback.textContent=before;
+          button.disabled=false;
+        }
+      },1600);
     }
 
     function updateBundle() {
@@ -4101,20 +4660,15 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       });
     }
 
-    function resetFilters() {
-      $('search').value=$('timing').value='';
-      $('category').value='All';
-      $('only').setAttribute('aria-pressed','false');
-      render();
-    }
     const expanded=new Set();
     function render() {
       const q=$('search').value.trim().toLowerCase();
       const stage=$('timing').value;
       const category=$('category').value;
       const only=$('only').getAttribute('aria-pressed')==='true';
-      const matches=CARDS.filter(c=>(!only||c.demoId)&&(!stage||stage===c.timing)&&
-        [c.keywords,c.title,c.category,c.idea,c.test,c.when,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
+      const recipe=recipes[$('recipe').value];
+      const matches=CARDS.filter(c=>(!recipe||recipe.includes(c.id))&&(!only||c.demoId)&&(!stage||stage===c.timing)&&
+        [c.id,aliases[c.id],c.keywords,c.title,c.category,c.idea,c.test,c.when,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
       const list=matches.filter(c=>category==='All'||c.category===category);
       $('count').textContent=list.length+' / '+CARDS.length;
       [...$('categories').children].forEach((b,i)=>{
@@ -4146,7 +4700,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
             </div>
           </summary>
           <div class="content">
-            <p>${c.idea}</p>
+            <p>${c.idea}</p><button class="link">Copy card link</button>
             <p class="playtest"><strong>Try this after implementing</strong> ${c.test}</p>
             <button class="prompt"><span aria-live="polite">Click to copy this prompt</span></button>
             ${c.demoId?'<button class="watch">▶ Play demo</button>':''}
@@ -4162,7 +4716,8 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           saveBundle();
         };
         if(c.demoId) item.querySelector('.watch').onclick=()=>showDemo(c.demoId);
-        attachPreview(item,c.id);
+        item.querySelector('.link').onclick=e=>copy(e.currentTarget,linkFor(c.id));
+        attachPreview(item,c.id,c.title);
         $('cards').append(item);
       }
       updateBundle();
@@ -4179,10 +4734,12 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');
       render();
     };
+    $('recipe').onchange=applyRecipe;
     $('search').oninput=$('category').onchange=$('timing').onchange=render;
     DemoManager.hero($('logo').getContext('2d'),8,14);
     cover();
-    render();
+    window.onhashchange=restoreLink;
+    restoreLink();
   </script>
 </body>
 </html>

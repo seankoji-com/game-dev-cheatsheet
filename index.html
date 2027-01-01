@@ -32,6 +32,7 @@ p,#count { color:var(--muted) }
 #tip { margin:10px 0 18px }
 #demo { width:min(780px,96vw) }
 .selected { background:#173937; border-color:var(--mint); box-shadow:inset 4px 0 var(--mint) }
+.selected .meta::after { content:' ✓ In bundle'; color:var(--mint); margin-left:8px }
 article { position:relative }
 [data-bundle] { position:absolute; right:14px; top:36px; width:144px; min-height:44px; padding:8px }
 [data-bundle][aria-pressed=false] { background:#21263e; color:var(--mint) }
@@ -54,7 +55,8 @@ nav button { display:flex; justify-content:space-between; color:var(--muted); ba
 nav button.active { color:var(--mint); background:#193436 }
 nav span { font:13px monospace; align-self:center }
 article { border:1px solid var(--line); background:var(--panel); border-radius:13px; margin-bottom:12px; overflow:hidden }
-article summary { display:flex; gap:16px; align-items:center; padding:14px 172px 14px 14px; list-style:none; min-height:96px }
+summary { display:flex; gap:16px; align-items:center; list-style:none }
+article summary { padding:14px 172px 14px 14px; min-height:96px }
 summary::-webkit-details-marker { display:none }
 summary::after { content:'+'; color:var(--muted); font:24px monospace; margin-left:auto }
 details[open] summary::after { content:'−' }
@@ -3596,7 +3598,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       document.querySelectorAll('[data-bundle]').forEach(button=>{
         const added=state.bundle.has(button.dataset.bundle);
         button.closest('article').classList.toggle('selected',added);
-        button.textContent=added?'✓ In bundle':'+ Add to bundle';
+        button.textContent=added?'− Remove':'+ Add to bundle';
         button.title=added?'Remove from bundle':'Add to bundle';
         button.setAttribute('aria-label',button.title+': '+button.closest('article').querySelector('h3').textContent);
         button.setAttribute('aria-pressed',added);

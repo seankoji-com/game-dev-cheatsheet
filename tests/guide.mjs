@@ -141,12 +141,53 @@ assert.equal(blocked.state.bundle.size, 1);
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
+// Exercise the real canvas controls offline, without adding a browser dependency.
+const studyIds = ['buildup','bevel','scatter','outline','fill-light','transmission','atmosphere','highlights','decals'];
+assert.equal(guide.CARDS.find(c => c.category === 'Visuals & Camera').id, 'buildup');
+for (const id of [...studyIds, 'pbr-imperfections', 'surface-depth', 'baked-ao-hdr',
+  'physics-reactivity', 'dynamic-camera', 'value-silhouette', 'photo-moment']) {
+  const card = guide.CARDS.find(c => c.id === id);
+  assert.match(card.prompt, /assets.*art direction.*gameplay camera.*render pipeline.*performance budget/i, id);
+  assert.doesNotMatch(card.prompt, /brick|lighthouse|mortar/i, id);
+  if (studyIds.includes(id)) assert.equal(card.demoId, id);
+}
+const demoTest = `<main></main><script>
+  ${script.slice(script.indexOf('const layers ='), script.indexOf('const DemoManager ='))}
+  const stage = document.querySelector('main');
+  for (const id of ${JSON.stringify(studyIds)}) {
+    mountStudy(id,stage);
+    const snapshot = () => stage.querySelector('canvas').toDataURL();
+    const initial = snapshot();
+    const inputs = stage.querySelectorAll('input');
+    if (!inputs.length || (id === 'buildup' && inputs.length !== 8)) throw Error(id);
+    for (const input of inputs) {
+      if (input.type === 'checkbox') input.click();
+      else {
+        input.value = input.max;
+        input.dispatchEvent(new Event('input'));
+      }
+      if (initial === snapshot()) {
+        stage.textContent = id + ' unchanged ' + input.parentElement.textContent;
+        throw Error(id);
+      }
+      stage.querySelector('button').click();
+      if (initial !== snapshot()) throw Error(id + ' reset');
+    }
+  }
+  stage.textContent = 'Comparisons passed';
+</script>`;
+const result = execFileSync(chrome, [
+  '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
+  'data:text/html;charset=utf-8;base64,' + Buffer.from(demoTest).toString('base64')
+], {encoding:'utf8', timeout:30000});
+assert.equal(result.match(/<main>([\s\S]*?)<\/main>/)?.[1].slice(0,120), 'Comparisons passed');
+
 const dom = execFileSync(chrome, [
   '--headless', '--disable-gpu', '--no-first-run', '--dump-dom', page.href
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 115, 'The complete guide must render offline');
+assert.equal(cards.length, 124, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -162,8 +203,8 @@ for (const card of cards) {
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-assert.equal(cards.filter(card => card.includes('class="watch"')).length, 15);
+assert.equal(cards.filter(card => card.includes('class="watch"')).length, 24);
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 115 illustrated prompts, 115 playtests and 15 demo controls in Chrome.');
+console.log('Verified 124 illustrated prompts, 124 playtests and 24 demo controls in Chrome.');

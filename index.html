@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 115 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 124 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -121,6 +121,14 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 #stage summary { padding:8px 0; border-top:1px solid var(--line) }
 .results canvas { background:#101221; margin:5px 0 10px }
 #stage .results p,#stage > p { margin:10px 0 }
+.study label { margin:0; display:flex; align-items:center; gap:6px; min-height:36px; font-size:14px; cursor:pointer }
+.study label:has([type=range]) { width:100%; justify-content:space-between }
+.study input[type=range] { width:54%; min-width:0 }
+.study input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:var(--mint) }
+.study output { flex:1 1 75% }
+.layer-notes { border-top:1px solid var(--line); margin-top:12px }
+.layer-notes p { margin:8px 0 }
+.layer-notes strong { color:var(--gold) }
 </style>
 </head>
 <body>
@@ -131,7 +139,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 115 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 124 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -366,56 +374,164 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       },
       // ---------------- CATEGORY 1: Visuals & Camera ----------------
       {
+        id: 'buildup',
+        category: 'Visuals & Camera',
+        title: "Building up visual quality",
+        timing: 'early',
+        keywords: "graphics lighting rendering materials post-processing atmosphere",
+        demoId: 'buildup',
+        when: "you want to improve a scene and need to decide where to start.",
+        idea: "Compare the plain scene on the left with your changes on the right. Turn off one layer at a time. Keep changes that help players see what matters.",
+        test: "Move the divider over the tower. Which change helps you spot it from a distance? Compare frame times on your target device.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baseline view with one change at a time. Consider materials, surface and geometry detail, contact shadows, indirect light, atmosphere and colour grading. Explain what each solves, what to skip and how to measure its cost."
+      },
+      {
+        id: 'bevel',
+        category: 'Visuals & Camera',
+        title: "Why edges catch the light",
+        timing: 'polish',
+        keywords: "micro-bevels chamfers panel seams specular highlights",
+        demoId: 'bevel',
+        when: "hard edges disappear when two faces have similar colours.",
+        idea: "A perfectly sharp edge has no surface between its faces. A narrow bevel adds a strip that catches a moving highlight. A recessed seam separates panels. Skip both if the edge is smaller than a pixel in play.",
+        test: "Sweep a light across both panels. Does the moving highlight describe the edge without turning into a flickering line?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a sharp edge with a small bevel on an existing asset. Check whether panel seams help the form read as light moves. Keep only detail that survives the gameplay view."
+      },
+      {
+        id: 'scatter',
+        category: 'Visuals & Camera',
+        title: "Breaking up repetition",
+        timing: 'polish',
+        keywords: "procedural clutter scattering density spacing randomness instancing",
+        demoId: 'scatter',
+        when: "repeated props form a distracting grid.",
+        idea: "Density controls how many objects you try to place. Spacing keeps them apart. Randomness breaks the rhythm. Leave deliberate patterns and readable paths alone.",
+        test: "Raise density and then spacing. Can you break up repeated rows without blocking the route?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use the project’s existing assets to test repeatable procedural placement. Expose density, minimum spacing and variation. Respect navigation, sightlines and authored placement. Compare rendering cost before and after."
+      },
+      {
+        id: 'outline',
+        category: 'Visuals & Camera',
+        title: "Detail that changes the outline",
+        timing: 'polish',
+        keywords: "silhouette detail modelled geometry texture LOD mesh",
+        demoId: 'outline',
+        when: "surface detail looks convincing until you see it against the sky.",
+        idea: "A texture can suggest a raised shape inside a mesh. Geometry changes the contour itself. Save extra triangles for shapes that remain visible at the distances players use.",
+        test: "Pull the camera back. When does the modelled edge become too small to distinguish from the textured version?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare texture and mesh detail on an existing silhouette at typical viewing distances. Identify what needs geometry and where a simpler level of detail would look the same."
+      },
+      {
+        id: 'fill-light',
+        category: 'Visuals & Camera',
+        title: "Light that fills a scene",
+        timing: 'polish',
+        keywords: "direct light indirect bounce HDRI environment illumination sky",
+        demoId: 'fill-light',
+        when: "shadowed faces lose their colour and shape.",
+        idea: "Direct light comes from the source. Bounce picks up colour from nearby surfaces. A high dynamic range environment image (HDRI) can light a scene from many directions. Skip extra fill if the shadows already read clearly.",
+        test: "Isolate each contribution, then combine them. Can you see the shaded side without losing the main light direction?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare direct light, indirect bounce and HDRI environment light separately in the current scene. Preserve intentional shadows and explain which contributions can be baked or reused."
+      },
+      {
+        id: 'transmission',
+        category: 'Visuals & Camera',
+        title: "Light passing through materials",
+        timing: 'polish',
+        keywords: "translucency transmission subsurface scattering backlight thickness",
+        demoId: 'transmission',
+        when: "a thin or translucent surface looks solid when lit from behind.",
+        idea: "Transmission lets light through. Subsurface scattering spreads light inside the material before it exits. Thin parts often glow more. Skip this for opaque materials or where the effect is too small to see.",
+        test: "Move the light behind the sample. Compare its thin edges with the thick centre, then toggle scattering.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check whether any existing material benefits from transmission or subsurface scattering. Compare front and back lighting, account for thickness and offer a cheaper approximation if appropriate."
+      },
+      {
+        id: 'atmosphere',
+        category: 'Visuals & Camera',
+        title: "Atmosphere and distance",
+        timing: 'polish',
+        keywords: "depth fog volumetric light scattering haze",
+        demoId: 'atmosphere',
+        when: "distant scenery competes with the foreground.",
+        idea: "Depth fog blends distant shapes towards the air colour. Volumetric scattering makes light visible in the air. Skip costly shafts if depth fog alone separates the layers.",
+        test: "Increase fog, then scattering. Can you separate the ridges and still see the nearest path?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare depth fog with volumetric scattering at the distances used in my scene. Tune them independently, preserve important cues and measure whether the extra lighting pass is worthwhile."
+      },
+      {
+        id: 'highlights',
+        category: 'Visuals & Camera',
+        title: "Highlights that feel bright",
+        timing: 'polish',
+        keywords: "ACES tone mapping exposure bloom HDR colour grading",
+        demoId: 'highlights',
+        when: "bright areas turn into featureless white patches.",
+        idea: "Exposure scales brightness before display. A tone curve like ACES compresses intense highlights. Bloom spreads a little light beyond them. Skip bloom if it obscures edges or text.",
+        test: "Raise exposure until bright bands merge. Toggle tone mapping and bloom separately. Can you still count the bands?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare exposure, ACES tone mapping and subtle bloom on the same view. Keep the intended palette and readable highlights. Use only the supported effects that help."
+      },
+      {
+        id: 'decals',
+        category: 'Visuals & Camera',
+        title: "Telling a story with decals",
+        timing: 'polish',
+        keywords: "contextual decals wear layering repeated surfaces storytelling",
+        demoId: 'decals',
+        when: "identical surfaces give no clues about how a place is used.",
+        idea: "A decal adds a local mark without changing the base texture. Wear near a handle suggests repeated use. Place marks where something happened and leave quiet areas clean. Skip layers that add noise.",
+        test: "Toggle the layers. Can you tell which panel sees the most use without covering the identifying marks?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Choose a repeated surface in the existing scene. Layer a few contextual decals that suggest how it is used. Check projection, overlap and draw cost. Leave unrelated surfaces alone."
+      },
+      {
         id: 'pbr-imperfections',
         category: 'Visuals & Camera',
-        keywords: 'PBR Material Imperfections',
+        keywords: "PBR roughness smoothness metallic edge wear weathering",
 
         title: "Weathered materials",
         when: "metal, leather and stone all look like shiny plastic.",
         timing: 'polish',
         blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
-        idea: "A sword looks freshly moulded when every part shines equally. Let the grip darken with use and the blade catch the light along its worn edge.",
-        test: "Rotate a worn prop under a lamp. Do the scratches catch the light differently from the grip?",
-        prompt: "Add weathering to an existing Unity material. Choose signs of use that suit the surface and art style, such as worn edges, scratches or dirt. Use the available maps and render pipeline. Let me adjust the scale and intensity and check how the detail catches light."
+        idea: "Physically based rendering (PBR) describes how a surface reflects light. Base colour and metalness set its response. Roughness spreads highlights. In Unity, higher smoothness means lower roughness. Local wear can polish an edge or dull a finish. Skip scratches that disappear in play.",
+        test: "Compare the same surface under moving light. Can you see where it gets handled without losing its original character?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Review base colour, metalness and roughness on an existing material. Add adjustable weathering only where use would leave it, such as worn edges or surface imperfections. Check the smoothness convention used by my shader."
       },
       {
         id: 'surface-depth',
         category: 'Visuals & Camera',
-        keywords: 'PBR materials, height map, normal mapping, Parallax Occlusion Mapping (POM)',
+        keywords: "PBR height maps normal maps parallax occlusion mapping POM geometry",
         title: 'Surface depth',
         when: 'a textured surface looks convincing head-on but flat from an angle.',
         timing: 'polish',
         demoId: 'depth',
         blurb: 'Give surface details a sense of depth as the camera moves.',
-        idea: 'A normal map changes how light catches a surface. Parallax occlusion mapping uses a height map to show which details hide others. In the demo, bricks hide the mortar behind them. The outer shape stays flat.',
+        idea: 'A normal map tilts the direction used to shade each pixel. A height map records raised and recessed areas. Parallax occlusion mapping uses those heights to hide the mortar behind the bricks in this demo. Use geometry when the outside edge needs to change.',
         test: 'Move past the surface at a shallow angle. Do raised details hide recessed ones without shimmering? Compare GPU frame time with normal mapping alone on your target device.',
-        prompt: "Help me add depth to an existing surface in my Unity project. Compare normal mapping and parallax occlusion mapping under the same lighting and camera movement. Use the maps available for that material and keep them aligned. Show me how to check GPU cost on my target hardware and when real geometry would work better."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare normal mapping and parallax occlusion mapping on an existing surface with matched lighting and camera motion. Keep available maps aligned, explain when the outline needs geometry and check GPU cost against the simplest version."
       },
       {
         id: 'baked-ao-hdr',
         category: 'Visuals & Camera',
-        keywords: 'Baked AO, HDR Lighting & Contact Shadows',
+        keywords: "ambient occlusion AO contact shadows grounding",
 
         title: "Light and contact shadows",
         when: "objects look like they’re floating just above the floor.",
         timing: 'early',
         blurb: 'Anchor props to the ground without rendering every shadow in real time.',
-        idea: "A crate can look like it floats if the floor beneath it is too bright. A soft shadow at the base sells its weight, even when the room lighting is calculated ahead of time.",
+        idea: "Ambient occlusion (AO) darkens creases that receive less ambient light. Contact shadows show where an object blocks a light near another surface. Skip extra darkening where baked lighting already shows the contact.",
         test: "Place a box on the floor, then lift it slightly. Can you tell when it leaves the ground?",
-        prompt: "Help me ground objects in my Unity scene with contact shadows. Check how the scene is lit and which objects move. Choose a technique that fits my render pipeline and performance budget. Preserve the lighting style and compare the result on target hardware."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Inspect existing lighting and compare ambient occlusion with contact shadows for grounding objects. Check moving and stationary objects and avoid darkening baked shadows twice."
       },
       {
         id: 'physics-reactivity',
         category: 'Visuals & Camera',
-        keywords: 'Physics-Driven World Reactivity',
+        keywords: "dynamic decals persistent marks surface response",
 
         title: "Objects that react",
         when: "players brush past plants or props and nothing moves.",
         timing: 'early',
-        blurb: 'Make nearby objects respond when the player passes.',
-        idea: "A bush that bends as you brush past tells you how close you came. Let it spring back gently so it feels like a plant rather than a switch.",
-        test: "Brush past the same bush twice. Does it bend away and settle naturally each time?",
-        prompt: "Make objects in my Unity scene respond to contact. Choose an existing interaction and vary the response with its strength. Reuse effects that suit the materials involved, limit repeated triggers and check the cost of many simultaneous contacts."
+        blurb: 'Show contact through movement or marks left behind.',
+        idea: "A branch can spring back after contact. A dynamic decal can leave a mark long after the player moves on. Decide which traces tell players something useful and let the rest fade.",
+        test: "Repeat the interaction, then revisit the area. Do the right marks persist without accumulating endlessly?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use an existing interaction to test a temporary response and a dynamic decal. Decide which marks should persist, define their lifetime and limit overlap and memory use."
       },
       {
         id: 'dynamic-camera',
@@ -427,23 +543,23 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         timing: 'polish',
         demoId: 'camera',
         blurb: 'Soften sudden turns while keeping the path ahead in view.',
-        idea: "A camera locked to your character mirrors every change of direction. Let it glide into turns and leave more room on the side you’re running towards.",
+        idea: "Damping smooths a sudden turn. Look-ahead leaves space in the direction of travel. Too much of either can hide what matters. Tune framing before considering extra camera effects.",
         test: "Run left, stop, then turn right. Does the camera give you room to see ahead without a jolt?",
-        prompt: "Improve the follow behaviour of my current Unity camera. Tune damping, framing and look-ahead to the subject’s movement. Check sudden stops, turns and changes of direction. Preserve the existing camera package and visual style."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Tune framing, damping and look-ahead on my current camera rig. Compare starts, stops and reversals. Keep the existing post-processing choices unchanged."
       },
       {
         id: 'value-silhouette',
         category: 'Visuals & Camera',
-        keywords: 'Value Hierarchy & Silhouette Readability',
+        keywords: "value hierarchy rim lighting background separation",
 
         title: "Readable silhouettes",
         when: "players lose sight of their character against busy scenery.",
         timing: 'early',
         demoId: 'silhouette',
         blurb: 'Keep the player visible against a busy background.',
-        idea: "Imagine the scene in black and white. If the hero disappears into the scenery, change the brightness behind them or give them a more distinctive outline.",
+        idea: "Check the view in greyscale. Separate important shapes from the background using brightness or framing. A narrow rim of light can help a dark outline, but skip it if it makes the subject look pasted on.",
         test: "Turn the picture grey. Can you still pick out the hero and the nearest threat?",
-        prompt: "Check whether important objects stand out from their surroundings in my Unity scene. Provide a temporary greyscale and silhouette view. Suggest small contrast changes that preserve the palette and verify readability at gameplay distance."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check important silhouettes against the backgrounds they cross. Compare changes to background contrast with optional rim lighting. Preserve the palette and check readability in motion."
       },
       {
         id: 'texel-density',
@@ -1494,13 +1610,13 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       {
         id: "photo-moment",
         category: "Visuals & Camera",
-        keywords: "polish automatic photo moments interesting situations",
+        keywords: "cinematic focus depth of field automatic photo moments",
         timing: "polish",
         title: "Catch a photo-worthy moment",
         when: "the best jump is over before players can pause.",
-        idea: "Recognise a close finish or a high leap and offer a preview the player can keep.",
-        test: "Chain five jumps. Is there one useful shot without a noticeable frame hitch?",
-        prompt: "In Unity C#, detect candidate moments from gameplay events, score framing and visibility, then capture a HUD-free preview on a cooldown with bounded memory. Save locally only on explicit choice and allow opt-out."
+        idea: "Offer a preview of a memorable moment. A focus point can direct attention to the subject. Optional depth of field softens distractions, but skip it when the surroundings explain the action.",
+        test: "Capture two moments in quick succession. Is the subject sharp, is the context clear and does play continue smoothly?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. In Unity C#, use existing events to offer an optional photo preview. Compare the normal shot with adjustable cinematic focus and optional depth of field on the capture only. Limit capture frequency and memory, preserve gameplay focus and save only by choice."
       },
       // Multiplayer & Netcode
       {
@@ -1661,6 +1777,270 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       for(let bit=0;bit<10;bit++)
         if(pixels[4*(4*112+11+bit*10)]>127) id|=1<<bit;
       return id;
+    }
+
+    // Stylised comparisons, drawn locally. These illustrate visual cues, not Unity GPU timings.
+    const layers = [
+      ['base','Base materials',1,'Separate surfaces by colour and finish. Skip extra maps if flat colours read better.'],
+      ['surface','Surface detail',1,'Break up broad flat areas. Skip detail that shimmers at play distance.'],
+      ['shape','Geometry detail',2,'Give the skyline a distinctive profile. Skip tiny distant features.'],
+      ['shadow','Contact shadows',1,'Anchor objects to the ground. Skip when existing shadows already do this.'],
+      ['bounce','Indirect lighting',2,'Lift shaded faces with reflected colour. Skip when strong contrast is intentional.'],
+      ['air','Atmospheric effects',3,'Separate near and far layers. Skip when haze hides landmarks.'],
+      ['grade','Colour grading & post-processing',1,'Group colours and soften bright lights. Skip if the palette already works.']
+    ];
+    // Range controls have a maximum and starting value. Other controls are switches.
+    const studies = {
+      buildup: [['split','Before / after',100,28], ...layers.map(([key,title])=>[key,title])],
+      bevel: [['angle','Light angle',180,52]],
+      scatter: [['density','Density',100,75],['spacing','Minimum spacing',50,24],['random','Randomness',100,65]],
+      outline: [['distance','Viewing distance',100,22]],
+      'fill-light': [['direct','Direct light'],['bounce','Indirect bounce'],['sky','HDRI environment']],
+      transmission: [['angle','Front to back',180,145],['pass','Transmission'],['diffuse','Subsurface scattering']],
+      atmosphere: [['fog','Depth fog',100,48],['rays','Light scattering',100,42]],
+      highlights: [['exposure','Exposure',100,50],['aces','ACES approximation'],['bloom','Bloom']],
+      decals: [['paint','Identification'],['wear','Wear'],['stains','Runoff']]
+    };
+    function drawStudy(canvas,id,v,preview=false) {
+      const c=canvas.getContext('2d');
+      c.save();
+      c.setTransform(canvas.width/480,0,0,canvas.height/240,0,0);
+      function rect(x,y,w,h,col) { c.fillStyle=col; c.fillRect(x,y,w,h); }
+      function oval(x,y,w,h,col) {
+        c.beginPath(); c.ellipse(x,y,w,h,0,0,Math.PI*2); c.fillStyle=col; c.fill();
+      }
+      function poly(col,...points) {
+        c.beginPath();
+        for(let i=0;i<points.length;i+=2) c.lineTo(points[i],points[i+1]);
+        c.closePath(); c.fillStyle=col; c.fill();
+      }
+      function gradient(y,h,a,b) {
+        const g=c.createLinearGradient(0,y,0,y+h);
+        g.addColorStop(0,a); g.addColorStop(1,b); return g;
+      }
+      function glow(x,y,r,col) {
+        const g=c.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,col); g.addColorStop(1,'transparent');
+        rect(x-r,y-r,r*2,r*2,g);
+      }
+      function caption(x,str) {
+        if(preview) return;
+        c.fillStyle='#faf9ff'; c.font='bold 16px system-ui'; c.textAlign='center'; c.fillText(str,x,222);
+      }
+      const noise=n=>Math.abs(Math.sin(n*53.13+8)*6271)%1;
+      const sun='#ffe3a2',dark='#151b36';
+      rect(0,0,480,240,gradient(0,240,'#293552','#101324'));
+
+      function coast(o) {
+        rect(0,0,480,165,gradient(0,165,'#415686','#ffb178'));
+        oval(370,72,32,32,sun);
+        const fog=o.fog/100;
+        for(let i=0;i<3;i++){
+          const y=76+i*31;
+          for(let x=-4;x<485;x+=4){
+            const top=y+21*Math.sin(x/62+i*2)+14*Math.cos(x/27-i)+5*noise(x+i);
+            const h=169-top;
+            rect(x,top,5,h,['#4f4d76','#323659','#1e2745'][i]);
+            rect(x,top,5,h,'rgba(255,207,171,'+fog*(.96-.39*i)+')');
+          }
+        }
+        rect(0,165,480,75,gradient(165,75,'#5e8a9c','#172744'));
+        for(let i=0;i<85;i++){
+          const x=noise(i)*480;
+          rect(x,166+noise(i+71)*73,4+noise(i+200)*29,1.6,Math.abs(x-363)<35?'#ffcf9399':'#c0eff433');
+        }
+        c.save(); c.globalAlpha=o.rays/100;
+        for(const x of [282,316,368,390]) poly('#ffdfa459',370,60,x-135,211,x-110,211);
+        glow(370,72,100,'#ffdda5'); c.restore();
+        poly('#19223b',0,173,109,146,245,163,309,240,0,240);
+        poly(o.base?'#688578':'#657583',0,171,119,144,260,155,284,187,67,210,0,195);
+        if(o.shadow) oval(161,167,81,12,'#10182caa');
+        // Lighthouse on the headland
+        poly(o.base?'#f3d4ad':'#acb5bf',134,71,186,71,207,167,114,167);
+        if(o.base) poly('#c65447',129,97,192,97,196,117,125,117);
+        poly(o.bounce?'#744e6088':'#161c36bb',134,71,159,71,150,167,114,167);
+        rect(163,141,14,26,dark); rect(161,84,9,10,dark);
+        rect(134,45,52,26,dark); rect(141,50,37,16,sun);
+        poly(o.base?'#b5574c':'#6c7688',125,45,159,24,195,45);
+        if(o.surface){
+          for(let j=0;j<32;j++) rect(134+noise(j)*45,76+noise(j+69)*82,2+noise(j)*7,2,'#633f4944');
+          for(let j=0;j<75;j++) rect(23+noise(j)*222,168+noise(j+52)*16,5,2,'#eac37b88');
+        }
+        if(o.shape){
+          rect(158,10,3,18,dark); rect(117,69,86,5,dark); rect(117,57,86,2,dark);
+          for(let x=117;x<204;x+=12) rect(x,57,2,13,dark);
+          for(let x=32;x<99;x+=14) poly('#183b40',x,179,x+8,131+noise(x)*33,x+16,179);
+        }
+        if(o.grade){rect(0,0,480,240,'#fa75531b'); glow(161,58,45,'#ffda78ce');}
+      }
+
+      if(id==='buildup'){
+        const split=v.split*4.8;
+        coast({fog:0,rays:0});
+        c.save(); c.beginPath(); c.rect(split,0,480,240); c.clip();
+        coast({...v,fog:v.air?65:0,rays:v.air?75:0}); c.restore();
+        rect(split-1,0,2,240,'white'); oval(split,120,8,8,'white');
+      } else if(id==='atmosphere'){
+        coast({...v,base:true,shape:true,shadow:true});
+      } else if(id==='bevel'){
+        const a=(v.angle-90)*Math.PI/180;
+        const light=n=>Math.max(0,Math.cos(a-n));
+        glow(240+201*Math.sin(a),12,65,sun);
+        for(const x of [40,280]){
+          const bevel=x>200;
+          rect(x+5,55,160,140,'#0a1023');
+          for(let i=0;i<160;i++){
+            const n=bevel?Math.sign(i-80)*Math.asin(Math.max(0,Math.abs(i-80)-68)/12):0;
+            const l=light(n);
+            rect(x+i,48,1,140,'hsl(193 42% '+(15+27*l+55*Math.pow(light(2*n),54))+'%)');
+          }
+          if(bevel){
+            rect(x+12,86,136,4,dark); rect(x+12,90,136,2,'#d5ffff99');
+            for(const dx of [25,135]) oval(x+dx,69,4,4,dark);
+          }
+          caption(x+80,bevel?'Bevel + seam':'Sharp');
+        }
+      } else if(id==='scatter'){
+        rect(0,0,480,240,'#30494b');
+        const placed=[];
+        for(let i=0;i<160;i++){
+          const x=14+i%16*30+(noise(i)-.5)*v.random*.52;
+          const y=13+Math.floor(i/16)*24+(noise(240+i)-.5)*v.random*.42;
+          if(i%16===0){
+            const mid=240+40*Math.sin(y/53);
+            rect(mid-34,i/16*24,68,25,'#ba8d62');
+          }
+          if(noise(i+400)*100>=v.density || Math.abs(x-240-40*Math.sin(y/53))<55 ||
+             placed.some(([a,b])=>Math.hypot(x-a,y-b)<v.spacing)) continue;
+          placed.push([x,y]);
+          const r=9+(noise(i+500)-.5)*v.random*.08;
+          oval(x+4,y+4,r,r,'#162d37'); oval(x,y,r,r,'#3c997c'); oval(x-2,y-3,r*.7,r*.6,'#94c783');
+        }
+      } else if(id==='outline'){
+        rect(0,0,480,194,gradient(0,194,'#7486c1','#ffd69a'));
+        for(const x of [120,360]){
+          c.save(); c.translate(x,186); const s=1/(1+v.distance*.08); c.scale(s,s);
+          rect(-78,-111,156,111,dark);
+          for(let i=-72;i<78;i+=30) {
+            rect(i,x>200?-134:-111,18,24,x>200?dark:'#596585');
+            rect(i+4,-68,9,17,sun);
+          }
+          c.restore(); caption(x,x>200?'Modelled':'Textured');
+        }
+      } else if(id==='fill-light'){
+        rect(0,0,480,240,v.sky?gradient(0,240,'#597baa','#fbba81'):'#111525');
+        rect(0,162,480,78,v.direct?'#b65547':'#432636');
+        if(v.direct) poly('#462337',184,172,295,172,422,193,294,199);
+        oval(240,171,78,11,'#100f2588');
+        const sphere=c.createRadialGradient(208,64,1,240,111,81);
+        sphere.addColorStop(0,v.direct?'#fff5c6':v.sky?'#adcfea':'#222438');
+        sphere.addColorStop(.65,v.direct?'#dea466':v.sky?'#56769e':'#161828');
+        sphere.addColorStop(1,v.sky?'#425f8c':'#16182b');
+        oval(240,104,72,72,sphere);
+        c.save(); c.clip();
+        if(v.bounce) glow(243,184,77,'#ff774c');
+        if(v.sky) glow(292,55,64,'#a1eaffad');
+        c.restore();
+      } else if(id==='transmission'){
+        const a=v.angle*Math.PI/180, back=Math.max(0,-Math.cos(a));
+        const x=240+132*Math.sin(a), y=105-35*back;
+        glow(x,y,101,sun); oval(x,y,15,15,sun);
+        c.save(); c.translate(235,119); c.rotate(-.42);
+        oval(0,0,63,108,'#244350'); c.clip();
+        const g=c.createRadialGradient(32,-30,0,0,0,104);
+        g.addColorStop(0,'#98c879'); g.addColorStop(1,'#327367');
+        c.globalAlpha=.18+.82*Math.max(0,Math.cos(a));rect(-70,-112,140,224,g);
+        c.globalAlpha=back;
+        if(v.pass){oval(0,0,63,108,'#eddb58');oval(0,0,55,98,'#798d37');}
+        if(v.diffuse)glow(32,-28,110,'#ffbe42');
+        c.globalAlpha=.65;
+        for(let i=-66;i<=60;i+=24) for(const dir of [-1,1]) poly('#193834',0,i,dir*56,i-28,0,i+4);
+        rect(-2,-106,4,223,'#284838'); c.restore();
+        if(v.angle<90){glow(x,y,42,'#fff3ac');oval(x,y,12,12,sun);}
+      } else if(id==='highlights'){
+        const exposure=2**((v.exposure-50)/25);
+        function tone(x){
+          x*=exposure;
+          return Math.round(255*Math.min(1,v.aces?(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14):x));
+        }
+        for(let j=0;j<5;j++){
+          const x=35+j*84, l=.24*2**j;
+          rect(x-7,37,87,166,'#101425');
+          for(let i=0;i<4;i++){
+            const b=l*(1-.17*i);
+            rect(x,50+i*36,72,31,'rgb('+tone(b)+','+tone(b*.74)+','+tone(b*.38)+')');
+          }
+          if(v.bloom && l*exposure>1) glow(x+36,95,100,'#ffdf9055');
+        }
+      } else if(id==='decals'){
+        for(let j=0;j<3;j++){
+          const x=12+j*156;
+          rect(x,13,144,214,'#10182b');rect(x+5,18,134,204,'#38616a');
+          rect(x+12,24,120,192,'#487880');
+          if(v.paint){rect(x+12,54,120,36,'#efb866');c.fillStyle=dark;c.font='bold 26px monospace';c.fillText('0'+(j+1),x+55,81);}
+          if(v.stains)for(let i=0;i<8;i++)rect(x+22+noise(i+j)*94,24,2+noise(i)*7,12+noise(i+3*j)*78,'#243e423d');
+          if(v.wear && j===1)for(let i=0;i<85;i++)rect(x+81+noise(i)*40,105+noise(i+71)*61,noise(i)*8,2,'#ffdb9688');
+          rect(x+94,127,31,10,dark);rect(x+94,127,31,3,'#bcd5ce');
+        }
+      }
+      c.restore();
+    }
+    function studyValues(id) {
+      return Object.fromEntries(studies[id].map(([key,,max,start])=>[key,max?start:true]));
+    }
+    function mountStudy(id,container) {
+      const values=studyValues(id);
+      container.innerHTML='<div class="demo-canvas-wrap"><canvas width="960" height="480"></canvas></div><div class="demo-controls study"></div>';
+      const canvas=container.querySelector('canvas');
+      const controls=container.lastChild;
+      const cost=document.createElement('output');
+      const inputs=[];
+      function update(){
+        drawStudy(canvas,id,values);
+        if(id==='buildup'){
+          const score=layers.reduce((total,[key,,weight])=>total+(values[key]?weight:0),0);
+          cost.textContent='Estimated extra cost · '+score+'/11 · '+(!score?'None':score<4?'Low':score<8?'Medium':'High')+' · Illustrative only. Profile on your target device.';
+        }
+      }
+      for(const [key,title,max] of studies[id]){
+        const label=document.createElement('label');
+        const input=document.createElement('input');
+        input.type=max?'range':'checkbox';
+        if(max){
+          input.min=0; input.max=max;
+          label.append(title,input);
+        } else label.append(input,title);
+        controls.append(label);
+        inputs.push([key,input]);
+        input.oninput=()=>{
+          values[key]=max?Number(input.value):input.checked;
+          update();
+        };
+      }
+      if(id==='buildup'){
+        controls.append(cost);
+        const slider=inputs[0][1];
+        canvas.style.touchAction='pan-y';
+        function slide(e){
+          const bounds=canvas.getBoundingClientRect();
+          slider.value=100*(e.clientX-bounds.left)/bounds.width;
+          slider.oninput();
+        }
+        canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId); slide(e);};
+        canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))slide(e);};
+        const list=document.createElement('div');
+        list.className='layer-notes';
+        for(const [,name,,note] of layers) list.insertAdjacentHTML('beforeend','<p><strong>'+name+'</strong> · '+note+'</p>');
+        container.append(list);
+      }
+      const reset=document.createElement('button');
+      reset.textContent='Reset';
+      reset.onclick=()=>{
+        Object.assign(values,studyValues(id));
+        for(const [key,input] of inputs) input[input.type==='range'?'value':'checked']=values[key];
+        update();
+      };
+      controls.append(reset); reset.click();
     }
 
     const DemoManager = (() => {
@@ -2140,6 +2520,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       }
 
       function mount(demoId, container) {
+        if(studies[demoId]) return mountStudy(demoId,container);
         switch (demoId) {
           case 'pacing': mountPacing(container); break;
           case 'benchmark': mountBenchmark(container); break;
@@ -3398,6 +3779,22 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
             box(x,row*27,59,3,'#f8ac72');
           }
           tag('Surface depth'); break;
+        case 'buildup':
+        case 'bevel':
+        case 'scatter':
+        case 'outline':
+        case 'fill-light':
+        case 'transmission':
+        case 'atmosphere':
+        case 'highlights':
+        case 'decals': {
+          const values=studyValues(id);
+          const [key,,max]=studies[id][0];
+          if(max) values[key]=Math.round(max*(id==='buildup'?t*.5:t));
+          else values[key]=t>.4;
+          drawStudy(canvas,id,values,true);
+          break;
+        }
         case 'pbr-imperfections':
           box(0,0,196,108,ink);
           for(let i=0;i<2;i++){
@@ -3625,6 +4022,9 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       interpolation:['Interpolation','The faint runner shows the actual position. Turn on uneven updates and switch smoothing off to see how far the other runner jumps between messages.']
     };
     lessons.depth=['Surface depth','Slide the camera past the wall. Watch the pale mortar in the vertical joints. Only the third view lets a brick hide the mortar behind it.'];
+    for(const card of CARDS.filter(card=>studies[card.demoId])) {
+      lessons[card.demoId]=[card.title,card.id==='buildup'?'Drag the divider. The left stays unchanged. Switch layers on the right to see what each adds.':card.test+' Illustrative simulation.'];
+    }
     function showDemo(key) {
       [$('title').textContent,$('tip').textContent]=lessons[key];
       DemoManager.mount(key,$('stage'));

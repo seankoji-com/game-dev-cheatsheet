@@ -212,7 +212,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         title: "Fast retries",
         blurb: "Get back to the tricky part with one press.",
         idea: "After missing a jump, you want another go while the timing is fresh. Put the checkpoint near the challenge and skip the speech you already heard.",
-        prompt: "Add a Retry action to my Unity game. Use its existing restart point and reset the state that belongs to the failed attempt. Preserve earned progress, prevent duplicate rewards and ignore repeated presses until control returns.",
+        prompt: "Add a Retry action to my Unity game. Restart at the existing safe point, reset only the failed attempt and skip any intros or dialogue the player has already seen. Preserve earned progress, prevent duplicate rewards and ignore repeated presses until control returns.",
         test: "Fail twice and press Retry rapidly. Do you return to the same safe spot with no repeated speech or extra rewards?",
         when: "players spend more time getting back to a challenge than trying it.",
       },
@@ -234,7 +234,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         title: "Picking up where you left off",
         blurb: "Put a place, a picture and a goal on the Continue screen.",
         idea: "After a week away, “Slot 3” tells you very little. A picture of the harbour and “Find the ferry captain” put you straight back in the story.",
-        prompt: "Build a Continue panel using my Unity save data. Show enough information to recognise the latest valid save. Handle missing preview data in older saves and explain when there is nothing to resume.",
+        prompt: "Use my Unity save data to show players where they’ll resume and what to do next. Help them distinguish between saves using details my game already records. Handle older saves with missing information and explain when there is nothing to resume.",
         test: "Ask someone to choose between two saves. Can they tell where they’ll appear and what to do next?",
         when: "players come back after a break and can’t remember their next goal.",
       },
@@ -267,7 +267,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         title: "Smooth frame pacing",
         blurb: "Keep movement steady even when the average frame rate looks fine.",
         idea: "Two games can draw the same number of pictures in a second. If several pictures arrive in a rush after a pause, a smooth camera pan still looks jerky.",
-        prompt: "Profile a repeatable sequence from my Unity game on the target device. Compare frame times and long frames with average FPS. Trace the largest recurring spike to CPU or GPU work, change one thing and measure again.",
+        prompt: "Help me achieve steady frame pacing in my Unity game. Profile a repeatable sequence on the target device, including any loading transitions. Compare frame times with average FPS, trace recurring spikes to CPU or GPU work and measure again after each change.",
         test: "Pan past a row of evenly spaced posts. Do they slide past at a steady rhythm, including when new scenery loads?",
         when: "the camera stutters even though the frame rate looks healthy.",
         demoId: "pacing"
@@ -349,7 +349,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         title: "Footprints, dust and splashes",
         blurb: "Let the ground change the way each step looks and sounds.",
         idea: "A boot leaves a print in mud, kicks up dust on gravel and sends ripples across a puddle. When the sound and splash land together, the character feels connected to the ground.",
-        prompt: "Match footstep feedback to the surfaces already in my Unity project. Detect the surface at each foot contact and use available sounds and effects. Scale feedback with movement, limit active effects and prevent duplicate steps during animation blends.",
+        prompt: "Match footstep feedback to the surfaces already in my Unity project. Check ground contact for each foot and use available sounds and effects. Suppress steps while airborne, prevent duplicates during animation blends and limit active effects.",
         test: "Cross from gravel into water and jump. Do the sounds and effects change under the right foot and stop in mid-air?",
         when: "running through a puddle feels exactly like running on dry stone.",
       },
@@ -376,7 +376,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
         idea: "A sword looks freshly moulded when every part shines equally. Let the grip darken with use and the blade catch the light along its worn edge.",
         test: "Rotate a worn prop under a lamp. Do the scratches catch the light differently from the grip?",
-        prompt: "Add subtle variation to an existing Unity material using the maps and render pipeline available in this project. Choose detail that fits the surface and art style. Expose scale and intensity, then check the result at typical camera distances."
+        prompt: "Add weathering to an existing Unity material. Choose signs of use that suit the surface and art style, such as worn edges, scratches or dirt. Use the available maps and render pipeline. Let me adjust the scale and intensity and check how the detail catches light."
       },
       {
         id: 'surface-depth',
@@ -683,7 +683,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         blurb: 'Blend animated poses with physical reactions.',
         idea: "A shove can knock a character off balance while they still try to stand. Let their joints follow the hit, then guide them back into their pose.",
         test: "Bump a character on a slope. Do they regain their balance without snapping upright?",
-        prompt: 'Create a Unity C# Active Ragdoll rig controller using ConfigurableJoints on a physics skeleton that mirrors a hidden animated target skeleton. Compute each joint\'s targetRotation from the animated pose each FixedUpdate, expose spring/damper muscle strength curves, and reduce spring strength smoothly when the character takes heavy impact.'
+        prompt: "Adapt my Unity character rig so impacts can knock the character off balance. Use an active ragdoll to let physics move the affected joints, then blend smoothly back towards the animated pose. Make recovery adjustable and test for snapping on uneven ground."
       },
 
       // ---------------- CATEGORY 4: World, Audio & UX ----------------
@@ -762,7 +762,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         blurb: 'Reveal options when players are ready to use them.',
         idea: "Start with the actions a new player needs. Keep deeper options a click away and give a hint about what’s inside.",
         test: "Ask a first-time player to find an advanced option. Can they tell where to look?",
-        prompt: 'Refactor this Unity UI Toolkit / uGUI menu to follow progressive disclosure: present a clean primary layer with clear icon + short outcome labels (strong information scent), and move advanced/expert controls into collapsible drawers with smooth unscaled-time transitions and full keyboard/gamepad navigation.'
+        prompt: "Simplify my Unity menu by keeping common actions visible and making advanced options easy to find when needed. Use the existing navigation patterns and supported controls. Check whether a new player can find a less common option without help."
       },
       {
         id: 'audio-pitch',
@@ -830,7 +830,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         blurb: 'Keep currency useful by balancing income and spending.',
         idea: "If coins pile up faster than players can spend them, treasure loses its appeal. Compare what a typical quest earns with the cost of useful upgrades.",
         test: "Play three quests and buy an upgrade. Do you still have a reason to collect coins?",
-        prompt: 'Design a centralised Unity C# EconomyManager that routes all currency grants (faucets) and permanent spends (sinks) through typed EconomyTransaction structs with source/reason tags. Emit structured telemetry logs and an Editor summary window showing net currency flow per minute.'
+        prompt: "Use my Unity game’s existing economy to track where players earn and spend currency. Compare income and costs over a typical session, show the net change and identify where currency builds up or runs short."
       },
       {
         id: 'encumbrance',
@@ -1324,7 +1324,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         when: "new moves only matter in the room that teaches them.",
         idea: "Show a high ledge early. Let the player recognise it later as a place to use a double jump.",
         test: "Visit before and after unlocking the move. Can you always get back out?",
-        prompt: "In Unity C#, gate a route with an ability my game already grants. Make the requirement clear on first discovery and help players recognise when they can return. Test access before and after the unlock."
+        prompt: "In Unity C#, gate a route with an ability my game already grants. Make the requirement clear on first discovery and help players recognise when they can return. Test access before and after the unlock and verify players can get back out in both cases."
       },
       {
         id: "world-state",
@@ -1527,7 +1527,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         blurb: 'Respond to local input before the server replies.',
         idea: "Your character starts moving as soon as you press a key. When the server replies, the game gently corrects any difference in position.",
         test: "Try a sudden turn with simulated network delay. Does movement begin immediately and settle smoothly?",
-        prompt: 'Implement Client-Side Prediction and Server Reconciliation in Unity C#: run the exact same deterministic movement step on both client and server, buffer local inputs in a circular array tagged with tick numbers, and when an authoritative server state arrives that diverges beyond a small epsilon, snap to the server state and replay all unacknowledged buffered inputs.'
+        prompt: "Add client-side prediction and server reconciliation to movement using my Unity networking setup. Respond immediately to local input, correct against the server’s state and account for inputs still awaiting confirmation. Test sudden turns under simulated delay and smooth out visible corrections."
       },
       {
         id: 'snapshot-interpolation',

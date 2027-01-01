@@ -33,6 +33,18 @@ const rewards = guide.CARDS.find(c => c.id === 'variable-ratio');
 assert.match(rewards.prompt, /reward/i);
 assert.doesNotMatch(rewards.prompt, /health bar|hit.chance/i);
 assert.doesNotMatch(guide.CARDS.find(c => c.id === 'ability-gate').prompt, /jump reach/i);
+// Copying a prompt alone should preserve the behaviour its playtest checks.
+for (const [id, goals] of Object.entries({
+  'pbr-imperfections': [/weathering|wear|scratches/i],
+  retry: [/skip.*(dialogue|speech|intro)/i],
+  resume: [/where|location/i, /next|objective/i],
+  pacing: [/steady|consistent|evenly/i, /load/i],
+  surfaces: [/airborne|off the ground/i],
+  'ability-gate': [/back out|return path|exit route/i]
+})) {
+  const card = guide.CARDS.find(c => c.id === id);
+  for (const goal of goals) assert.match(card.prompt, goal, id);
+}
 const mountDepth = new Script(script.slice(script.indexOf('function mountDepthDemo('), script.indexOf('function mountCameraDemo('))
   + '\nmountDepthDemo').runInThisContext();
 const slider = { value: '0' };

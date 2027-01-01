@@ -2,11 +2,15 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-Explore 114 illustrated Unity concepts with 14 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Explore 115 illustrated Unity concepts with 15 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
 Explore **Risk, reward & mastery** for 14 mechanics, from a well-timed reload to racing your personal best. Search for **exploration** or **shopping list** to find ideas for quieter moments.
 
 Choose **Player experience** to explore everyday details like fast retries, reliable saves and readable subtitles. Try the demos to compare frame timing, see how a pillar can fade to keep the hero visible, or practise selecting a key beside a door.
+
+## Surface depth
+
+Search for **POM** and play **Surface depth**. Slide the camera past the same brick wall with a flat texture, a normal map and parallax occlusion mapping. Watch the mortar between the bricks.
 
 ## Compare two builds
 

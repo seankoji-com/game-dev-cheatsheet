@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 114 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 115 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -131,7 +131,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Choose from 114 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
+    <p>Choose from 115 ready-to-use prompts for your AI assistant (LLM). Open a concept, click the prompt to copy it, then paste it into your chat alongside the Unity code you want to improve. Bundle several ideas to try them together.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -377,6 +377,19 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         idea: "A sword looks freshly moulded when every part shines equally. Let the grip darken with use and the blade catch the light along its worn edge.",
         test: "Rotate a worn prop under a lamp. Do the scratches catch the light differently from the grip?",
         prompt: 'Upgrade this material to use physically based surface breakup in Unity. Build a Shader Graph (or Lit material setup) that blends a tileable micro-roughness/scratch map, cavity dirt accumulation driven by ambient occlusion or curvature, and subtle edge-wear metallic/smoothness variation. Expose tiling, dirt intensity, and wear contrast as Material properties.'
+      },
+      {
+        id: 'surface-depth',
+        category: 'Visuals & Camera',
+        keywords: 'PBR materials, height map, normal mapping, Parallax Occlusion Mapping (POM)',
+        title: 'Surface depth',
+        when: 'a brick wall looks convincing head-on but flat as you walk past.',
+        timing: 'polish',
+        demoId: 'depth',
+        blurb: 'Make bricks hide the mortar between them as the camera moves.',
+        idea: 'A normal map changes how light catches the edges. Parallax occlusion mapping traces the view through a height map so nearer edges hide parts of the joints. The wall outline stays flat.',
+        test: 'Walk past the wall at a shallow angle. Does the mortar slip behind the bricks without shimmering? Compare GPU frame time with normal mapping alone on your target device.',
+        prompt: 'Build a Unity PBR brick material for my render pipeline. Compare flat colour, normal mapping and parallax occlusion mapping with the same lighting and camera path. Sample aligned colour, normal and roughness maps at the displaced UVs. Expose depth and step count, fade to normal mapping at distance and provide a cheaper mobile fallback. Explain how to profile GPU cost and when the silhouette needs real geometry.'
       },
       {
         id: 'baked-ao-hdr',
@@ -2133,6 +2146,7 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           case 'quality': mountQuality(container); break;
           case 'occlusion': mountOcclusion(container); break;
           case 'targeting': mountTargeting(container); break;
+          case 'depth': mountDepthDemo(container); break;
           case 'camera': mountCameraDemo(container); break;
           case 'silhouette': mountSilhouetteDemo(container); break;
           case 'hitstop': mountHitstopDemo(container); break;
@@ -2183,6 +2197,60 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
           ctx.fillStyle='#323250';
           ctx.fillRect(i*32-(Math.round(scroll)%32+32)%32,ground+3,30,7);
         }
+      }
+
+      function mountDepthDemo(container) {
+        const modes = ['Flat texture', 'Normal map', 'Parallax occlusion'];
+        container.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:13px">
+            ${modes.map(name => `<canvas width="192" height="224" aria-label="${name}"></canvas>`).join('')}
+            ${modes.map(name => `<strong>${name}</strong>`).join('')}
+          </div>
+          <div class="demo-controls"><label for="view-angle">Camera angle</label><output for="view-angle"></output>
+            <input id="view-angle" type="range" min="-65" max="65" value="48">
+          </div>
+          <p>At 0° the last two views match. Move left and right to see which brick hides the joint. This browser demo traces a height map. Measure GPU cost in Unity.</p>`;
+        const slider = container.querySelector('input');
+        const views = Array.from(container.querySelectorAll('canvas'), canvas => canvas.getContext('2d'));
+        const frames = views.map(ctx => ctx.createImageData(192,224));
+        // Stagger alternate courses. The bevel drops ten units to the mortar.
+        function depth(x,y) {
+          const u = (x + 46*Math.floor(y/44)) % 92;
+          const v = y % 44;
+          return Math.max(0,Math.min(10, (8-Math.min(u,92-u,v,44-v))*2));
+        }
+        function draw() {
+          const angle = Number(slider.value)*Math.PI/180;
+          container.querySelector('output').textContent = slider.value + '°';
+          const shift = Math.tan(angle);
+          for(let y=0;y<224;y++) for(let x=0;x<192;x++){
+            const start = 322 + (x-96)/Math.cos(angle) + 34*Math.sin(angle);
+            let u = start;
+            for(let mode=0;mode<3;mode++){
+              // March from the face to the first visible point in the recess.
+              if(mode===2) for(let d=0;d<=10;d+=.25){
+                u = start + shift*d;
+                if(d>=depth(u,y)) break;
+              }
+              const dx = depth(u+1,y)-depth(u-1,y);
+              const dy = depth(u,y+1)-depth(u,y-1);
+              const light = mode===0 ? 1 : .48 + .52*(2-.6*dx-.8*dy)/Math.hypot(2,dx,dy);
+              const grain = Math.sin(Math.floor(u)*71+y*137)*7 + Math.sin(u*.24+y*.53)*4;
+              const brick = Math.floor((u+46*Math.floor(y/44))/92);
+              const tone = grain + 15*Math.sin(brick*17+Math.floor(y/44)*7);
+              const mortar = depth(u,y)===10;
+              const data = frames[mode].data;
+              const i = 4*(192*y+x);
+              data[i] = light*(mortar ? 205+grain : 181+tone);
+              data[i+1] = light*(mortar ? 189+grain : 84+tone);
+              data[i+2] = light*(mortar ? 161+grain : 54+tone);
+              data[i+3] = 255;
+            }
+          }
+          views.forEach((ctx,i) => ctx.putImageData(frames[i],0,0));
+        }
+        slider.oninput = draw;
+        draw();
       }
 
       function mountCameraDemo(container) {
@@ -3321,6 +3389,15 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
         case 'feedback':
           actor(45);panel(75,32,110,41);label('Heal   × 0',90,58,red,16);
           tag('No potions left',red);break;
+        case 'surface-depth':
+          box(0,0,196,108,'#c0a18c');
+          for(let row=0;row<4;row++) for(let j=-1;j<4;j++){
+            const x=j*64+32*(row%2)+12*t;
+            box(x-9*t,row*27,59+9*t,22,'#71382e');
+            box(x,row*27,59,22,'#c86745');
+            box(x,row*27,59,3,'#f8ac72');
+          }
+          tag('Surface depth'); break;
         case 'pbr-imperfections':
           box(0,0,196,108,ink);
           for(let i=0;i<2;i++){
@@ -3547,10 +3624,11 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
       timestep:['Physics ticks','Both shots travel at the same speed. During one slow frame the top shot jumps past the wall between checks. The bottom shot takes smaller steps and hits it. Try normal speed to see both stop.'],
       interpolation:['Interpolation','The faint runner shows the actual position. Turn on uneven updates and switch smoothing off to see how far the other runner jumps between messages.']
     };
+    lessons.depth=['Surface depth','Slide the camera past the wall. Watch the pale mortar in the vertical joints. Only the third view lets a brick hide the mortar behind it.'];
     function showDemo(key) {
       [$('title').textContent,$('tip').textContent]=lessons[key];
       DemoManager.mount(key,$('stage'));
-      $('stage').querySelector('canvas').setAttribute('aria-label',$('tip').textContent);
+      if(key!=='depth') $('stage').querySelector('canvas').setAttribute('aria-label',$('tip').textContent);
       $('demo').showModal();
     }
     $('demo').onclose=()=>{

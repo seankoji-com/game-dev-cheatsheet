@@ -21,6 +21,22 @@ const reload = (localStorage = {
   localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
 });
 const guide = reload();
+const mountDepth = new Script(script.slice(script.indexOf('function mountDepthDemo('), script.indexOf('function mountCameraDemo('))
+  + '\nmountDepthDemo').runInThisContext();
+const slider = { value: '0' };
+const depthPixels = [];
+const canvases = [0,1,2].map(i => ({ getContext: () => ({
+  createImageData: (w,h) => ({ data: new Uint8ClampedArray(w*h*4) }),
+  putImageData: frame => { depthPixels[i] = frame.data.slice(); }
+}) }));
+mountDepth({ querySelector: key => key === 'input' ? slider : {}, querySelectorAll: () => canvases });
+assert.notDeepEqual(depthPixels[0], depthPixels[1]);
+assert.deepEqual(depthPixels[1], depthPixels[2]);
+for (const angle of [-65,48,65]) {
+  slider.value = String(angle);
+  slider.oninput();
+  assert.notDeepEqual(depthPixels[1], depthPixels[2]);
+}
 const additions = [
   'undo craft-storage quick-stack compare pin-recipe journal dialogue-history suspend hold-confirm ping unstuck practice',
   'active-reload perfect-dodge rally near-miss momentum bank damage-preview enemy-intent posture weak-point downed best-ghost catch-up style',
@@ -106,7 +122,7 @@ const dom = execFileSync(chrome, [
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 114, 'The complete guide must render offline');
+assert.equal(cards.length, 115, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -122,8 +138,8 @@ for (const card of cards) {
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-assert.equal(cards.filter(card => card.includes('class="watch"')).length, 14);
+assert.equal(cards.filter(card => card.includes('class="watch"')).length, 15);
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 114 illustrated prompts, 114 playtests and 14 demo controls in Chrome.');
+console.log('Verified 115 illustrated prompts, 115 playtests and 15 demo controls in Chrome.');

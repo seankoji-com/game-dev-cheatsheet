@@ -2,6 +2,8 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
+See the [Jolt physics roadmap](ROADMAP.md) for proposed cards, demos and a physics playground.
+
 Explore 163 illustrated Unity concepts with 30 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
 Choose a genre under **What are you making?** to see its core mechanics first. **More genres** opens the full list of 16. Use **Change genres** to combine picks, such as Action and RPG. Tips marked **Universal** appear after the genre picks and cover topics like frame budgets and accessibility. Choose **All genres** to see the full catalogue again.

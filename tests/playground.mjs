@@ -37,6 +37,9 @@ try {
   assert.equal(await page.locator('.pick').count(),catalogueSize);
   assert.equal(await page.locator('#guideLink,#findPrompt,#liveOnly,.pick button').count(),0);
   assert.equal(await page.isDisabled('#exportBundle'),true);
+  await page.click('#inspectBundle');
+  assert.match(await page.textContent('#preview'),/Try in game/);
+  await page.keyboard.press('Escape');
   await page.emulateMedia({colorScheme:'light'});
   await checkTheme('light');
   await page.waitForFunction(()=>parseInt(document.querySelector('#fps').textContent)>0);
@@ -101,6 +104,14 @@ try {
   assert.equal(await page.locator('.pinned').count(),0);
   await page.click('#exportBundle');
   assert.match(await page.evaluate(()=>window.copied),/Gravity 320/);
+  await pick('asymmetric-gravity');
+  const active=page.locator('#rack .current');
+  assert.ok(await active.evaluate(el=>{
+    const {left,right}=el.getBoundingClientRect(),rack=el.parentNode.getBoundingClientRect();
+    return left>=rack.left-1&&right<=rack.right+1;
+  }),'Reselected prompt stays visible in the rack');
+  assert.notEqual(await active.locator('span').evaluate(el=>getComputedStyle(el).color),
+    await page.locator('#rack .tune:not(.current) span').first().evaluate(el=>getComputedStyle(el).color));
   await page.reload();
   await page.locator('#rack .tune').filter({hasText:'Physics playground'}).locator('button').first().click();
   if(await page.locator('#mechanic').isVisible())await page.keyboard.press('Escape');
@@ -116,12 +127,14 @@ try {
   const answer=fields.map((key,i)=>key+'='+example[i]).join('\n');
   await page.fill('#answer',answer);
   await page.click('#applyProject');
+  const successColor=await page.locator('#settingStatus').evaluate(el=>getComputedStyle(el).color);
   for(const value of example)assert.ok((await page.textContent('#applied')).includes(value));
   for(const bad of ['Version=6\nSpace=4D','Pipeline=URP\nPipeline=HDRP','abc','Version=?','Version=<>','Target='+'x'.repeat(81)]){
     await page.fill('#answer',bad);
     await page.click('#applyProject');
     assert.equal(await page.inputValue('#answer'),bad);
     assert.match(await page.textContent('#settingStatus'),/unchanged/);
+    assert.notEqual(await page.locator('#settingStatus').evaluate(el=>getComputedStyle(el).color),successColor);
     assert.match(await page.textContent('#applied'),/6000.1.1f1/);
   }
   await page.fill('#answer','Version=?\nBudget=12 ms');
@@ -146,7 +159,13 @@ try {
     await page.locator('[data-ade="'+id+'"]').press('Enter');
     const href=await page.getAttribute('#sendPrompt','href');
     assert.equal(href,prefix+encodeURIComponent(payload));
+    const target=id==='t3'?'_blank':'_self';
+    assert.equal(await page.getAttribute('#sendPrompt','target'),target);
+    await page.click('#inspectBundle');
+    assert.equal(await page.getAttribute('#openAgent','target'),target);
+    await page.keyboard.press('Escape');
     await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+    assert.equal(await page.getAttribute('#mechanic .singleSend','target'),target);
     const single=decodeURIComponent((await page.getAttribute('#mechanic .singleSend','href')).slice(prefix.length));
     assert.match(single,/Investigate why idle props/);
     assert.doesNotMatch(single,/in my Unity project/i);
@@ -156,6 +175,22 @@ try {
   }
   await page.reload();
   assert.match(await page.getAttribute('#sendPrompt','aria-label'),/Codex/);
+  // A long Unicode field can exceed a native link limit even for a single card.
+  await page.click('#settings');
+  await page.fill('#answer','Budget='+'界'.repeat(100)+'\nTarget='+'界'.repeat(80));
+  await page.click('#applyProject');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+  await page.click('#mechanic summary');
+  assert.match(await page.textContent('#mechanic details'),/Too long for a draft link/);
+  assert.equal(await page.getAttribute('#mechanic .singleSend','href'),'https://chatgpt.com/codex');
+  await page.click('#mechanic details button');
+  assert.match(await page.evaluate(()=>window.copied),/界{100}.*\n\nInvestigate why idle props/);
+  await page.keyboard.press('Escape');
+  await page.click('#settings');
+  await page.fill('#answer','Budget=12 ms\nTarget=Desktop');
+  await page.click('#applyProject');
+  await page.keyboard.press('Escape');
   await pick('coyote-buffer');
   await pick('fixed-timestep');
   assert.equal(await page.getAttribute('#sendPrompt','href'),null);

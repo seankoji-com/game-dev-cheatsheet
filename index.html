@@ -5386,7 +5386,7 @@ article { scroll-margin-top:12px }
         el.textContent=label;el.onclick=fn;controls.append(el);return el;
       }
       let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let tick,values,bodies,links,drag,travel,speed,height,velocity,shot,result,accumulator;
+      let tick,values,bodies,links,drag,height,velocity,shot,result,accumulator;
       const dt=1/60;
       const pause=button('',()=>setPause(!paused));
       function setPause(flag){paused=flag;pause.textContent=flag?'▶ Play':'Ⅱ Pause'}
@@ -5397,7 +5397,7 @@ article { scroll-margin-top:12px }
         reset();
       });
       function reset(){
-        tick=accumulator=travel=speed=velocity=0;
+        tick=accumulator=velocity=0;
         height=key==='soft'||key==='debug'?24:0;
         values=selects.map(el=>Number.isNaN(Number(el.value))?el.value:Number(el.value));
         bodies=[];links=[];drag=null;shot=null;result='Ready';
@@ -5406,7 +5406,7 @@ article { scroll-margin-top:12px }
         draw();
       }
       selects.forEach((el,i)=>el.onchange=()=>{
-        if(key!=='play')return reset();
+        if(key!=='play'&&key!=='debug')return reset();
         values[i]=Number.isNaN(Number(el.value))?el.value:Number(el.value);
         if(i===4){shot=null;result='Ready'}
         draw();
@@ -5423,6 +5423,7 @@ article { scroll-margin-top:12px }
         });
         button('Fire',()=>{shot=20;result='In flight';draw()});
         button('Copy Unity prompt',e=>copy(e.currentTarget,
+          getUnityContextHeader([CARDS.find(card=>card.demoId==='phys-play')])+
           'Prototype this isolated 2D Unity C# experiment. Use 100 pixels per metre, a 60 Hz physics tick and '+
           Object.keys(settings).map((name,i)=>name+' '+values[i]).join(', ')+
           '. Gravity is downward in px/s². Fire a radius 3 px shot at 40 px/tick towards a 4 px wall at x=310. '+
@@ -5477,13 +5478,18 @@ article { scroll-margin-top:12px }
         }
         if(key==='tower'){
           for(const p of bodies){p.v+=220*dt;p.y+=p.v*dt}
-          for(let pass=0;pass<b;pass++)bodies.forEach((p,i)=>{
-            const lower=bodies[i-1],gap=p.y+22-(lower?lower.y:140);
-            if(gap<=0)return;
+          // Resolve from the top down so each pass ends at the fixed floor.
+          for(let pass=0;pass<b;pass++)for(let i=bodies.length-1;i>=0;i--){
+            const p=bodies[i],lower=bodies[i-1],gap=p.y+22-(lower?lower.y:140);
+            if(gap<=0)continue;
             const share=lower?p.m/(p.m+lower.m):0;
-            const relative=Math.max(0,p.v-(lower?.v??0));
-            p.y-=gap*(1-share);p.v-=relative*(1-share);
-            if(lower){lower.y+=gap*share;lower.v+=relative*share}
+            p.y-=gap*(1-share);
+            if(lower)lower.y+=gap*share;
+          }
+          // Propagate support upwards even when a low pass count leaves overlap.
+          bodies.forEach((p,i)=>{
+            const lower=bodies[i-1];
+            if(p.y+22>=(lower?.y??140))p.v=Math.min(p.v,lower?.v??0);
           });
         }
         if(key==='car'){
@@ -5497,11 +5503,6 @@ article { scroll-margin-top:12px }
           height+=velocity*dt;
           if(key==='debug'&&height>=128){height=128;velocity=Math.abs(velocity)<14?0:-velocity*0.55}
           if(key==='soft'&&height>135){height=135;velocity=0}
-        }
-        if(key==='pendulum'){
-          const omega=Math.sqrt(320/b),time=tick*dt;
-          if(time>=Math.PI/(2*omega)&&!travel)speed=2*a/(a+2)*b*omega*Math.exp(-d*time);
-          travel+=speed*dt;speed=Math.max(0,speed-90*dt);
         }
         if(key!=='play'&&tick>300)reset();
       }
@@ -5523,7 +5524,7 @@ article { scroll-margin-top:12px }
           }
           case 'lift': {
             const time=Math.min(t,3),air=Math.min(1.4,Math.max(0,time-1));
-            const x=54+a*(Math.min(time,1)+(b==='Keep'?air:0));
+            const x=54+a*(b==='Keep'?time:Math.min(time,1));
             box(14+a*time,110,80,10,blue);dot(54+a,110,3);
             const lands=b==='Keep'||a*1.4<=40;
             rider(x,110-130*air*(1.4-air)+(lands?0:Math.min(30,Math.max(0,time-2.4)*180)),0);
@@ -5531,13 +5532,14 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'bullet': {
-            const n=Math.floor(tick/4),hitTick=Math.ceil((230-3-20)/a);
+            const hitTick=Math.ceil((230-3-20)/a);
             const hit=d==='Sweep'||20+hitTick*a<=230+b+3;
             box(230,24,b,116,blue);
-            for(let i=0;i<=Math.min(n,hitTick);i++)dot(20+i*a,78,2,ice);
-            const x=n>=hitTick&&hit?227:Math.min(374,20+n*a);
-            dot(x,78,3,n<hitTick?gold:hit?mint:red);
-            message=n<hitTick?'In flight':hit?'Hit · contact at 227 px':'Miss · crossed between samples';
+            const samples=Math.min(tick,hit?hitTick:hitTick+1);
+            for(let i=0;i<samples;i++)dot(20+i*a,78,2,ice);
+            const x=tick>=hitTick&&hit?227:Math.min(374,20+tick*a);
+            dot(x,78,3,tick<hitTick?gold:hit?mint:red);
+            message=tick<hitTick?'In flight':hit?'Hit · contact at 227 px':'Miss · crossed between samples';
             break;
           }
           case 'tower':
@@ -5564,7 +5566,8 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'boat': {
-            const water=x=>b+(d==='On'?10*Math.sin(x/50+3*t):0);
+            const rise=b-85;
+            const water=x=>85-rise+(d==='On'?10*Math.sin(x/50+3*t):0);
             for(let x=0;x<384;x+=2)box(x,water(x),2,140-water(x),'#265079');
             const left=water(132),right=water(252);
             const y=Math.min(126,(left+right)/2+28*(a-.5)-20*Math.exp(-2*t)*Math.cos(t*5)+Math.max(0,a-1)*70*t);
@@ -5574,12 +5577,18 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'pendulum': {
-            const phase=Math.sqrt(320/b)*t;
-            const after=phase-Math.PI/2;
-            const angle=after<0?-Math.cos(phase)*Math.exp(-d*t):Math.min(0,(a-2)/(a+2))*Math.sin(Math.min(Math.PI,after))*Math.exp(-d*t);
+            const omega=Math.sqrt(320/b),impact=Math.PI/(2*omega);
+            const after=Math.max(0,t-impact);
+            // Elastic impact with a 2-unit crate. A heavier bob follows through.
+            const angle=(t<impact?-Math.cos(omega*t):(a-2)/(a+2)*Math.sin(omega*after))*Math.exp(-d*t);
+            const initial=2*a/(a+2)*b*omega*Math.exp(-d*impact);
+            // 200 px/s² stops even the fastest crate within the visible floor.
+            const deceleration=200,sliding=Math.min(after,initial/deceleration);
+            const speed=t<impact?0:Math.max(0,initial-deceleration*after);
+            const travel=initial*sliding-deceleration*sliding*sliding/2;
             const x=135+b*Math.sin(angle),y=128+b*(Math.cos(angle)-1);
             line(135,128-b,x,y,ice);dot(x,y,12);
-            block(147+Math.min(210,travel),116,24);
+            block(147+travel,116,24);
             message='Crate travel '+travel.toFixed(1)+' px · speed '+speed.toFixed(1)+' px/s';
             break;
           }

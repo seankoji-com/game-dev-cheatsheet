@@ -357,15 +357,18 @@ body.playing {max-width:none;padding:0;overflow:hidden}
  #adeChoice {min-width:42px}
 }
 
-#coursePanel {display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px;font-size:13px}
-#coursePanel :is(button,select),#launchCourse {min-height:38px;padding:6px 10px;font-size:13px}
-#coursePanel select {flex:1;min-width:120px;width:40%}
-#coursePanel label {display:flex;align-items:center;gap:4px;margin:0;min-height:36px;cursor:pointer}
-#coursePanel input {min-height:0;accent-color:var(--mint);margin:0}
-#coursePanel p {width:100%;margin:0;color:var(--muted)}
-#launchCourse {margin:8px 12px}
-.courseRow {display:flex;align-items:center;padding-right:10px}
+.courseRow {display:flex;align-items:center;padding-right:8px;gap:4px}
+.courseRow .pick {min-width:0;overflow-wrap:anywhere}
+.courseRow .details {flex:none;padding:6px;font-size:13px}
+#library #mechanic[open] {display:flex;flex-direction:column;position:static;width:100%;max-height:100%;border-radius:0}
+#library #mechanic .sheet {overflow:auto}
+#library #mechanic .intro-art {display:block}
+#library #mechanic .actions {position:static;flex:none}
+#game .tune.current button:first-child:before {content:'✓ ';color:var(--mint)}
+#game .tune.current button:first-child {color:var(--mint)}
 .courseRow [data-effect] {flex:none;width:54px;padding:5px}
+#playground .courseRow [data-effect][aria-pressed=mixed] {font-size:12px;padding-inline:3px;width:auto;min-width:54px;white-space:nowrap;color:var(--muted)}
+#groups .pick[aria-pressed=mixed] em {color:var(--muted)}
 #game:not(.course) :is(#courseNote,[data-key=ArrowDown]),#game.course .controls span {display:none}
 #game.course #rack.empty {display:none}
 #game.course {display:grid;grid-template: minmax(0,1fr) auto auto / minmax(0,1fr);background:#12132a}
@@ -378,20 +381,13 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 #game.course #level {position:static;min-height:0;outline-offset:-3px}
 #game.course #gameStatus {display:none}
 #game.course .controls #compareGame {min-width:76px}
-#coursePanel button:disabled {opacity:.55}
-#coursePanel #withoutSkill {padding-inline:5px}
-#coursePanel #replayRun {white-space:nowrap}
 #game.course .hud b {font-size:14px}
 #game.course .hud {gap:6px}
 @media(max-width:760px),(max-height:580px){
  #game.course .hud b {font-size:12px}
- #coursePanel #withoutSkill {flex:auto;width:100%}
- #coursePanel #replayRun {width:100%}
  #game.course #courseNote.large {font-size:13px}
  #game.course .controls button {padding:5px 7px}
  #game.course .controls {padding:4px;gap:3px}
- #coursePanel {gap:5px;padding:6px 9px;font-size:12px}
- #coursePanel :is(button,select) {font-size:12px;padding:5px 7px}
 }
 @media(max-width:760px) and (orientation:portrait){
  #game.platform .controls {flex-wrap:wrap;gap:6px;padding:8px 6px max(8px,env(safe-area-inset-bottom))}
@@ -411,9 +407,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 #field nav form {margin-left:auto}
 #field .holding {background:linear-gradient(var(--mint),var(--mint)) no-repeat left bottom/100% 5px;animation:confirm .5s linear}
 @keyframes confirm {from {background-size:0 5px}}
-#coursePanel #stackCount {font-weight:700;color:var(--mint)}
-#coursePanel #mix {width:auto;min-width:110px}
-#coursePanel #skillHint {font-size:12px}
 @media(max-width:760px){
  #game.course .controls button {min-height:40px;padding:4px 7px}
  #game.course .controls [data-key] {min-width:41px}
@@ -479,22 +472,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     <div id="library" role="navigation" aria-label="Prompts" tabindex="-1">
       <div id="stackSlot"><div id="stack"></div></div>
       <div id="groups"></div>
-      <div id="coursePanel" hidden>
-        <button id="exitCourse">All prompts</button>
-        <button id="allSkills">All off</button>
-        <button id="fullStack">All on</button>
-        <strong id="stackCount"></strong>
-        <select id="mix" aria-label="Choose a genre or system to add"></select>
-        <button id="addMix">Add set</button>
-        <button id="retryCourse">Retry</button>
-        <label><input id="courseCues" type="checkbox" checked>Timing</label>
-        <label><input id="courseCalm" type="checkbox">Calm</label>
-        <label><input id="courseTrace" type="checkbox">Trace</label>
-        <p>Switches change this run. Green rows belong to your bundle. Tap a title for its lab. Replay compares movement and pickups only.</p>
-        <p id="skillHint">Add a genre or system above. Open Field to play, tune or inspect the stack.</p>
-        <select id="withoutSkill" aria-label="Skill to leave out"></select>
-        <button id="replayRun" disabled>Replay without this skill</button>
-      </div>
     </div>
   </div>
 </div>
@@ -504,6 +481,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 </dialog>
 <dialog id="config" aria-label="Unity settings">
   <div class="row"><h2>Unity settings</h2><button onclick="this.closest('dialog').close()">Done</button></div>
+  <label for="genreChoice">Game genre</label>
+  <select id="genreChoice"></select>
   <h3>1 · Ask your project agent</h3>
   <textarea id="inspection" aria-label="Read-only inspection prompt" readonly></textarea>
   <button id="copyInspection">Copy inspection prompt</button>
@@ -6474,7 +6453,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const empty=!state.bundle.size;
       const scope=state.genres.length?state.genres.join(' + ')+' + universal tips':'Whole catalogue';
       $('modeTitle').textContent=assess?'Assess my game · '+(empty?scope:'Bundle'):'Prompt bundle';
-      $('preview').textContent=assess||!empty?buildBundleText(assess):'Tap a row and choose “Try in game”, or drag a row onto the game to start a bundle.';
+      $('preview').textContent=assess||!empty?buildBundleText(assess):'Tap a row or drag it onto the game to start a bundle.';
       $('clear').hidden=assess;
       $('clear').disabled=$('copyAll').disabled=!assess&&empty;
       $('copyAll').textContent=assess?'Copy review prompt':'Copy bundle';
@@ -6484,6 +6463,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     }
     $('assess').onclick=()=>previewPrompt(true);
     $('clear').onclick=()=>{
+      document.dispatchEvent(new Event('clearbundle'));
       state.bundle.clear();
       saveBundle();
       $('collection').close();
@@ -9975,13 +9955,13 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     choice.setAttribute('aria-expanded','false');picker.hidden=true;
   }
   choice.onclick=()=>{
-    if(!picker.hidden)return closePicker();
+    if(!picker.hidden){closePicker();focusGame();return}
     showLibrary(false);
     picker.hidden=false;
     choice.setAttribute('aria-expanded','true');
     picker.querySelector('[aria-pressed=true]').focus();
   };
-  for(const b of options)b.onclick=()=>{setDestination(b.dataset.ade);closePicker();choice.focus()};
+  for(const b of options)b.onclick=()=>{setDestination(b.dataset.ade);closePicker();focusGame()};
   function dismissPicker(e){
     if(!picker.contains(e.target)&&!choice.contains(e.target))closePicker();
   }
@@ -9989,7 +9969,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   document.addEventListener('focusin',dismissPicker);
   choice.parentElement.onkeydown=e=>{
     if(picker.hidden)return;
-    if(e.key==='Escape'){closePicker();choice.focus();return}
+    if(e.key==='Escape'){closePicker();focusGame();return}
     const buttons=[...picker.querySelectorAll('button')],i=buttons.indexOf(e.target);
     if(e.key.startsWith('Arrow')){
       e.preventDefault();
@@ -10057,7 +10037,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   const pane=$('library'),stack=$('stack'),browse=$('browse');
   const portrait=matchMedia('(max-width:760px) and (orientation:portrait)');
   function updateRackHint(){
-    if(!state.bundle.size)$('rack').textContent=pane.hidden?'Open ☰ to choose a prompt':'Tap a row to try it, or hold and drag it here';
+    if(!state.bundle.size)$('rack').textContent=pane.hidden?'Open ☰ to choose a prompt':'Tap a row to stack it, or hold and drag it here';
   }
   function showLibrary(open){
     pane.hidden=portrait.matches&&!open;
@@ -10065,19 +10045,23 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     updateRackHint();
     if(open){
       measureGroups();
-      pane.focus({preventScroll:true});
+      focusGame();
     }
   }
   browse.onclick=()=>showLibrary(pane.hidden);
   portrait.onchange=()=>{
     const inPane=pane.contains(document.activeElement);
     showLibrary(false);
-    if(inPane&&portrait.matches)browse.focus();
+    if(inPane&&portrait.matches)focusGame();
   };
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&portrait.matches&&!pane.hidden&&!document.querySelector('dialog[open]')){
+    if(e.key==='Escape'&&!picker.hidden)return;
+    if(e.key==='Escape'&&dialog.open&&!document.querySelector('dialog:modal')){
+      dialog.close();focusPlay();return;
+    }
+    if(e.key==='Escape'&&portrait.matches&&!pane.hidden&&!document.querySelector('dialog:modal')){
       showLibrary(false);
-      browse.focus();
+      focusGame();
     }
   });
   showLibrary(false);
@@ -10124,7 +10108,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 
   const runs=new Map();
   const deck=$('experiment'), stage=$('stage'), scenario=$('scenario');
-  const gameLabel=canvas.getAttribute('aria-label');
   const isEmbedded=id=>!!id&&!controls[id];
   let current, mounted, suppressedClick, previewFrame;
   // Measure completed animation draws only. Static studies and paused games idle.
@@ -10135,7 +10118,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     $('fps').textContent='— FPS';
   }
   function rendered(now){
-    if(document.hidden||document.querySelector('dialog[open]')) return;
+    if(document.hidden||document.querySelector('dialog:modal')) return;
     previous=now;
     if(start===undefined){start=now;return}
     frames++;
@@ -10222,7 +10205,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   function freshRun(){
     return {t:0,action:0,age:Infinity,point:{x:192,y:90},history:[]};
   }
-  function activate(id,guided=false,playCourse=false){
+  function activate(id){
+    const playCourse=!id||courseSections.has(id);
+    if(playCourse)id=undefined;
     if(course!==playCourse){
       const event=playCourse?'Course mounts':'Course exits';
       mounts[event]++;
@@ -10236,12 +10221,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
     }
     game.classList.toggle('course',course);
-    $('resumeCourse').hidden=course||!state.genres.includes('Platformer');
+    $('resumeCourse').hidden=course;
     finishReplay();
     clearKeys();
     unmount();
     current=id;
-    const c=cards.get(id),scene=scenes.get(id),embedded=guided||isEmbedded(id);
+    const c=cards.get(id),scene=scenes.get(id),embedded=isEmbedded(id);
     const runner=!scene&&!embedded;
     game.classList.toggle('platform',runner);
     game.classList.toggle('embedded',embedded);
@@ -10265,7 +10250,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       pin();
       deck.scrollTop=0;
     }else{
-      canvas.setAttribute('aria-label',course?'Platformer course. Arrows to run, Space to jump or climb, Down to drop. Reach home.':gameLabel);
+      canvas.setAttribute('aria-label','Platformer course. Arrows to run, Space to jump or climb, Down to drop. Reach home.');
       scenario.before(canvas);
     }
     paused=false;
@@ -10273,7 +10258,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     idle();
     status();
     sync();
-    $('rack').querySelector('.current')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function interact(point){
     const run=runs.get(current);
@@ -10291,16 +10275,41 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     interact({x:384*(e.clientX-box.left)/box.width,y:180*(e.clientY-box.top)/box.height});
   };
   $('tryAction').onclick=()=>interact({x:192,y:90});
+  function focusGame(){
+    if(!document.querySelector('dialog:modal')&&picker.hidden)
+      (mounted?deck:canvas).focus({preventScroll:true});
+  }
   function focusPlay(){
     showLibrary(false);
-    (mounted?deck:canvas).focus({preventScroll:true});
+    focusGame();
   }
-  function toggle(id,add=!state.bundle.has(id)){
+  // Keep the canvas ready for the next key, without taking focus from a
+  // picker, an editor, or the controls inside a separate experiment.
+  for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',focusGame);
+  document.addEventListener('click',e=>{
+    if(e.target.closest('input,select,textarea,dialog:modal,#experiment,#adeMenu'))return;
+    if(e.target.closest('#playground'))focusGame();
+  });
+  // Saved prompts and temporary course switches share one running world.
+  // Always replace the set: previous ticks retain the selection used for replay.
+  function selectSkill(id,add){
     if(!cards.has(id))return;
+    const compatible=courseSections.has(id);
+    if(dialog.open)dialog.close();
     if(add)state.bundle.add(id);
     else state.bundle.delete(id);
+    if(compatible){
+      const next=new Set(active);
+      if(add)next.add(id);else next.delete(id);
+      setSkills(next,true);
+    }
     saveBundle();
-    if(add)activate(id);
+    if(!compatible&&add)activate(id);
+    if(add)revealChip(id);
+  }
+  function revealChip(id){
+    const chip=$('rack').querySelector('[data-chip="'+id+'"]');
+    chip?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function button(label,action){
     const b=document.createElement('button');
@@ -10312,23 +10321,41 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   dialog.id='mechanic';
   dialog.setAttribute('aria-labelledby','mechanicTitle');
   document.body.append(dialog);
-  dialog.onclose=()=>{if(!dialog.open)cancelAnimationFrame(previewFrame)};
+  dialog.onclose=()=>{
+    if(!dialog.open){
+      cancelAnimationFrame(previewFrame);
+      measureGroups();
+      focusGame();
+    }
+  };
+  new ResizeObserver(measureGroups).observe(dialog);
   function inspect(c){
     cancelAnimationFrame(previewFrame);
-    const selected=state.bundle.has(c.id), scene=scenes.get(c.id);
+    const selected=state.bundle.has(c.id), scene=scenes.get(c.id), compatible=courseSections.has(c.id);
+    if(dialog.open)dialog.close();
+    if(compatible){
+      if(!course)launchCourse();
+      showLibrary(true);
+      groups.before(dialog);
+    }else document.body.append(dialog);
     dialog.innerHTML='<div class="sheet"><div class="intro-art"><canvas width="392" height="216" aria-hidden="true"></canvas><div><span class="category"></span><h2 id="mechanicTitle"></h2></div></div><p></p><p class="playtest"></p><div class="settings"></div><details><summary>Unity prompt &amp; playtest</summary><p></p><p></p></details></div><div class="actions"></div>';
     const find=s=>dialog.querySelector(s);
     find('h2').textContent=c.title;
     find('.category').textContent=c.category;
     find('p').textContent=c.idea;
-    find('.playtest').textContent=scene?.tip|| (platform.has(c.id)?c.blurb||'Try the jump and hold Compare to feel the difference.':physicsLabs[c.demoId.slice(5)]?.[0]||labs[c.demoId]?.tip||lessons[c.demoId][1]);
+    find('.playtest').textContent=compatible?tryHint(c.id):
+      scene?.tip||physicsLabs[c.demoId.slice(5)]?.[0]||labs[c.demoId]?.tip||lessons[c.demoId][1];
+    if(compatible&&controls[c.id]&&!liveTuning.has(c.id))
+      find('.settings').append('Unity prompt settings only. These sliders do not change the course.');
     find('details p').textContent=c.prompt;
     find('details p:last-child').textContent=c.test;
     const preview=find('canvas');
+    if(compatible)preview.remove();
     const run=freshRun();
     if(scene){preview.width=768;preview.height=360}
     const start=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     function illustrate(){
+      if(compatible)return;
       if(scene) renderScene(preview.getContext('2d'),c.id,run,true);
       else paintScene(preview,c.id,(run.t%3)/3,c.title);
     }
@@ -10350,9 +10377,11 @@ body.playing {max-width:none;padding:0;overflow:hidden}
           const data=Object.entries(controls).map(([id,fields])=>[id,fields.map(f=>f[1])]);
           localStorage.setItem(tuningKey,JSON.stringify(Object.fromEntries(data)));
         } catch { /* Session-only tuning. */ }
+        if(liveTuning.has(c.id))tuning=readTuning();
         illustrate();
         sync();
       };
+      input.onpointerup=()=>{if(compatible)focusGame()};
       label.append(caption,input);
       find('.settings').append(label);
     });
@@ -10374,51 +10403,52 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       link.setAttribute('aria-label',(url?'Send to ':'Open ')+target.name);
       find('details').append(link);
     }
-    const compatible=courseSections.has(c.id);
+    if(!compatible||!selected||!active.has(c.id)){
+      const play=button(compatible?'Add to run':'Open separate lab',()=>{
+        dialog.close();selectSkill(c.id,true);focusPlay();
+      });
+      play.id='trySkill';play.className='primary';
+      actions.append(play);
+    }
+    if(selected)actions.append(button('Remove',()=>{dialog.close();selectSkill(c.id,false);focusPlay()}));
+    if(compatible&&replaySkills.has(c.id)&&lastAttempt.length&&!replay){
+      const replayButton=button('Replay without this skill',()=>{
+        dialog.close();clearKeys();
+        replay=comparison(lastAttempt,c.id);
+        $('compareGame').textContent='Back to run';
+        paused=false;$('pauseGame').textContent='Pause';status();focusPlay();
+      });
+      replayButton.dataset.omit=c.id;
+      actions.append(replayButton);
+    }
+    actions.append(button('Done',()=>{dialog.close();focusPlay()}));
     if(compatible){
-      const hint=document.createElement('p');hint.textContent='Course · '+tryHint(c.id);
-      find('.sheet').append(hint);
+      dialog.show();
+      focusGame();
+      pane.scrollTop=0;
+      measureGroups();
+    }else{
+      dialog.showModal();
+      animate(start);
     }
-    const play=button(course&&compatible?'Add to run':selected?'Show in game':'Try in game',()=>{
-      if(course&&compatible){dialog.close();addCourse(c.id);return}
-      dialog.close();toggle(c.id,true);focusPlay();
-    });
-    play.id='trySkill';play.className='primary';
-    actions.append(play);
-    if(course&&compatible){
-      const solo=button('Open solo lab',()=>{dialog.close();toggle(c.id,true);focusPlay()});
-      solo.id='soloLab';actions.append(solo);
-    }
-    if(!course&&compatible)actions.append(button('Stack in course',()=>{dialog.close();addCourse(c.id)}));
-    if(platform.has(c.id)&&c.demoId){
-      actions.append(button('Guided demo',()=>{
-        dialog.close();
-        state.bundle.add(c.id);saveBundle();
-        activate(c.id,true);focusPlay();
-      }));
-    }
-    if(selected)actions.append(button('Remove',()=>{dialog.close();toggle(c.id,false);focusPlay()}));
-    actions.append(button('Done',()=>dialog.close()));
-    dialog.showModal();
     dialog.scrollTop=0;
-    animate(start);
   }
   function sync(){
-    if(current&&!state.bundle.has(current))return activate([...state.bundle].at(-1));
+    if(current&&!state.bundle.has(current))return launchCourse();
     const rack=$('rack'),left=rack.scrollLeft;
     rack.replaceChildren();
     for(const id of state.bundle){
       const c=cards.get(id),chip=document.createElement('div');
-      chip.className='tune'+(current===id?' current':'');
+      const compatible=courseSections.has(id);
+      chip.dataset.chip=id;
+      chip.className='tune';
       const edit=button(c.title,()=>{
-        if(current===id)inspect(c);
+        if(compatible||current===id)inspect(c);
         else {activate(id);focusPlay()}
       });
       const note=document.createElement('span');
-      note.textContent=values(id)||demoSettings.get(id)?.text||'Interactive demo';
-      edit.title=(current===id?'Tune ':'Show ')+c.title+' · '+note.textContent;
       edit.append(note);
-      const remove=button('×',()=>{toggle(id,false);focusPlay()});
+      const remove=button('×',()=>{selectSkill(id,false);focusPlay()});
       remove.setAttribute('aria-label','Remove '+c.title);
       chip.append(edit,remove);
       rack.append(chip);
@@ -10426,14 +10456,58 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     rack.classList.toggle('empty',!state.bundle.size);
     updateRackHint();
     rack.scrollLeft=left;
-    for(const [id,b] of buttons)b.setAttribute('aria-pressed',state.bundle.has(id));
+    showSkillStates();
     updateDelivery();
+  }
+  // A saved prompt can be off. A selected effect can be waiting on a control
+  // or suspended while a different renderer owns the canvas.
+  const motionEffects=new Set(['dynamic-camera','surfaces','squash-stretch','trauma-shake',
+    'follow-through','natural-eye-blinks','active-ragdolls','idle']);
+  function skillState(id){
+    if(!courseSections.has(id))return current===id?'Lab':'Off';
+    if(replay?.without===id)return 'Excluded';
+    if(!active.has(id))return 'Off';
+    if(!course||paused)return 'Paused';
+    if(replay)return 'Replay';
+    if(compare)return 'Base';
+    if(courseSections.get(id)==='Audio'&&!world.sound)return 'Muted';
+    if(id==='shortcut'&&!player.boots)return 'Locked';
+    if(motionEffects.has(id)&&(reduced.matches||enabled('accessibility-toggles')))return 'Reduced';
+    return 'On';
+  }
+  function showSkillStates(){
+    let count=0;
+    for(const id of active)if(skillState(id)==='On')count++;
+    $('fieldButton').textContent='Field · '+count;
+    for(const [id,row] of buttons){
+      const state=skillState(id);
+      const pressed=state==='Off'?'false':state==='On'||state==='Lab'?'true':'mixed';
+      if(row.getAttribute('aria-pressed')!==pressed)row.setAttribute('aria-pressed',pressed);
+      const badge=row.querySelector('em');
+      const text=state==='Locked'?'Needs boots · ':pressed==='mixed'?state+' · ':badge.dataset.label;
+      if(badge.textContent!==text)badge.textContent=text;
+      const toggle=row.nextElementSibling;
+      if(toggle?.dataset.effect){
+        toggle.setAttribute('aria-pressed',pressed);
+        toggle.setAttribute('aria-label',cards.get(id).title+' in course · '+state);
+        if(toggle.textContent!==state)toggle.textContent=state;
+      }
+    }
+    for(const chip of $('rack').querySelectorAll('[data-chip]')){
+      const id=chip.dataset.chip,state=skillState(id),compatible=courseSections.has(id);
+      const setting=liveTuning.has(id)||!compatible?values(id):'';
+      const note=chip.querySelector('span');
+      const text=compatible?state+(setting?' · '+setting:''):
+        'Separate lab · '+(setting||demoSettings.get(id)?.text||'Interactive demo');
+      if(note.textContent!==text)note.textContent=text;
+      chip.classList.toggle('current',state==='On'||state==='Lab');
+      note.parentElement.title=(compatible||current===id?'Tune ':'Show ')+cards.get(id).title+' · '+text;
+    }
   }
   function updateDemo(){
     if(!mounted)return;
     remember();
-    const note=$('rack').querySelector('.current span');
-    if(note)note.textContent=demoSettings.get(mounted)?.text||'Interactive demo';
+    showSkillStates();
     updateDelivery();
   }
   for(const event of ['input','change','click'])deck.addEventListener(event,updateDemo);
@@ -10509,7 +10583,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     }
     if(weak&&on('weak-point')){e.gun=false;e.wind=0}
     e.hp=Math.max(0,e.hp-damage);
-    if(on('hit-confirmation')){w.flash=13;burst(w,on,e.x,e.y,7)}
+    if(on('hit-confirmation'))w.flash=13;
+    if(on('hit-confirmation')||on('object-pooling')||on('gc-allocations'))burst(w,on,e.x,e.y,7);
     if(on('rally')&&w.recover){w.hp=Math.min(100,w.hp+w.recover);w.recover=0}
     if(w.down&&on('downed')){w.down=0;w.hp=35;report(w,'Back on your feet')}
     award(w,on,weak?'Precision':'Strike',20);
@@ -10767,8 +10842,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const dx=s.x-p.x;
       const blocked=Math.abs(p.x-c.box)<60&&c.alive;
       const detour=on('area-cost')&&Math.abs(dx)*3>Math.abs(dx)+65;
-      if(!p.route||on('repath')&&blocked||Math.abs(dx)<10){
-        p.route=detour||blocked&&(on('obstacle-carve')&&c.rest>65||on('agent-size')&&i===2)?-1:1;
+      const reroute=p.route&&on('repath')&&blocked;
+      if(!p.route||reroute||Math.abs(dx)<10){
+        const avoid=on('obstacle-carve')&&c.rest>65||on('agent-size')&&i===2||reroute&&Math.abs(p.x-c.box)<26;
+        p.route=detour||blocked&&avoid?-1:1;
       }
       if(on('utility')){
         const need=w.hp<40?1:0;
@@ -10935,7 +11012,21 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   }
   const inWind=x=>x>5510&&x<6660;
   const openBridge=(s,on)=>s.bridge&&on('shortcut');
-  function advance(s,key,on){
+  // Tuning snapshots are immutable so changing a slider cannot rewrite a replay.
+  const liveTuning=new Set([...platform,'corner-correction','momentum-airstrafe']);
+  function readTuning(){
+    const setting=(id,i=0)=>controls[id][i][1];
+    return {
+      grace:setting('coyote-buffer'),buffer:setting('coyote-buffer',1),
+      fall:setting('asymmetric-gravity'),release:setting('asymmetric-gravity',1),
+      nudge:setting('corner-correction'),air:setting('momentum-airstrafe'),
+      acceleration:setting('accel-friction'),look:setting('dynamic-camera'),
+      freeze:setting('hitstop-flash'),shake:setting('trauma-shake'),
+      border:setting('outline'),mist:setting('atmosphere'),squash:setting('squash-stretch')
+    };
+  }
+  let tuning=readTuning();
+  function advance(s,key,on,settings=tuning){
     if(s.won)return;
     s.t++;
     s.event='';
@@ -10944,7 +11035,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(s.freeze>0){s.freeze--;return}
     const dir=key.dir;
     if(dir)s.facing=dir;
-    s.look+=((on('dynamic-camera')?dir*38:0)-s.look)*.045;
+    s.look+=((on('dynamic-camera')?dir*settings.look:0)-s.look)*.045;
     s.impact=Math.max(0,s.impact-1);
     s.dust=Math.max(0,s.dust-1);
     if(s.hang>=0){
@@ -10975,9 +11066,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       }
     }
     const late=s.t-s.edge,queued=s.t-s.buffer;
-    const grace=s.ground<0&&late<=14&&on('coyote-buffer');
+    const grace=s.ground<0&&late*1000<=settings.grace*tickRate&&on('coyote-buffer');
     const double=s.boots&&on('ability-gate')&&!s.jumpUsed;
-    if((queued===0||queued<=12&&on('coyote-buffer'))&&(s.ground>=0||grace||double)){
+    if((queued===0||queued*1000<=settings.buffer*tickRate&&on('coyote-buffer'))&&(s.ground>=0||grace||double)){
       const extra=s.ground<0&&!grace;
       if(extra)s.jumpUsed=true;
       s.vy=-320+(extra?0:s.liftY);
@@ -10987,9 +11078,11 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       if(grace)cue(s,'Jump accepted '+Math.round(late*1000/tickRate)+' ms past edge');
       else if(queued)cue(s,'Jump queued '+Math.round(queued*1000/tickRate)+' ms before takeoff');
       else if(extra)cue(s,'Double jump');
-    }else if(key.press&&on('feedback'))cue(s,on('coyote-buffer')?'Jump queued · land within 100 ms':'In the air · land to jump');
+    }else if(key.press&&on('feedback'))cue(s,on('coyote-buffer')?'Jump queued · land within '+settings.buffer+' ms':'In the air · land to jump');
     const target=dir*courseSpeed;
-    const change=s.ground>=0?(on('accel-friction')?7:300):(on('momentum-airstrafe')?(dir?5:1):300);
+    const change=s.ground>=0
+      ?(on('accel-friction')?courseSpeed*1000/(settings.acceleration*tickRate):300)
+      :(on('momentum-airstrafe')?settings.air/tickRate:300);
     const was=s.vx;
     s.vx+=clamp(target-s.vx,-change,change);
     if(!dir&&s.ground>=0&&terrain[s.ground][3]==='slope'&&!on('slope-limit'))
@@ -10999,7 +11092,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     const dx=(s.vx+s.boost+wind)/tickRate;
     const oldX=s.x,oldY=s.y;
     s.x=clamp(s.x+dx,12,endX+40);
-    const gravity=on('asymmetric-gravity')?(s.vy>0?1.6:key.jump?1:2.2):1;
+    const gravity=on('asymmetric-gravity')?(s.vy>0?settings.fall:key.jump?1:settings.release):1;
     s.vy+=700*gravity/tickRate;
     s.y+=s.vy/tickRate;
     const prev=s.ground;
@@ -11027,7 +11120,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const bottom=top+12;
       if(overlap&&s.vy<0&&oldY-26>=bottom&&s.y-26<bottom){
         const side=s.x<(p.left+p.right)/2?p.left-9:p.right+9;
-        if(on('corner-correction')&&Math.abs(s.x-side)<=6){
+        if(on('corner-correction')&&Math.abs(s.x-side)<=settings.nudge){
           s.x=side;s.event='Corner';cue(s,'Cleared the corner');
         }else{s.y=bottom+26;s.vy=0}
       }
@@ -11044,7 +11137,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(s.ground>=0){
       if(prev<0&&s.vy>145){
         s.impact=20;
-        if(on('hitstop-flash')&&s.vy>355)s.freeze=3;
+        if(on('hitstop-flash')&&s.vy>355)s.freeze=Math.round(settings.freeze*tickRate/1000);
       }
       s.vy=s.boost=0;
       const [left,right,,kind]=terrain[s.ground];
@@ -11085,7 +11178,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       tape.push({start:structuredClone(s),inputs:[]});
       if(tape.length>9)tape.shift();
     }
-    tape.at(-1).inputs.push({key,skills});
+    tape.at(-1).inputs.push({key,skills,settings:tuning});
     advance(s,key,id=>skills.has(id));
   }
   function comparison(tape,without){
@@ -11093,9 +11186,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     return {ghost:structuredClone(first),alt:structuredClone(first),inputs,without,index:0,split:null};
   }
   function compareTick(r){
-    const {key,skills}=r.inputs[r.index++];
-    advance(r.ghost,key,id=>skills.has(id));
-    advance(r.alt,key,id=>id!==r.without&&skills.has(id));
+    const {key,skills,settings}=r.inputs[r.index++];
+    advance(r.ghost,key,id=>skills.has(id),settings);
+    advance(r.alt,key,id=>id!==r.without&&skills.has(id),settings);
     const a=r.ghost,b=r.alt;
     if(a.hang>=0&&b.hang<0)r.missedLedge=true;
     if(!r.split){
@@ -11105,9 +11198,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       if(reason)r.split={x:a.x,y:a.y,at:r.index,reason:a.event||reason};
     }
   }
-  const defaultIds=courseIds.filter(id=>!extraGroups[courseSections.get(id)]);
-
-  let course=false,player=spawn(),active=new Set([...defaultIds,...[...universal].filter(id=>courseSections.has(id))]),replay=null,tape=[],lastAttempt=[];
+  let course=false,player=spawn(),active=new Set(),replay=null,tape=[],lastAttempt=[];
   let jumpPressed=false,retryPressed=false,touchMode=matchMedia('(pointer: coarse)').matches;
   const noSkills=new Set(),enabled=id=>active.has(id)&&!compare;
   let world=expedition(),view,ac,voices=[],lastTab='Pack';
@@ -11121,10 +11212,13 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   const panel=$('field'),details=$('fieldBody');
   function configure(){
     const w=world,on=id=>active.has(id);
+    const allocations=w.stats['New burst objects']||0;
     w.stats={};auditMounts();
+    if(on('gc-allocations'))w.stats['New burst objects']=allocations;
     w.fight=inGroup('Combat',on)||inGroup('Audio',on)||inGroup('Network',on)||
-      ['active-ragdolls','weapon-pass','resume-line','bank','tuning-knobs','object-pooling','utility','last-seen','encumbrance','diegetic-ui'].some(on);
-    w.workshop=inGroup('Workshop',on)||on('fixed-timestep')||on('obstacle-carve')||on('easing-tweening');
+      ['active-ragdolls','weapon-pass','resume-line','bank','tuning-knobs','object-pooling','utility','last-seen',
+       'encumbrance','diegetic-ui','gc-allocations','interrupt','aim-chain','socket-pose','additive-pose','loop-order'].some(on);
+    w.workshop=inGroup('Workshop',on)||['fixed-timestep','obstacle-carve','easing-tweening','repath','agent-size'].some(on);
     w.squad=inGroup('Squad',on)||on('group-frame');
     w.network=inGroup('Network',on);
     w.audio=inGroup('Audio',on);
@@ -11141,9 +11235,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     game.classList.toggle('safeButtons',on('safe-touch'));
     $('fire').hidden=!w.fight&&!w.workshop;
     $('evade').hidden=!w.fight;
-    $('stackCount').textContent=active.size+' on';
-    $('fullStack').hidden=!active.size||active.size===courseIds.length;
-    $('fieldButton').textContent='Field · '+active.size;
   }
   const groupHints={
     Workshop:'Move the cart with the runner. Tap to fire through cargo. Hold ↓ under the arch. Drag cargo with Physics playground.',
@@ -11158,6 +11249,15 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     Runtime:'Open Field → Stats after running and firing. Measurements cover this browser run.'
   };
   function tryHint(id){
+    if(id==='shortcut')return 'Add the double jump boots with '+cards.get('ability-gate').title+'. In the last room, turn back and jump twice to the star.';
+    if(id==='progressive-disclosure')return 'Open Field and collect enough ore for the next purchase. Add '+cards.get('economy-sinks').title+' for the shop.';
+    if(id==='debug-overlay')return 'Watch the collision box and velocity as you move.';
+    if(id==='accessibility-toggles')return 'Reduce camera movement, flashes and secondary animation.';
+    if(id==='practice')return 'Choose Retry in Field → Pack to practise the current section.';
+    if(id==='corner-correction')return 'Jump as your head grazes the left edge of the first roof beam. A shallow overlap nudges you clear.';
+    if(id==='momentum-airstrafe')return 'Run and jump, then reverse in the air. Your speed changes gradually.';
+    if(id==='coyote-buffer')return 'Jump just after running off a roof or just before landing.';
+    if(id==='asymmetric-gravity')return 'Compare a quick tap with a held jump and watch the descent.';
     return groupHints[courseSections.get(id)]||'Try this on the '+(courseLocation[id]||'course')+' route.';
   }
   function fieldPage(tab){
@@ -11233,7 +11333,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(w.result)line(w.result);
     for(const [action,id] of [['Forge',''],['Deposit','quick-stack'],['Buy','economy-sinks'],['Bank','bank'],['Undo','undo']]){
       if(id&&!on(id)||action==='Undo'&&!w.undo.length)continue;
-      if(action==='Buy'&&on('progressive-disclosure')&&p.balance+p.ore<3)continue;
+      if(on('progressive-disclosure')){
+        if(action==='Buy'&&p.balance+p.ore<3)continue;
+        if(action==='Forge'&&p.ore+(on('craft-storage')?p.vault:0)<4)continue;
+      }
       const held=on('hold-confirm')&&action==='Forge';
       const b=act(held?'Hold to forge':action==='Buy'?'Buy crystal · 3':action==='Forge'?'Forge · 4 ore':action,()=>{
         if(held&&!b.ready){w.result='Hold for half a second to forge.';return}
@@ -11255,6 +11358,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         b.onblur=()=>{end();b.ready=false};
       }
     }
+    if(on('practice'))act('Retry',()=>{
+      retryPressed=true;
+      paused=false;$('pauseGame').textContent='Pause';status();panel.close();
+    });
     act('Wave',()=>{w.wave=140;panel.close()});
     if(w.fight)act('Swing · X',()=>{w.swing=30;panel.close()});
     if(on('photo-moment'))act('Pin this moment',()=>{
@@ -11263,7 +11370,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     });
     if(w.audio)act(w.sound?'Mute':'Enable sound',()=>{
       if(!ac)ac=new AudioContext();
-      ac.resume();w.sound=!w.sound;if(w.sound)sound(w,s,on,s.x,false);
+      ac.resume();w.sound=!w.sound;showSkillStates();if(w.sound)sound(w,s,on,s.x,false);
     });
   }
   function openField(){
@@ -11321,7 +11428,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   canvas.addEventListener('pointermove',e=>{if(world.pull!==undefined)world.pull=pointAt(e).x});
   canvas.addEventListener('lostpointercapture',()=>{delete world.pull});
   function resetTape(){
-    tape=[];lastAttempt=[];$('replayRun').disabled=true;
+    tape=[];lastAttempt=[];
   }
   // Count real canvas submissions and overlap of the translucent particles.
   function motes(w,on,left,width){
@@ -11426,15 +11533,16 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       if(w.audio&&w.fight&&w.mobs.some(e=>e.wind===85))sound(w,player,enabled,w.mobs.find(e=>e.wind===85).x,true);
     }
     // Waiting to choose a skill must not erase the jump, a fall or a completed run.
+    if(player.event==='Boots')showSkillStates();
     if(key.press||key.down||key.retry||player.event||player.hang<0&&(key.dir||player.ground<0||player.vx)){
       lastAttempt=tape.slice();
-      $('replayRun').disabled=false;
     }else if(lastAttempt.at(-1)===tape.at(-1)){
       lastAttempt[lastAttempt.length-1]={...tape.at(-1),inputs:tape.at(-1).inputs.slice()};
     }
   }
 
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  reduced.addEventListener('change',showSkillStates);
   const mint='#72f2ca',gold='#ffcf75',ink='#12132a';
   function courseText(text,x,y,size,color='white'){
     ctx.font='bold '+size+'px system-ui';
@@ -11464,7 +11572,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     }
     if(on('atmosphere')){
       const haze=ctx.createLinearGradient(0,80,0,225);
-      haze.addColorStop(0,'transparent');haze.addColorStop(1,'#ffa99070');
+      haze.addColorStop(0,'transparent');haze.addColorStop(1,'rgba(255,169,144,'+tuning.mist/100+')');
       rect(haze,left,80,width,165);
     }
     for(let i=Math.floor(left/49)-1;i<(left+width)/49+1;i++){
@@ -11541,10 +11649,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     const posed=!ghost&&!replay&&!compare&&world.poseOn;
     const pose=world.pose;
     if(posed){ctx.translate(pose.root||0,0);ctx.rotate((still?0:pose.tilt)+(pose.chest||0))}
-    const squash=on('squash-stretch')&&!still?s.impact*.008:0;
+    const squash=on('squash-stretch')&&!still?s.impact*tuning.squash/2000:0;
     ctx.scale(1+squash,1-squash);
     const color=ghost?gold:s.freeze&&!still?'white':mint;
-    if(on('outline'))rect(ink,-14,-24,28,23);
+    if(on('outline'))rect(ink,-12-tuning.border,-22-tuning.border,24+2*tuning.border,18+2*tuning.border);
     const swing=on('follow-through')&&!still?s.pack:0;
     rect('#c25156',-18+swing,-18,9,13);rect(gold,-17+swing,-17,8,4);
     rect(color,-12,-22,24,18);
@@ -11566,12 +11674,13 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(compare)return 'Original movement';
     if(s.won)return 'Home! · '+Math.round(s.t/tickRate)+' s · Restart to run again';
     if(s.hang>=0)return 'Jump to climb · ↓ to drop';
-    if($('courseCues').checked&&s.t<s.until)return s.cue;
+    if(s.t<s.until)return s.cue;
     if(s.x>7550&&s.x<8170&&on('ability-gate')){
       if(!s.boots)return 'Get the boots →';
       if(!s.bridge&&on('shortcut'))return '← Double jump to ★ or take the low road';
       return 'Jump twice to cross →';
     }
+    if(!s.t&&!on('controls'))return touchMode?'Tap ☰ to stack skills · Hold → to run':'Arrows to move · Space to jump';
     if(s.x<350&&on('controls'))return touchMode?'Hold → to run · Tap Jump for a hop':
       on('remap')?'Arrows or WASD · Space to jump':'Arrows to move · Space to jump';
     if(s.x>=350&&s.x<540)return 'Tap jump under the beam';
@@ -11711,7 +11820,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(on('rope-bridge'))for(let i=0;i<6;i++)
       segment(c.pad-60+i*10,270+c.rope[i],c.pad-50+i*10,270+c.rope[i+1],gold,3);
     rect(c.contact?mint:rose,c.pad-13,271,26,4);
-    segment(c.pad+13,270,c.pad+13+Math.sin(c.door)*28,270-28*Math.cos(c.door),lilac,4);
+    const gateTop=on('hinge-door')?270-28*Math.cos(c.door):242+28*c.gate;
+    segment(c.pad+13,270,c.pad+13+Math.sin(c.door)*28,gateTop,lilac,4);
     for(const y of c.broken?[c.bottom]:[c.bottom,c.top]){
       rect(c.burning?rose:gold,c.box-7,y-7,14,14);rect('#743c4d',c.box-5,y-5,10,10);
       segment(c.box-5,y-5,c.box+5,y+5,gold);
@@ -11811,10 +11921,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   function paintCourse(){
     if(!canvas.width||!canvas.height)return;
     const s=replay?.alt||player,on=replay?id=>id!==replay.without&&replay.inputs[Math.max(0,replay.index-1)].skills.has(id):enabled;
-    const still=reduced.matches||on('accessibility-toggles')&&$('courseCalm').checked;
+    const still=reduced.matches||on('accessibility-toggles');
     const scale=Math.min(canvas.width/415,canvas.height/315);
     const w=canvas.width/scale,h=canvas.height/scale;
-    const shake=still||!on('trauma-shake')?0:s.impact*.085*Math.sin(s.impact*3);
+    const shake=still||!on('trauma-shake')?0:s.impact*tuning.shake/20*Math.sin(s.impact*3);
     const live=!replay&&!compare;
     const left=live?courseView(world,s,on,w,still?0:s.look,remaining*120):clamp(s.x-w*.4+(still?0:s.look),0,endX+100-w);
     view={left,width:w,height:h};
@@ -11841,8 +11951,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       rect('#b86835',x-2,y-4,4,8);rect('#fff5ba',x-4,y-4,2,6);
     });
     if(!s.boots&&on('ability-gate'))courseText('⚡',8030,198,25,gold);
-    if(on('shapes')&&on('sightlines-tutorials')){
-      courseText('◆',2945,144,13,gold);courseText('⚡ →',7790,200,15,gold);
+    if(on('shapes'))courseText('◆',2945,144,13,gold);
+    if(on('sightlines-tutorials')){
+      courseText('↗',2900,157,19,gold);
+      courseText(on('shapes')?'⚡ →':'→',7790,200,15,gold);
     }
     pennant(endX,201,'#ff675a');
     courseText('Home',endX,151,16);
@@ -11856,7 +11968,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       }
       drawStatus(world,s,on,left,w,h);
     }
-    if(on('debug-overlay')&&$('courseTrace').checked){
+    if(on('debug-overlay')){
       ctx.strokeStyle='white';ctx.lineWidth=1;
       ctx.strokeRect(s.x-9,s.y-26,18,26);
       ctx.beginPath();ctx.moveTo(s.x,s.y-13);
@@ -11900,99 +12012,65 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   function finishReplay(){
     if(!replay)return;
     replay=null;
-    $('replayRun').textContent='Replay without this skill';
-    $('withoutSkill').disabled=false;
-    clearKeys();
+    $('compareGame').textContent='Compare';
+    clearKeys();status();
   }
   function launchCourse(){
-    activate(undefined,false,true);
+    if(!course)activate();
     paintCourse();
     focusPlay();
   }
-  function refreshCourse(){
-    configure();
-    for(const b of groups.querySelectorAll('[data-effect]')){
-      const on=active.has(b.dataset.effect);
-      b.setAttribute('aria-pressed',on);
-      b.textContent=on?'On':'Off';
-    }
-    $('allSkills').textContent=active.size?'All off':'All on';
-    $('retryCourse').disabled=!active.has('practice');
-    $('courseCalm').disabled=!active.has('accessibility-toggles');
-    $('courseTrace').disabled=!active.has('debug-overlay');
-  }
-  function setSkills(next){
+  function setSkills(next,savingBundle=false){
     if(!course)launchCourse();
     finishReplay();
     active=next;
-    refreshCourse();
-    focusPlay();
+    configure();
+    if(!savingBundle)sync();
   }
-  $('allSkills').onclick=()=>setSkills(new Set(active.size?[]:courseIds));
-  $('fullStack').onclick=()=>setSkills(new Set(courseIds));
-  for(const name of [...genres,...Object.keys(courseGroups)])$('mix').add(new Option(name,name));
-  $('addMix').onclick=()=>{
-    const name=$('mix').value;
-    const ids=(genrePicks[name]?.join(' ')||courseGroups[name]).split(' ').filter(id=>courseSections.has(id));
-    setSkills(new Set([...active,...ids]));
-    $('skillHint').textContent=name+' · '+ids.length+' compatible prompts. '+(groupHints[name]||'Use Field to inspect the run.');
-  };
-  $('retryCourse').onclick=()=>{
-    if(!course)launchCourse();
-    finishReplay();
-    if(paused)$('pauseGame').click();
-    retryPressed=true;focusPlay();
-  };
   $('resumeCourse').onclick=launchCourse;
-  $('replayRun').onclick=()=>{
-    if(!course)launchCourse();
-    if(replay)finishReplay();
-    else if(lastAttempt.length){
-      clearKeys();
-      replay=comparison(lastAttempt,$('withoutSkill').value);
-      $('withoutSkill').disabled=true;
-      $('replayRun').textContent='Back to run';
-      paused=false;$('pauseGame').textContent='Pause';status();
-    }
-    focusPlay();
-  };
-  for(const id of replaySkills){
-    $('withoutSkill').add(new Option(cards.get(id).title,id));
-  }
-  $('withoutSkill').value='coyote-buffer';
-  function addCourse(id){
-    $('skillHint').textContent=cards.get(id).title+' · '+tryHint(id);
-    const next=new Set(active);next.add(id);
-    if(!state.genres.includes('Platformer')){
-      active=next;location.hash='genre=Platformer';
-    }else setSkills(next);
-  }
   function dropPrompt(id){
-    if(course&&courseSections.has(id))addCourse(id);
-    else toggle(id,true);
+    if(!cards.has(id))return;
+    if(courseSections.has(id))selectSkill(id,true);
+    else inspect(cards.get(id));
   }
   function effectRow(c,row){
+    if(!courseSections.has(c.id))return row;
     const wrap=document.createElement('div');
     wrap.className='courseRow';
+    wrap.append(row);
     const toggle=button('',()=>{
       const next=new Set(active);
       if(!next.delete(c.id))next.add(c.id);
       setSkills(next);
-      $('skillHint').textContent=c.title+' · '+tryHint(c.id);
-      if(replaySkills.has(c.id))$('withoutSkill').value=c.id;
+      focusGame();
     });
     toggle.dataset.effect=c.id;
-    toggle.setAttribute('aria-label',c.title+' in course');
-    wrap.append(row,toggle);
+    wrap.append(toggle);
+    const info=button('Details',()=>inspect(c));
+    info.className='details';
+    info.setAttribute('aria-label','Details for '+c.title);
+    wrap.append(info);
     return wrap;
   }
-
-  $('exitCourse').onclick=()=>location.hash='';
+  const genreChoice=$('genreChoice');
+  for(const name of genres)genreChoice.add(new Option(name,name));
+  genreChoice.add(new Option('All prompts','All'));
+  genreChoice.onchange=()=>{
+    location.hash=new URLSearchParams({genre:genreChoice.value}).toString();
+  };
   function library(){
     const params=new URLSearchParams(location.hash.slice(1)),card=params.get('card')||location.hash.slice(1);
     const direct=cards.has(card);
     const query=direct?'':(params.get('search')||'').trim().toLowerCase(),related=symptomMatches(query);
-    setGenres(direct?[]:params.getAll('genre'));
+    const requested=params.getAll('genre');
+    setGenres(requested);
+    if(!state.genres.length&&!requested.includes('All'))setGenres(['Platformer']);
+    genreChoice.querySelector('[data-combined]')?.remove();
+    if(state.genres.length>1){
+      const combined=new Option(state.genres.join(' + '),'combined');
+      combined.dataset.combined='';genreChoice.add(combined);
+    }
+    genreChoice.value=state.genres.length>1?'combined':state.genres[0]||'All';
     const recipe=Object.hasOwn(recipes,params.get('recipe'))?recipes[params.get('recipe')]:null,categoryFilter=params.get('category'),timing=params.get('timing');
     const preset=state.genres.includes('Platformer');
     const catalogue=genreCards();
@@ -12001,7 +12079,6 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       (!timing||c.timing===timing)&&(!recipe||recipe.includes(c.id))&&(params.get('demos')!=='1'||c.demoId));
     headings=[];
     buttons.clear();
-    pane.append($('coursePanel'));
     $('groups').replaceChildren();
     const section=c=>preset?courseSections.get(c.id)||'Separate labs':c.category;
     const sorted=[...allowed].sort((a,b)=>Number(platform.has(b.id))-Number(platform.has(a.id)));
@@ -12019,7 +12096,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       for(const c of list){
         const row=button('',e=>{
           if(e.detail&&performance.now()<suppressedClick)return;
-          inspect(c);
+          if(!courseSections.has(c.id))return inspect(c);
+          selectSkill(c.id,!course||!!replay||!active.has(c.id));
+          focusGame();
         });
         row.className='pick';
         row.dataset.skill=c.id;
@@ -12031,27 +12110,17 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         row.ondragend=()=>game.classList.remove('target');
         const text=document.createElement('strong'),desc=document.createElement('span');
         text.textContent=c.title;
-        if(preset||courseSections.has(c.id)){
-          const badge=document.createElement('em');
-          const label=courseSections.has(c.id)?courseLocation[c.id]||'Course':'Separate lab';
-          badge.textContent=(preset?label:platform.has(c.id)?'Platformer':'Stackable')+' · ';
-          desc.append(badge);
-        }
+        const badge=document.createElement('em');
+        const label=courseSections.has(c.id)?courseLocation[c.id]||'Course':'Separate lab';
+        badge.dataset.label=(preset||!courseSections.has(c.id)?label:'Stackable')+' · ';
+        badge.textContent=badge.dataset.label;
+        desc.append(badge);
         desc.append(c.blurb||c.when.replace(/^./,letter=>letter.toUpperCase()));
         text.append(desc);row.append(text);
-        buttons.set(c.id,row);group.append(preset&&courseSections.has(c.id)?effectRow(c,row):row);
+        buttons.set(c.id,row);group.append(effectRow(c,row));
       }
       $('groups').append(group);
     }
-    $('coursePanel').hidden=!preset;
-    if(preset){
-      groups.prepend($('coursePanel'));
-      refreshCourse();
-    }else{
-      const launch=button('▶ Play Platformer · stack '+courseIds.length+' prompts',()=>location.hash='genre=Platformer');
-      launch.id='launchCourse';launch.className='primary';groups.prepend(launch);
-    }
-    if(!preset&&!direct&&location.hash&&location.hash!=='#guide')$('groups').prepend(button('Show all prompts',()=>location.hash=''));
     stack.replaceChildren();
     pane.scrollTop=0;
     measureGroups();
@@ -12105,9 +12174,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     focusPlay();
   };
   document.addEventListener('bundlechange',sync);
+  document.addEventListener('clearbundle',()=>{
+    if(dialog.open)dialog.close();
+    setSkills(new Set([...active].filter(id=>!state.bundle.has(id))),true);
+  });
   $('inspectBundle').onclick=()=>{
     closePicker();
-    choice.focus();
     previewPrompt(false);
   };
   $('exportBundle').onclick=async()=>{
@@ -12129,19 +12201,14 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   };
 
   // World units are independent of the canvas resolution and refresh rate.
-  const platforms=[[0,205,174],[266,170,194]];
   const keys=new Set();
-  let x,y,vx,vy,ground,grace,queued,impact,freeze,camera,won,paused=false,compare=false;
-  function value(id,index=0){
-    return !compare && state.bundle.has(id) ? controls[id][index][1] : 0;
-  }
+  let paused=false,compare=false;
   function status(){
-    $('gameStatus').textContent=game.classList.contains('platform')&&!game.classList.contains('course')&&won?'Flag reached!':compare?(mounted?'Reference':'Original'):paused?'Paused':'';
+    showSkillStates();
+    $('gameStatus').textContent=compare?(mounted?'Reference':'Original'):paused?'Paused':'';
   }
   function reset(){
-    x=85;y=205;vx=vy=grace=queued=impact=freeze=camera=0;
-    ground=true;
-    won=paused=false;
+    paused=false;
     $('pauseGame').textContent='Pause';
     status();
   }
@@ -12161,26 +12228,24 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     }
     if(scenes.has(current))runs.set(current,freshRun());
     reset();
-    canvas.focus();
+    focusGame();
   };
   $('pauseGame').onclick=()=>{
     paused=!paused;
     $('pauseGame').textContent=paused?'Resume':'Pause';
     status();
-    canvas.focus();
+    focusGame();
   };
   function press(key){
+    if(key==='compare'&&replay){finishReplay();return}
     if(key==='compare'){compare=true;if(mounted)showReference(true);status();return}
     if(scenes.has(current)){if(key==='Space')interact({x:192,y:90});return}
-    if(key==='Space'&&!keys.has(key)&&!paused){
-      if(course)jumpPressed=!replay;
-      else queued=value('coyote-buffer',1)/1000+.001;
-    }
+    if(course&&key==='Space'&&!keys.has(key)&&!paused)jumpPressed=!replay;
     keys.add(key);
   }
   function release(key){
     keys.delete(key);
-    if(key==='compare'){compare=false;showReference(false);status()}
+    if(key==='compare'&&compare){compare=false;showReference(false);status()}
   }
   // One action can be held by several physical keys or fingers at once.
   const heldInputs=new Map();
@@ -12195,9 +12260,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     for(const other of heldInputs.values())if(other===key)return;
     release(key);
   }
-  function clearKeys(){heldInputs.clear();keys.clear();jumpPressed=retryPressed=false;queued=0;release('compare')}
+  function clearKeys(){heldInputs.clear();keys.clear();jumpPressed=retryPressed=false;release('compare')}
   window.addEventListener('blur',clearKeys);
-  document.addEventListener('focusin',e=>{if(e.target.closest('dialog')) clearKeys()});
+  document.addEventListener('focusin',e=>{if(e.target.closest('dialog:modal')) clearKeys()});
   for(const b of game.querySelectorAll('[data-key],#compareGame')){
     const key=b.dataset.key||'compare';
     b.onpointerdown=e=>{
@@ -12215,144 +12280,31 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   const aliasesByKey={KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'Space',KeyS:'ArrowDown'};
   window.addEventListener('keydown',e=>{
     const code=course&&enabled('remap')&&aliasesByKey[e.code]||e.code;
-    if(course&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.closest('input,button,textarea,select,#library')){
+    if(!picker.hidden)return;
+    if(course&&!e.repeat&&!document.querySelector('dialog:modal')&&!e.target.closest('input,button,textarea,select,#library')){
       if(code==='KeyI'){openField();return}
       if(['KeyF','KeyE','KeyX'].includes(code)){action(code);return}
     }
-    if(e.defaultPrevented||mounted||$('playground').hidden||document.querySelector('dialog[open]')||
+    if(e.defaultPrevented||mounted||$('playground').hidden||document.querySelector('dialog:modal')||
       e.target.closest('input,button,textarea,select,#library')||!['ArrowLeft','ArrowRight','Space'].includes(code)&&!(course&&code==='ArrowDown')) return;
     e.preventDefault();touchMode=false;
     if(!e.repeat)holdInput(e.code,code);
   });
   window.addEventListener('keyup',e=>releaseInput(e.code));
-  function step(dt){
-    if(freeze>0){freeze-=dt;return}
-    const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
-    const delta=175*dt/(value('accel-friction')/1000||dt);
-    vx+=Math.max(-delta,Math.min(delta,dir*175-vx));
-    // Fade out look-ahead near either edge so the hero stays in frame.
-    const look=dir*Math.min(x-12,448-x,value('dynamic-camera'));
-    camera+=(look-camera)*dt*5;
-    if(ground) grace=value('coyote-buffer')/1000;
-    if(queued>0 && (ground||grace>0)){
-      vy=-345;
-      ground=false;
-      grace=queued=0;
-    }
-    grace-=dt;
-    queued-=dt;
-    x=Math.max(12,Math.min(448,x+vx*dt));
-    const old=y;
-    vy+=700*dt*((vy>0?value('asymmetric-gravity'):!keys.has('Space')?value('asymmetric-gravity',1):1)||1);
-    y+=vy*dt;
-    ground=false;
-    impact=Math.max(0,impact-dt);
-    for(const [left,top,width] of platforms){
-      if(x+9<left||x-9>left+width||old>top||y<top) continue;
-      if(vy>80){impact=.2;freeze=value('hitstop-flash')/1000}
-      ground=true;
-      y=top;
-      vy=0;
-    }
-    if(y>320) reset();
-    if(!won&&ground&&x>=390){won=true;status()}
-  }
-
   function rect(color,x,y,w,h){
     ctx.fillStyle=color;
     ctx.fillRect(x,y,w,h);
   }
-  function landscape(){
-    const sky=ctx.createLinearGradient(0,-60,0,212);
-    sky.addColorStop(0,'#212054');
-    sky.addColorStop(.56,'#895590');
-    sky.addColorStop(1,'#ffac85');
-    rect(sky,-200,-600,860,900);
-    for(let i=0;i<100;i++) rect('#fff6deaa',i*97%580-60,i*i*13%198-80,i%3+1,.7);
-    ctx.fillStyle='#fff1bc';
-    ctx.beginPath();
-    ctx.arc(327,96,34,0,Math.PI*2);
-    ctx.fill();
-    for(let k=0;k<2;k++){
-      ctx.fillStyle=['#855788','#5e457b'][k];
-      ctx.beginPath();
-      ctx.moveTo(-100,300);
-      for(let i=-3;i<15;i++) ctx.lineTo(i*48+k*23,95+39*k+Math.abs(i*61%83));
-      ctx.lineTo(650,300);
-      ctx.fill();
-    }
-    const mist=ctx.createLinearGradient(0,-60,0,170);
-    mist.addColorStop(0,'transparent');
-    mist.addColorStop(1,'rgba(255,210,210,'+value('atmosphere')/100+')');
-    rect(mist,-200,-60,860,360);
-    for(let i=-6;i<37;i++){
-      const base=137+25*Math.sin(i*.46)+Math.abs(i*17%28);
-      rect('#352e62',i*16-3,base+48,6,180);
-      ctx.fillStyle='#352e62';
-      for(let j=0;j<3;j++){
-        const w=12+j*6, top=base+j*18;
-        ctx.beginPath();
-        ctx.moveTo(i*16,top);
-        ctx.lineTo(i*16-w,top+37);
-        ctx.lineTo(i*16+w,top+37);
-        ctx.fill();
-      }
-    }
-    rect('#101221',-200,285,860,600);
-    for(const [left,top,width] of platforms){
-      const start=left||-150, size=width+150;
-      rect('#101221',start,top,size,400);
-      rect('#71e3ba',start,top,size,5);
-      for(let i=0;i<size-5;i+=6){
-        rect('#305364',start+i,top+5,6,4+i*7%13);
-        rect('#302950',start+i,top+24+i*19%49,4,4);
-      }
-    }
-    rect('#fff',390,110,3,60);
-    for(let i=0;i<24;i++) rect('#ff685f',393,110+i,21+Math.abs(i-12),1);
-    for(let i=0;i<3;i++){
-      const cx=228+i*27, cy=84+i*i*5;
-      ctx.fillStyle='#ffca45';
-      ctx.beginPath();
-      ctx.ellipse(cx,cy,5,8,0,0,Math.PI*2);
-      ctx.fill();
-      ctx.strokeStyle='#fff6ba';
-      ctx.lineWidth=2;
-      ctx.stroke();
-    }
-  }
-  function paint(){
-    const scale=Math.min(canvas.width/460,canvas.height/300);
-    const shake=value('trauma-shake')*impact*5;
-    const offset=Math.min(canvas.height*.56,canvas.height-125*devicePixelRatio);
-    const pan=Math.max(x-448,Math.min(x-12,camera));
-    ctx.setTransform(scale,0,0,scale,canvas.width/2-(230+pan+shake*Math.sin(impact*160))*scale,offset-175*scale);
-    landscape();
-    ctx.translate(x,y);
-    const squash=value('squash-stretch')*impact/20;
-    ctx.scale(1+squash,1-squash);
-    const border=value('outline');
-    if(border) rect('#17112e',-13-border,-22-border,26+border*2,22+border*2);
-    const mint=freeze>0?'white':'#67efc3';
-    rect(mint,-13,-22,26,18);
-    for(const dx of [-10,5]){
-      rect(mint,dx,-27,5,6);
-      rect(mint,dx,-4,5,4);
-    }
-    rect('#101221',-9,-18,18,9);
-    rect('white',-5,-16,3,4);
-    rect('white',3,-16,3,4);
-  }
   new ResizeObserver(()=>{
     canvas.width=Math.round(canvas.clientWidth*devicePixelRatio);
     canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
-    if(canvas.width&&canvas.height&&game.classList.contains('platform'))course?paintCourse():paint();
+    if(canvas.width&&canvas.height&&course)paintCourse();
   }).observe(canvas);
   let last=0,remaining=0;
   function frame(now){
     if(previous!==undefined&&now-previous>1100)idle();
     const dt=Math.min(.05,(now-last)/1000);
-    if(!mounted&&!document.hidden&&!document.querySelector('dialog[open]')){
+    if(!mounted&&!document.hidden&&!document.querySelector('dialog:modal')){
       if(scenes.has(current)){
         const run=runs.get(current);
         if(!paused){run.t+=dt;run.age+=dt}
@@ -12366,12 +12318,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
           if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
         }
         if(!paused)remaining+=dt;
-        while(remaining>=1/120){if(course)stepCourse();else step(1/120);remaining-=1/120}
+        while(remaining>=1/120){stepCourse();remaining-=1/120}
         if(course){
           const physics=performance.now()-begin;
           paintCourse();
           if(!paused&&!replay&&!compare)metrics(world,enabled,now,begin,physics);
-        }else paint();
+        }
       }
       if(!paused)rendered(now);
     }
@@ -12379,14 +12331,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     requestAnimationFrame(frame);
   }
   function route(){
-    clearKeys();
     if(dialog.open)dialog.close();
     document.body.classList.add('playing');
     $('playground').hidden=false;
     library();
-    if(state.genres.includes('Platformer'))launchCourse();
-    else if(course||!current&&!mounted)activate([...state.bundle].at(-1));
-    else $('resumeCourse').hidden=true;
+    if(!course){configure();launchCourse()}
+    else focusGame();
     const hash=location.hash.slice(1),id=new URLSearchParams(hash).get('card')||hash;
     if(cards.has(id))inspect(cards.get(id));
   }

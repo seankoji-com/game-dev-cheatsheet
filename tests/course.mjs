@@ -4,9 +4,11 @@ import {Script} from 'node:vm';
 
 const url=new URL('../index.html',import.meta.url);
 const html=readFileSync(url,'utf8');
-const physics=html.slice(html.indexOf('  const extraGroups='),html.indexOf('  let course=false'));
+const physics=html.slice(html.indexOf('const CARDS ='),html.indexOf('const DemoManager ='))+
+  html.slice(html.indexOf('const cards = new Map(CARDS'),html.indexOf('const tuningKey ='))+
+  html.slice(html.indexOf('  const extraGroups='),html.indexOf('  let course=false'));
 const {spawn,advance,courseIds,terrain,recordTick,comparison,compareTick}=new Script(physics+
-  '({spawn,advance,courseIds,terrain,recordTick,comparison,compareTick})').runInNewContext({structuredClone});
+  '({spawn,advance,courseIds,terrain,recordTick,comparison,compareTick})').runInNewContext({structuredClone,URLSearchParams});
 const stack=new Set(courseIds);
 const {genrePicks,universal}=new Script(html.slice(html.indexOf('const genrePicks ='),html.indexOf('function setGenres('))+
   '({genrePicks,universal})').runInNewContext();
@@ -24,14 +26,14 @@ const run=(s,n,key={},off='')=>{
 function route(baseline){
   const hops=baseline?[296,390,702,830,1174,1462,1710,2060,2412,2812,3068,3292,3532,
     4452,4637,4779,4940,5131,5377,5761,6401,6537,6689,6953,7089]:
-    [307,402,717,848,1195,1483,1734,2087,2222,2296,2408,2814,3073,3297,3540,
-      4460,4647,4794,4956,5152,5400,5787,6460,6513,6879,7387,7518,7654];
-  const durations=new Map([[hops[0],2],[2222,62],[2296,1],[6460,43],[6513,49]]);
+    [307,402,717,848,1195,1483,1734,2087,2253,2322,2468,2874,3133,3357,3600,
+      4520,4707,4854,5016,5212,5460,5847,6520,6573,6939,7447,7578,7714];
+  const durations=new Map([[hops[0],2],[2253,62],[2322,1],[6520,43],[6573,49]]);
   const moves=[[0,'ArrowRight',true]];
   for(const t of hops)moves.push([t,'Space',true],[t+(durations.get(t)||95),'Space',false]);
-  if(!baseline)moves.push([6326,'ArrowRight',false],[6326,'ArrowLeft',true],
-    [6591,'ArrowLeft',false],[6591,'ArrowRight',true]);
-  moves.push([baseline?7313:7881,'ArrowRight',false]);
+  if(!baseline)moves.push([6386,'ArrowRight',false],[6386,'ArrowLeft',true],
+    [6651,'ArrowLeft',false],[6651,'ArrowRight',true]);
+  moves.push([baseline?7313:7965,'ArrowRight',false]);
   return moves.sort((a,b)=>a[0]-b[0]);
 }
 const s=spawn(),tape=[],events=new Set();
@@ -43,7 +45,7 @@ for(const [until,code,down] of route(false)){
     held.delete('press');
     recordTick(tape,s,key,stack);
     events.add(s.event);
-    if(++time===2296){
+    if(++time===2322){
       assert.ok(s.hang>=0);
       assert.ok(s.carry>0);
       const dropped=run(structuredClone(s),1,{down:true});
@@ -135,14 +137,16 @@ async function traverse(touch,baseline){
       await page.screenshot({path:process.env.COURSE_SHOTS+'/'+name+viewport.width+'.png'});
   };
   await page.goto(url.href);
-  await click('#launchCourse');
-  await page.waitForFunction(()=>document.querySelector('#game.course'),null,{polling:20});
+  assert.equal(await page.inputValue('#genreChoice'),'Platformer');
+  assert.equal(await page.locator('#game.course').count(),1);
   const bundle=()=>page.evaluate(()=>localStorage.getItem('unity-cheatsheet.bundle.v1'));
   const saved=await bundle();
   assert.equal(saved,'["coyote-buffer"]');
-  const defaults=await page.locator('[data-effect][aria-pressed=true]').evaluateAll(bs=>bs.map(b=>b.dataset.effect));
-  assert.equal(defaults.length,44);
-  for(const id of universal)if(stack.has(id))assert.ok(defaults.includes(id),id);
+  assert.equal(await page.locator('[data-effect]:not([aria-pressed=false])').count(),0);
+  assert.equal(await page.locator('#rack .current').count(),0);
+  if(!baseline)await page.evaluate(()=>{
+    for(const b of document.querySelectorAll('[data-effect]'))b.click();
+  });
   assert.ok(await page.locator('[data-skill=shader-cache]').textContent().then(t=>t.includes('Separate lab')));
   await ticks(1);
   const layout=await page.evaluate(()=>{
@@ -158,12 +162,17 @@ async function traverse(touch,baseline){
   });
   assert.deepEqual(layout,{chipFits:true,aligned:true,roof:true});
   await screen('start');
-  for(const id of ['debug-overlay','remap','outline','dynamic-camera']){
-    assert.equal(await page.locator('#withoutSkill option[value="'+id+'"]').count(),0);
-    await click('[data-effect="'+id+'"]');
-    assert.equal(await page.inputValue('#withoutSkill'),'coyote-buffer');
-    await click('[data-effect="'+id+'"]');
-  }
+  assert.equal(await page.locator('[data-effect]:not([aria-pressed=false])').count(),baseline?0:stack.size);
+  const shortcut=async unlocked=>{
+    assert.equal(await page.textContent('[data-effect=shortcut]'),unlocked?'On':'Locked');
+    assert.equal(await page.getAttribute('[data-skill=shortcut]','aria-pressed'),unlocked?'true':'mixed');
+  };
+  if(!baseline)await shortcut(false);
+  const retry=async()=>{
+    await click('#fieldButton');
+    await click('[data-tab=Pack]');
+    await page.getByRole('button',{name:'Retry',exact:true}).click();
+  };
   if(!touch&&!baseline){
     for(const [held,other] of [['ArrowRight','d'],['d','ArrowRight']]){
       await page.keyboard.down(held);
@@ -175,11 +184,6 @@ async function traverse(touch,baseline){
       assert.match(await note(),/2\/30 coins/);
       await click('#restart');
     }
-  }
-  if(baseline)await click('#allSkills');
-  else {
-    await click('#fullStack');
-    assert.equal(await page.locator('[data-effect][aria-pressed=true]').count(),stack.size);
   }
   const client=await page.context().newCDPSession(page),points=new Map();
   async function input(key,down){
@@ -193,29 +197,38 @@ async function traverse(touch,baseline){
   let t=0;
   const seen=new Set();
   for(const [end,key,down] of route(baseline)){
+    if(!baseline&&end===6520){
+      // The runner coasts into the boots just after reversing direction.
+      await ticks(6391-t);t=6391;await shortcut(false);
+      await ticks(1);t++;await shortcut(true);
+    }
     await ticks(end-t);t=end;
     const room=(await page.textContent('#sceneName')).split(' · ').at(-1);
     seen.add(room);
-    if(end===2284)assert.match(await note(),/75 ms past edge/);
-    if(end===2296){
+    if(end===2315)assert.match(await note(),/75 ms past edge/);
+    if(end===2322){
       assert.match(await note(),/climb/);
       await screen('ledge');
     }
-    if(end===2408){
+    if(end===2468){
       await input('ArrowRight',false);
       await click('[data-effect=coyote-buffer]');
       assert.equal(await page.getAttribute('[data-effect=coyote-buffer]','aria-pressed'),'false');
       assert.equal(await bundle(),saved);
-      await click('#replayRun');
+      await click('[data-effect=coyote-buffer] + .details');
+      await click('[data-omit=coyote-buffer]');
+      assert.equal(await page.textContent('[data-effect=coyote-buffer]'),'Excluded');
+      assert.match(await page.textContent('[data-chip=coyote-buffer] span'),/^Excluded/);
       await ticks(1100);
       assert.match(await note(),/Gold ghost.*Late jump.*Missed ledge/);
       await screen('replay');
-      await click('#replayRun');
+      await page.locator('#compareGame').press('Enter');
+      assert.equal(await page.textContent('[data-effect=coyote-buffer]'),'Off');
       await click('[data-effect=coyote-buffer]');
       await input('ArrowRight',true);
     }
-    if(end===4956)await screen('ravine');
-    if(end===6591)assert.match(await note(),/Bridge open/);
+    if(end===5016)await screen('ravine');
+    if(end===6668)assert.match(await note(),/Bridge open/);
     await input(key,down);
   }
   assert.deepEqual([...seen],['Rooftops','Mill','Ravine','Shortcut home']);
@@ -224,21 +237,24 @@ async function traverse(touch,baseline){
   assert.equal(await bundle(),saved);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await screen('home');
-  console.log(touch?'Touch':'Keyboard',baseline?'all off':stack.size+' effects',await note());
+  console.log(touch?'Touch':'Keyboard',baseline?'all off':stack.size+' selected, replay exclusion and boots unlock verified',await note());
   if(!baseline){
-    await click('#retryCourse');
+    await retry();
     await ticks(1);
     assert.match(await note(),/Home!/);
     await click('[data-skill=shortcut]');
-    await click('#trySkill');
     assert.equal(await bundle(),saved);
     assert.match(await note(),/Home!/);
     await click('[data-skill=shortcut]');
-    await click('#soloLab');
-    assert.equal(await page.getAttribute('#game','data-current'),'shortcut');
+    assert.equal(await page.getAttribute('#game','data-current'),'');
+    assert.equal(await page.textContent('#bundleCount'),'2');
+    await click('[data-skill=local-gravity]');
+    await click('#trySkill');
+    assert.equal(await page.getAttribute('#game','data-current'),'local-gravity');
     await click('#resumeCourse');
     assert.match(await note(),/Home!/);
     await click('#restart');
+    await shortcut(false);
     await input('ArrowRight',true);
     await ticks(307);
     await input('Space',true);
@@ -247,7 +263,7 @@ async function traverse(touch,baseline){
     await ticks(178);
     await input('ArrowRight',false);
     assert.match(await note(),/Back at the flag/);
-    await click('#retryCourse');
+    await retry();
     await ticks(1);
     assert.match(await note(),/Back at the flag/);
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 150 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore 163 Unity concepts with interactive game demos and copyable C# prompts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -45,7 +45,22 @@ canvas { display:block; width:100%; height:auto }
 .demo-controls { padding-top:12px; gap:7px }
 .demo-controls button { font-size:13px; padding:8px 11px; min-height:38px }
 #pause { margin-left:auto }
-.tools { margin:36px 0 20px }
+#picker { margin-top:24px }
+#picker h2 { font-size:19px; margin-right:auto; letter-spacing:-.5px }
+#picker .actions { gap:7px }
+#moreGenres { color:var(--mint); background:none; border-color:transparent; padding-inline:4px }
+#genreTiles:not(:empty) { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:10px }
+#genreTiles button { padding:0 0 7px; overflow:hidden }
+#genreTiles canvas { width:100%; display:block; image-rendering:pixelated; margin-bottom:6px }
+#genreChips:not(:empty) { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px }
+#genreChips button { border-radius:24px }
+[data-genre][aria-pressed=true]::after { content:" ✓" }
+.universal { display:inline-block; margin-left:9px; color:#dbcaff; background:#332b50; border:1px solid #65558e; padding:0 6px; border-radius:5px; font-size:10px; letter-spacing:.8px }
+@media(max-width:760px) {
+  #genreTiles:not(:empty) { grid-template-columns:repeat(3,1fr); gap:6px }
+  #genreTiles button { font-size:13px }
+}
+.tools { margin:24px 0 20px }
 .tools h2 { margin-right:auto; letter-spacing:-.7px }
 #search { width:clamp(210px,25vw,360px) }
 input::placeholder { color:var(--muted) }
@@ -146,7 +161,7 @@ article { scroll-margin-top:12px }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Explore 150 concepts and 27 demos. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle, or for all 150 cards if it’s empty.</p>
+    <p>Explore 163 concepts and 30 demos. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -155,9 +170,19 @@ article { scroll-margin-top:12px }
   <p id="tip"></p>
   <div id="stage"></div>
 </dialog>
+<section id="picker" aria-labelledby="genreTitle">
+  <div class="actions">
+    <h2 id="genreTitle">What are you making?</h2>
+
+    <button id="moreGenres" aria-controls="genreTiles genreChips">More genres +</button>
+    <button id="allGenres">All genres</button>
+  </div>
+  <div id="genreTiles"></div>
+  <div id="genreChips"></div>
+</section>
 <div class="tools">
   <h2>Concepts <span id="count" aria-live="polite"></span></h2>
-  <input type="search" id="search" aria-label="Search concepts and prompts" placeholder="Search concepts, APIs, prompts…">
+  <input type="search" id="search" aria-label="Search symptoms, concepts and prompts" placeholder="Try “grass sparkles when moving”">
   <select id="category" aria-label="Category"></select>
   <select id="timing" aria-label="When to implement"><option value="">All stages</option><option value="early">Build early</option><option value="polish">Polish</option></select>
   <select id="recipe" aria-label="Recipe">
@@ -455,9 +480,9 @@ article { scroll-margin-top:12px }
         keywords: "direct light indirect bounce HDRI environment illumination sky",
         demoId: 'fill-light',
         when: "shadowed faces lose their colour and shape.",
-        idea: "Direct light comes from the source. Bounce picks up colour from nearby surfaces. A high dynamic range environment image (HDRI) can light a scene from many directions. Skip extra fill if the shadows already read clearly.",
+        idea: "Direct light comes from the source. Bounce picks up colour from nearby surfaces. A high dynamic range environment image (HDRI) can light a scene from many directions. Baked global illumination (GI) stores indirect light ahead of time. Real-time GI can respond to changes. Multiple bounces can carry colour from a red wall onto a pale ceiling.",
         test: "Isolate each contribution, then combine them. Can you see the shaded side without losing the main light direction?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare direct light, indirect bounce and HDRI environment light separately in the current scene. Preserve intentional shadows and explain which contributions can be baked or reused."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare direct light, indirect bounce and HDRI environment light separately in the current scene. Compare baked and supported real-time GI. Check colour bleeding after multiple bounces and flag light leaking through walls."
       },
       {
         id: 'transmission',
@@ -467,9 +492,9 @@ article { scroll-margin-top:12px }
         keywords: "translucency transmission subsurface scattering backlight thickness",
         demoId: 'transmission',
         when: "a thin or translucent surface looks solid when lit from behind.",
-        idea: "Transmission lets light through. Subsurface scattering spreads light inside the material before it exits. Thin parts often glow more. Skip this for opaque materials or where the effect is too small to see.",
+        idea: "Transmission lets light through. Subsurface scattering (SSS) spreads light inside the material before it exits, softening the boundary between light and shade. Thin parts often glow more under backlighting. Skip this for opaque materials or where the effect is too small to see.",
         test: "Move the light behind the sample. Compare its thin edges with the thick centre, then toggle scattering.",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check whether any existing material benefits from transmission or subsurface scattering. Compare front and back lighting, account for thickness and offer a cheaper approximation if appropriate."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check whether any existing material benefits from transmission or subsurface scattering. Isolate each effect under front and back lighting, check the thickness map and offer a cheaper approximation if appropriate."
       },
       {
         id: 'atmosphere',
@@ -479,9 +504,9 @@ article { scroll-margin-top:12px }
         keywords: "depth fog volumetric light scattering haze",
         demoId: 'atmosphere',
         when: "distant scenery competes with the foreground.",
-        idea: "Depth fog blends distant shapes towards the air colour. Volumetric scattering makes light visible in the air. Skip costly shafts if depth fog alone separates the layers.",
+        idea: "Depth fog blends distant shapes towards the air colour. Volumetric scattering makes light visible in the air. A gap in a shutter can form a light shaft when the slats shadow the haze. Skip costly shafts if depth fog alone separates the layers.",
         test: "Increase fog, then scattering. Can you separate the ridges and still see the nearest path?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare depth fog with volumetric scattering at the distances used in my scene. Tune them independently, preserve important cues and measure whether the extra lighting pass is worthwhile."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare depth fog with volumetric scattering at the distances used in my scene. Move an occluder across a light shaft, check for lingering trails, preserve important cues and measure whether the extra lighting pass is worthwhile."
       },
       {
         id: 'highlights',
@@ -516,22 +541,22 @@ article { scroll-margin-top:12px }
         when: "metal, leather and stone all look like shiny plastic.",
         timing: 'polish',
         blurb: 'Break up plastic-looking surfaces with wear, dirt and scratches.',
-        idea: "Physically based rendering (PBR) describes how a surface reflects light. Base colour and metalness set its response. Roughness spreads highlights. In Unity, higher smoothness means lower roughness. Local wear can polish an edge or dull a finish. Skip scratches that disappear in play.",
+        idea: "Physically based rendering (PBR) describes how a surface reflects light. Base colour and metalness set its response. Roughness spreads highlights. In Unity, higher smoothness means lower roughness. Local wear can polish an edge or dull a finish. If tiny highlights sparkle as you move, specular anti-aliasing can broaden them by increasing roughness where normals vary.",
         test: "Compare the same surface under moving light. Can you see where it gets handled without losing its original character?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Review base colour, metalness and roughness on an existing material. Add adjustable weathering only where use would leave it, such as worn edges or surface imperfections. Check the smoothness convention used by my shader."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Review base colour, metalness and roughness on an existing material. Add adjustable weathering only where use would leave it, such as worn edges or surface imperfections. Check the smoothness convention used by my shader. Compare local roughness variation with and without supported specular AA during a slow pan."
       },
       {
         id: 'surface-depth',
         category: 'Visuals & Camera',
-        keywords: "PBR height maps normal maps parallax occlusion mapping POM geometry",
+        keywords: "PBR height maps normal maps parallax occlusion mapping POM geometry micro-shadowing self-shadowing",
         title: 'Surface depth',
         when: 'a textured surface looks convincing head-on but flat from an angle.',
         timing: 'polish',
         demoId: 'depth',
         blurb: 'Give surface details a sense of depth as the camera moves.',
-        idea: 'A normal map tilts the direction used to shade each pixel. A height map records raised and recessed areas. Parallax occlusion mapping uses those heights to hide the mortar behind the bricks in this demo. Use geometry when the outside edge needs to change.',
-        test: 'Move past the surface at a shallow angle. Do raised details hide recessed ones without shimmering? Compare GPU frame time with normal mapping alone on your target device.',
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare normal mapping and parallax occlusion mapping on an existing surface with matched lighting and camera motion. Keep available maps aligned, explain when the outline needs geometry and check GPU cost against the simplest version."
+        idea: 'A normal map tilts the direction used to shade each pixel. In this demo, parallax occlusion mapping uses a height map to hide mortar behind bricks as the camera moves. Micro-shadowing dims direct light in tiny crevices. For directional self-shadowing, trace the height map towards the light to see which ridges block it. Use geometry when the outline needs to change.',
+        test: 'Move past the surface at a shallow angle. Do raised details hide recessed ones without shimmering? Then hold still and swing a light across the ridges. Do the shadows switch sides without turning the grooves black?',
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare normal mapping and parallax occlusion mapping on an existing surface with matched lighting and camera motion. Keep maps aligned and flag outlines that need geometry. Test micro-shadowing and height-based self-shadowing separately under a moving light. Check for double darkening with baked occlusion and compare GPU frame time against normal mapping alone."
       },
       {
         id: 'baked-ao-hdr',
@@ -542,9 +567,9 @@ article { scroll-margin-top:12px }
         when: "objects look like they’re floating just above the floor.",
         timing: 'early',
         blurb: 'Anchor props to the ground without rendering every shadow in real time.',
-        idea: "Ambient occlusion (AO) darkens creases that receive less ambient light. Contact shadows show where an object blocks a light near another surface. Skip extra darkening where baked lighting already shows the contact.",
+        idea: "Ambient occlusion (AO) darkens creases that receive less ambient light. Contact shadows show where an object blocks a light near another surface. Baked AO stays fixed. Screen space AO (SSAO) follows visible geometry but misses off-screen blockers. Skylight occlusion reduces the sky contribution under cover.",
         test: "Place a box on the floor, then lift it slightly. Can you tell when it leaves the ground?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Inspect existing lighting and compare ambient occlusion with contact shadows for grounding objects. Check moving and stationary objects and avoid darkening baked shadows twice."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Inspect existing lighting and compare ambient occlusion with contact shadows for grounding objects. Compare baked AO and SSAO as a blocker leaves the frame. Check skylight occlusion under cover and avoid darkening baked shadows twice."
       },
       {
         id: 'physics-reactivity',
@@ -601,6 +626,111 @@ article { scroll-margin-top:12px }
         prompt: "Compare texel density across selected meshes in my Unity project using surface area, UV coverage and texture resolution. Flag outliers against a configurable target and account for intentional differences in viewing distance."
       },
 
+      {
+        id: 'anti-tiling',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: 'Break up repeating textures',
+        keywords: 'texture anti-tiling anti tiling stochastic texture sampling terrain',
+        when: 'the same crack or stain repeats in a grid across the ground.',
+        idea: 'A seamless tile can still have a giveaway mark. Try broad patches of colour variation first. If the mark still repeats, blend samples from different parts of the tile. Choose the offsets by location so the pattern stays put as the camera moves.',
+        test: 'Look down from above and count identical marks in a row. Walk across the joins at ground level. Check for seams, sliding detail and blurred highlights.',
+        prompt: 'Inspect my Unity assets, art direction, gameplay camera, render pipeline and performance budget. Compare a repeating material with and without a broad variation mask. If needed, try stochastic sampling with stable offsets and matching blend weights across colour, normal and smoothness maps. Check whether the shader expects roughness instead of smoothness. Check repetition from above and seams in motion. Compare GPU time on target hardware.'
+      },
+      {
+        id: 'procedural-materials',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: 'Procedural materials',
+        keywords: 'procedural textures noise masks shader graph threshold',
+        when: 'you want to vary where moss grows without painting each prop.',
+        idea: 'Generate smooth noise with maths and use it as a mask. Blend stone into moss where the noise rises above a threshold. Lower the threshold to grow larger patches. Fine noise can shimmer in the distance, and evaluating it for every pixel costs GPU time.',
+        test: 'Lower the threshold. Do the same patches grow? Move the prop, then back away. Check that the pattern sticks to the prop and fades without sparkling.',
+        prompt: 'Inspect my Unity assets, art direction, gameplay camera, render pipeline and performance budget. Blend two suitable finishes on one prop with object-space procedural noise. Expose scale and threshold, soften the transition and fade fine detail with distance. Check moving props for sliding patterns and distant shimmer. Compare GPU time and texture memory with a baked mask.'
+      },
+
+      {
+        id: 'reflections',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        demoId: 'reflections',
+        title: "Reflections",
+        keywords: "reflection probes planar reflections SSR screen space",
+        when: "a moving character vanishes from a puddle when the camera turns.",
+        idea: "A probe stores a view from one point. A baked probe misses moving objects. A planar reflection renders a mirrored view for a flat surface. Screen space reflections (SSR) reuse visible pixels, so a reflection can disappear when its source leaves the screen.",
+        demoTip: "Raise the light past the top edge. Which view keeps its reflection? Which shows only the skyline throughout?",
+        test: "Move a bright object out of the camera view while its reflection should remain visible. Compare where the reflection fades or disappears with each supported method.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baked probe, planar reflection and SSR where supported on one reflective surface. Move a bright object out of frame, inspect edge loss and measure GPU time. Keep a probe fallback."
+      },
+      {
+        id: 'shadow-quality',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        demoId: 'shadow-quality',
+        title: "Shadow quality",
+        keywords: "bias shadow acne peter panning cascades softness",
+        when: "striped shadows crawl across a floor or hover under a prop.",
+        idea: "Too little shadow bias lets a surface shadow itself in stripes called acne. Too much pulls the shadow away. Cascades divide the camera range so nearby shadows can use finer detail. Soft filtering blurs edges but cannot close a gap.",
+        test: "Slide bias from low to high. Find the range where the stripes disappear and the shadow still touches the base. Try softer edges.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Sweep shadow bias on a grounded prop and a slope. Check acne and detachment before tuning softness. For directional shadows, walk through cascade boundaries and compare resolution, distance and GPU time."
+      },
+      {
+        id: 'anti-aliasing',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        demoId: 'anti-aliasing',
+        title: "Anti-aliasing",
+        keywords: "AA FXAA MSAA SMAA TAA ghosting jaggies",
+        when: "diagonal edges look like stairs or a moving object leaves a ghost.",
+        idea: "MSAA samples polygon coverage within a pixel. FXAA smooths contrast edges in the finished image and can soften detail. SMAA recognises edge patterns to guide blending. TAA combines frames, which can leave trails when old pixels no longer match.",
+        demoTip: "Move the diagonal rail. Compare the stair steps with a smoothed edge. Toggle stale history and look behind the rail.",
+        test: "Pan across thin diagonal edges, then stop. Compare jagged edges, text clarity and trails behind moving objects at the same output resolution.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare available FXAA, MSAA, SMAA and TAA modes at matching resolution. Pan past thin geometry and text, then stop. Check edge crawl, blur and ghosting alongside GPU time."
+      },
+      {
+        id: 'environment-light',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: "Environmental lighting",
+        keywords: "HDRI IBL image-based lighting light probes",
+        when: "a moving character stays bright when it enters a dark room.",
+        idea: "An HDRI records a wide range of brightness around a scene. Image-based lighting (IBL) uses that environment to light materials. Light probes can carry local baked indirect light onto moving characters.",
+        test: "Walk through a doorway. Does the shaded side change colour gradually without picking up light through a wall?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a neutral sky with an HDRI at fixed exposure. Inspect light probe coverage on both sides of a doorway and check a moving character for light leaks."
+      },
+      {
+        id: 'light-shaping',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: "Shaping light",
+        keywords: "cookies gobos colour temperature IES photometric profile",
+        when: "a lamp casts a plain circle instead of a recognisable pattern.",
+        idea: "A cookie projects a mask like a theatrical gobo. Colour temperature changes the tint. An IES profile describes how strongly a real fixture emits light in each direction.",
+        test: "Aim a lamp at a blank wall. Rotate the pattern, then change the tint. Can you still read the edge of the beam?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Try a cookie on one existing light. Compare its beam with a supported IES profile if available. Tune colour temperature at fixed exposure and verify the fallback without a profile."
+      },
+      {
+        id: 'temporal-stability',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: "Temporal stability",
+        keywords: "motion vectors reprojection temporal shimmer ghosting",
+        when: "grass sparkles in motion or a character leaves a faint outline.",
+        idea: "Reprojection uses motion vectors to find where a pixel came from last frame. A swaying blade needs its own motion. Newly uncovered ground has no useful history, so borrowing old grass pixels leaves a trail.",
+        test: "Pan across moving foliage, stop, then cut to a new view. Watch the gaps between leaves for trails and flashes.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Inspect motion vectors for camera movement, animated meshes and vertex wind. Compare temporal effects on and off. Check history rejection on newly visible pixels and reset history on camera cuts where supported."
+      },
+      {
+        id: 'ray-tracing',
+        category: 'Visuals & Camera',
+        timing: 'polish',
+        title: "Ray tracing and denoising",
+        keywords: "DXR noise rays samples denoiser",
+        when: "a reflection needs objects outside the camera view and the surface is curved.",
+        idea: "A ray can hit geometry outside the frame. A small sample count can leave grain. A denoiser combines nearby samples or previous frames, which can erase fine detail or leave trails.",
+        test: "Move a bright object behind the camera. Watch its reflection, then stop and check how long grain or trails persist.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check hardware and pipeline support first. Compare one ray-traced effect with a raster fallback. Vary sample count and denoising separately. Measure GPU time and memory and test unsupported devices with the fallback."
+      },
       // ---------------- CATEGORY 2: Game Feel & Combat ----------------
       {
         id: 'hitstop-flash',
@@ -698,14 +828,14 @@ article { scroll-margin-top:12px }
       {
         id: 'animation-windows',
         category: 'Game Feel & Combat',
-        keywords: "Animation sync and cancel windows, i-frames",
+        keywords: "Animation sync and cancel windows, input buffering, i-frames",
         title: "When a swing connects",
         when: "a sword deals damage before it reaches the target.",
         timing: "early",
         blurb: "Tie damage and cancels to the pose.",
-        idea: "Mark the part of a swing that can hit. Give dodges and follow-up attacks their own windows so they stay in sync when the clip speeds up.",
-        test: "Double playback speed and interrupt a swing. Can the abandoned swing still hurt anyone?",
-        prompt: "Drive combat timing in my Unity game from the existing animation and action states. Align active hit windows with visible motion, handle skipped thresholds and clear windows on interruption. Respect the intended number of hits per target."
+        idea: "Mark the part of a swing that can hit. An animation cancellation window lets a dodge interrupt recovery without skipping the committed part of the strike. A short input buffer can hold an early follow-up press until its window opens.",
+        test: "Dodge just before, inside and after the cancel window at normal and double speed. Can an abandoned swing still hurt anyone?",
+        prompt: "Drive combat timing in my Unity game from the existing animation and action states. Align active hit windows with visible motion, handle skipped thresholds and clear windows on interruption. Define separate dodge and follow-up cancel windows. Check whether early inputs should queue until a window opens. Test both boundaries at double speed and respect the intended number of hits per target."
       },
       {
         id: 'anticipation',
@@ -929,9 +1059,9 @@ article { scroll-margin-top:12px }
         when: "dialogue gets lost in combat or sounds travel through closed doors.",
         timing: 'polish',
         blurb: 'Keep important cues audible in a crowded scene.',
-        idea: "A closed door should muffle footsteps behind it. When someone speaks, lowering the music a touch can make the line easier to hear.",
+        idea: "A distant machine can give an empty room a sense of life. A closed door should muffle it. When someone speaks, lowering the music a touch can make the line easier to hear.",
         test: "Start a conversation next to a loud machine. Can you follow every word?",
-        prompt: "Keep important sounds audible in my Unity game. Identify which cues compete in a busy scene and use the existing mix to prioritise them. Adjust masking, occlusion or voice limits where needed and check that transitions sound natural."
+        prompt: "Keep important sounds audible in my Unity game. Check whether ambient sound gives quiet areas a sense of place. Identify which cues compete in a busy scene and use the existing mix to prioritise them. Adjust masking, occlusion or voice limits where needed and check that transitions sound natural."
       },
 
       // ---------------- CATEGORY 5: Progression & Pacing ----------------
@@ -996,9 +1126,9 @@ article { scroll-margin-top:12px }
         when: "one group breezes through a fight while another gets stuck.",
         timing: 'early',
         blurb: 'Adapt pressure to the player’s recent performance.',
-        idea: "A game can give a struggling team a breather or send a fresh challenge when they’re cruising. Make changes gradually so the rules still feel fair.",
-        test: "Repeat a tough encounter after several losses. Is there more breathing room without an obvious jump in difficulty?",
-        prompt: "Help me tune adaptive difficulty in my Unity game. Identify existing signals that a player is struggling or coasting. Adjust one existing difficulty setting within configurable limits and test that it changes gradually and returns to baseline."
+        idea: "An AI director can build pressure with more frequent encounters, then allow a recovery period after a tough fight. Use recent damage and available resources to decide when to ease off.",
+        test: "Repeat a fight after several losses. Track encounter spacing through a pressure peak, a breather and a return to normal.",
+        prompt: "Help me tune adaptive difficulty in my Unity game. Identify existing signals that a player is struggling or coasting. Use an AI director to adjust encounter spacing within limits. Add a minimum recovery period after peak pressure and log the gradual return to baseline."
       },
 
       // ---------------- CATEGORY 6: Unity Guardrails ----------------
@@ -1784,15 +1914,59 @@ article { scroll-margin-top:12px }
         test: "Stack the busiest effects. Compare GPU time at fixed resolution and inspect edges for clipping."
       },
       {
+        id: 'dynamic-resolution',
+        category: 'Performance & Rendering',
+        timing: 'early',
+        title: "Dynamic resolution and upscaling",
+        keywords: "render scale GPU bound reconstruction",
+        when: "the frame rate drops when effects fill the screen.",
+        idea: "Dynamic resolution changes how many pixels the scene renders. An upscaler reconstructs the output image. Fewer pixels help when shading limits the frame, but they do little for slow CPU work.",
+        test: "Replay an effects burst. Watch thin edges and UI text as the scale falls and recovers. Does the image pulse?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Confirm a GPU pixel bottleneck before testing dynamic resolution. Bound render scale, smooth recovery and compare a supported upscaler with fixed resolution. Log scale and GPU time and check native-resolution UI."
+      },
+      {
+        id: 'shader-cache',
+        category: 'Performance & Rendering',
+        timing: 'early',
+        title: "Shader compilation and caching",
+        keywords: "first use hitch shader variants warmup PSO pipeline state cache",
+        when: "the first shot freezes the game but later shots run smoothly.",
+        idea: "The first draw can trigger shader or pipeline state creation. Later draws may reuse cached work. Asset loading and spawning can cause similar stalls, so inspect the first slow frame before warming anything.",
+        test: "Compare the first and second shot in a cold run. Repeat after warmup and check whether the hitch moved to the loading screen.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Profile first use in a player build. Separate asset loading and instantiation from shader compilation and pipeline creation. Warm only confirmed variants with representative draw states. Compare cold and warm frame times, load time and memory."
+      },
+      {
+        id: 'rendering-paths',
+        category: 'Performance & Rendering',
+        timing: 'early',
+        title: "Rendering paths",
+        keywords: "Forward Forward+ deferred G-buffer clustered lighting",
+        when: "adding overlapping lights makes a busy room expensive.",
+        idea: "Forward shades objects with their lights. Forward+ groups lights by screen region and depth. Deferred stores material data in a G-buffer before lighting opaque pixels. That costs bandwidth and transparent objects often still use forward shading.",
+        test: "Cross the same room with few lights and then many. Check transparent props, shadow edges and frame time.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare supported Forward, Forward+ and deferred paths in a test configuration. Verify the active path and anti-aliasing mode. Match light coverage and resolution, then measure CPU time, GPU time and memory on target hardware."
+      },
+      {
+        id: 'texture-streaming',
+        category: 'Performance & Rendering',
+        timing: 'early',
+        title: 'Texture streaming and filtering',
+        keywords: 'mipmaps mip streaming anisotropic filtering pop-in VRAM',
+        when: 'a road looks blurry at a shallow angle or snaps into focus as you approach.',
+        idea: 'Mipmaps are smaller copies of a texture. Streaming loads the detail a view needs within a memory budget. A late load can cause a visible pop. If the road stays blurry at a shallow angle even after loading, try anisotropic filtering. It takes extra samples along the stretched footprint of a pixel.',
+        test: 'Pause at a low camera angle and compare the road markings with filtering off and on. Then drive the same route at speed with two streaming budgets. Watch for late detail and record texture memory.',
+        prompt: 'In my Unity project, inspect mipmaps and streaming support on a target device. At a fixed shallow view with the same mip levels resident, compare anisotropic filtering settings and GPU time. Hold filtering fixed and replay a fast approach with two mip streaming budgets from matching load states. Log requested and loaded mip levels, visible pop-in and texture memory.'
+      },
+      {
         id: "asset-budget",
         category: "Performance & Rendering",
         timing: "early",
         title: "Budget a scene by distance",
-        keywords: "mesh texture shader variants mipmaps VRAM",
+        keywords: "mesh texture shader variants mipmaps VRAM texture compression streaming budgets quality presets",
         when: "one new asset tips a scene over budget.",
-        idea: "A small distant prop rarely needs the same texture resolution or shader passes as a hero.",
-        prompt: "In my Unity project, measure visible triangles, resident texture bytes and shader pass cost by device tier. Set import limits from those captures and flag exceptions without bulk reimporting.",
-        test: "Inspect close and distant views on the lowest tier. Check detail and all three limits after a fresh build."
+        idea: "A small distant prop rarely needs the same texture resolution or shader passes as a hero. Choose a texture compression format the device supports. Give each quality preset a mip streaming budget and leave room for textures that stay loaded.",
+        prompt: "In my Unity project, measure visible triangles, resident texture bytes and shader pass cost by device tier. Compare supported texture compression formats for artefacts and memory. Set mip streaming budgets and import limits for each quality preset from those captures. Flag exceptions without bulk reimporting.",
+        test: "Replay the same approach in a fresh build on each tier. Inspect close-ups for compression blocks and distant props for pop-in. Check triangle counts, texture memory and GPU time against the preset limits."
       },
       {
         id: "unload",
@@ -2028,6 +2202,49 @@ article { scroll-margin-top:12px }
       }
     ];
 
+    // In each list the first group comes first in results. Shared picks appear once.
+    const genrePicks = {
+      Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through'],
+      Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through'],
+      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth'],
+      Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing'],
+      Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing'],
+      Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions'],
+      Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density'],
+      Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light'],
+      Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed'],
+      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density'],
+      Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light'],
+      Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing'],
+      Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration'],
+      Roguelike: ['seed retry bank death-recap enemy-intent', 'suspend ai-director loot-pity variable-ratio compare damage-preview oneshot-protection pickup-magnet last-enemy weak-point music-intensity'],
+      Sandbox: ['systemic-interactions physics-reactivity procedural-materials seed', 'saves undo surfaces scatter anti-tiling craft-storage quick-stack unstuck world-state break-props object-pooling visibility unload texture-streaming migration outline surface-depth texel-density environment-light'],
+      Fighting: ['animation-windows interrupt hit-confirmation practice tick-interest-rollback', 'retry hitstop-flash trauma-shake anticipation foot-sliding input-replay perfect-dodge rally momentum posture style trailing-hp blend root contacts follow-through perceived-latency']
+    };
+    const genres = Object.keys(genrePicks);
+    const universal = new Set('controls benchmark quality readable safe-settings buildup anti-aliasing pacing shapes feedback debug-overlay lifecycle-audit gc-allocations accessibility-toggles frame-budget overdraw dynamic-resolution shader-cache rendering-paths web-cache reconnect captions remap'.split(' '));
+    const genreKey = 'unity-cheatsheet.genres.v1';
+    function setGenres(params) {
+      const requested = params.getAll('genre');
+      state.genres = genres.filter(name=>requested.includes(name));
+    }
+    function genreParams() {
+      const params = new URLSearchParams();
+      for(const name of state.genres) params.append('genre',name);
+      return params;
+    }
+    function genreCards() {
+      if(!state.genres.length) return CARDS;
+      const priority = new Map();
+      for(const name of state.genres) {
+        genrePicks[name].forEach((group,rank)=>{
+          for(const id of group.split(' ')) priority.set(id,Math.min(rank,priority.get(id)??2));
+        });
+      }
+      return CARDS.filter(c=>priority.has(c.id)||universal.has(c.id))
+        .sort((a,b)=>(priority.get(a.id)??2)-(priority.get(b.id)??2));
+    }
+
     const bundleKey = 'unity-cheatsheet.bundle.v1';
     function loadBundle() {
       try {
@@ -2036,7 +2253,7 @@ article { scroll-margin-top:12px }
       } catch { /* Storage may be blocked or contain invalid JSON. */ }
       return new Set();
     }
-    const state = { bundle: loadBundle() };
+    const state = { bundle: loadBundle(), genres: [] };
     function saveBundle() {
       try {
         localStorage.setItem(bundleKey, JSON.stringify([...state.bundle]));
@@ -2057,19 +2274,20 @@ article { scroll-margin-top:12px }
       include('Budget','Budget: ');
       const has=(...ids)=>cards.some(c=>ids.includes(c.id));
       const category=name=>cards.some(c=>c.category===name);
-      if(category('Visuals & Camera') || has('benchmark','quality','frame-budget','visibility','submissions','overdraw','asset-budget','thermal'))
+      if(category('Visuals & Camera') || has('benchmark','quality','frame-budget','visibility','submissions','overdraw','texture-streaming','asset-budget','thermal','rendering-paths','dynamic-resolution','shader-cache'))
         include('Pipeline');
       if(category('Movement & Physics') || category('Game Feel & Combat') ||
           has('active-reload','perfect-dodge','bank','downed','benchmark','quality','input-replay','debug-overlay','safe-touch','reconnect','remap','retry','targeting','hold-confirm','ping','controls'))
         include('Input');
       if(category('Multiplayer & Netcode') || has('ping')) include('Netcode','Netcode: ');
-      if(category('Risk, reward & mastery') || category('Progression & Pacing') ||
+      if(state.genres.length) fields.push('Genre: '+(document.getElementById('ctxGenre')?.value.trim()||state.genres.join(' + ')));
+      else if(category('Risk, reward & mastery') || category('Progression & Pacing') ||
           category('Game Feel & Combat') || category('AI & simulation') || has('blend','remap')) include('Genre','Genre: ');
       return fields.length ? `[Unity Context: ${fields.join(' | ')} — C#]\n\n` : '';
     }
 
     function buildBundleText(assess=false) {
-      const cards = assess && !state.bundle.size ? CARDS : CARDS.filter(c => state.bundle.has(c.id));
+      const cards = assess && !state.bundle.size ? genreCards() : CARDS.filter(c => state.bundle.has(c.id));
       const header = getUnityContextHeader(cards);
       const scope = cards.length > 1 ? ' Keep changes minimal and avoid unrequested refactors.' : '';
       const brief = assess
@@ -2115,6 +2333,9 @@ article { scroll-margin-top:12px }
     ];
     // Range controls have a maximum and starting value. Other controls are switches.
     const studies = {
+      reflections: [['position','Light height',100,36]],
+      'shadow-quality': [['bias','Shadow bias',100,15],['soft','Soft edges']],
+      'anti-aliasing': [['motion','Rail position',100,50],['history','Stale history']],
       buildup: [['split','Before / after',100,28], ...layers.map(([key,title])=>[key,title])],
       bevel: [['angle','Light angle',180,52]],
       scatter: [['density','Density',100,75],['spacing','Minimum spacing',50,24],['random','Randomness',100,65]],
@@ -2206,6 +2427,55 @@ article { scroll-margin-top:12px }
         rect(split-1,0,2,240,'white'); oval(split,120,8,8,'white');
       } else if(id==='atmosphere'){
         coast({...v,base:true,shape:true,shadow:true});
+      } else if(id==='reflections'){
+        // The near light leaves the view before its reflection does.
+        for(const [i,name] of ['Baked probe','Planar','SSR'].entries()){
+          const x=i*160, source=40-v.position*.5, water=86, reflected=2*water-source;
+          c.save(); c.translate(x,0); c.beginPath(); c.rect(2,6,156,190); c.clip();
+          rect(0,0,160,water,gradient(0,water,'#303d72','#ed9578'));
+          rect(0,water,160,110,gradient(water,110,'#625680','#233454'));
+          for(let j=0;j<8;j++){
+            const h=10+noise(j)*24;
+            rect(j*21,water-h,19,h,dark);
+            rect(j*21,water,19,h,'#282746');
+          }
+          glow(80,source,24,'#ffb135'); oval(80,source,10,10,sun);
+          if(i===1 || (i===2 && source+10>6)){
+            glow(80,reflected,23,'#ffb135');
+            for(let k=-4;k<=4;k++) rect(69+Math.abs(k),reflected+k*3,22-2*Math.abs(k),2,sun);
+          }
+          c.restore(); caption(x+80,name);
+        }
+      } else if(id==='shadow-quality'){
+        rect(0,96,480,104,'#dcaf83');
+        const gap=Math.max(0,v.bias-55)*1.4;
+        c.save();
+        if(v.soft) c.filter='blur(6px)';
+        poly('#604966',232+gap,163,266+gap,148,421+gap,101,387+gap,116);
+        c.restore();
+        if(v.bias<35){
+          c.globalAlpha=(35-v.bias)/35;
+          for(let i=-60;i<480;i+=16) poly('#604966',i,198,i+5,198,i+85,98,i+80,98);
+          c.globalAlpha=1;
+        }
+        rect(160,53,72,110,'#ff9462');
+        poly(sun,160,53,194,38,266,38,232,53);
+        poly('#783e46',232,53,266,38,266,148,232,163);
+        caption(240,v.bias<35?'Shadow acne':gap?'Detached shadow':'Contact');
+      } else if(id==='anti-aliasing'){
+        for(const [i,name] of ['No AA','Smoothed','Temporal'].entries()){
+          const x=i*160, offset=v.motion*.48;
+          rect(x+2,12,156,184,'#354777');
+          // Enlarged pixels expose the edge coverage and old samples.
+          for(let row=0;row<22;row++) for(let col=0;col<19;col++){
+            const d=col-2-offset/8-row*.36;
+            const coverage=shift=>Math.max(0,Math.min(1,2-Math.abs(d+shift)));
+            const current=i===0?Math.round(coverage(0)):coverage(0);
+            c.globalAlpha=i===2 && v.history ? .65*current+.35*coverage(2) : current;
+            rect(x+4+col*8,16+row*8,8,8,sun);
+          }
+          c.globalAlpha=1; caption(x+80,name);
+        }
       } else if(id==='bevel'){
         const a=(v.angle-90)*Math.PI/180;
         const light=n=>Math.max(0,Math.cos(a-n));
@@ -4158,6 +4428,32 @@ article { scroll-margin-top:12px }
         case 'feedback':
           actor(45);panel(75,32,110,41);label('Heal   × 0',90,58,red,16);
           tag('No potions left',red);break;
+        case 'anti-tiling':
+          box(0,0,196,108,'#a76e54');
+          for(let row=0;row<4;row++) for(let col=0;col<6;col++){
+            const x=16+col*33, y=36+row*20;
+            box(x-15,y-9,31,18,'#e2ad76');
+            const offset=col<3?0:(row*7+col*11)%13-6;
+            dot(x+offset,y,5,'#91544a');
+            dot(x+offset+6,y-3,2,'#91544a');
+          }
+          box(97,26,2,82,ink);
+          tag('Repeat'); label('Vary',108,18,mint); break;
+        case 'procedural-materials':
+          box(0,0,196,108,'#514e69');
+          for(let y=26;y<108;y+=3) for(let x=0;x<196;x+=3){
+            const noise=Math.sin(x*.12+y*.06)+Math.sin(y*.19)+Math.cos(x*.31-y*.17)*.45;
+            if(noise>0) box(x,y,3,3,noise>.8?mint:'#409477');
+          }
+          tag('Moss mask'); break;
+        case 'texture-streaming':
+          for(const [x,size] of [[14,64],[94,32],[142,16]]){
+            const step=size/4;
+            box(x,64-size/2,size,size,blue);
+            for(let j=0;j<4;j++) for(let k=0;k<4;k++)
+              if((j+k)%2===0) box(x+j*step,64-size/2+k*step,step,step,ink);
+          }
+          tag('Mip levels'); break;
         case 'surface-depth':
           box(0,0,196,108,'#c0a18c');
           for(let row=0;row<4;row++) for(let j=-1;j<4;j++){
@@ -4167,6 +4463,39 @@ article { scroll-margin-top:12px }
             box(x,row*27,59,3,'#f8ac72');
           }
           tag('Surface depth'); break;
+        case 'environment-light':
+          dot(98,61,31,'#483d68'); dot(92,53,24,'#b47383'); dot(85,44,12,gold);
+          for(let x=12;x<196;x+=24) dot(x,81,4,mint);
+          tag('Light probes'); break;
+        case 'light-shaping':
+          box(0,0,196,108,ink);
+          for(let i=0;i<5;i++) line(98,26,34+i*32,96,gold,12);
+          tag('Cookie'); break;
+        case 'temporal-stability':
+          ghost(run-24); actor(run); line(run-24,44,run,44,gold,2);
+          tag('Motion history'); break;
+        case 'ray-tracing':
+          line(12,40,90,84,gold,3); line(90,84,161,41,mint,3);
+          dot(161,41,13,ice); tag('Ray bounce'); break;
+        case 'dynamic-resolution':
+          for(const [x,size] of [[0,12],[100,4]]) for(let j=0;j<96;j+=size)
+            box(x+j,82-Math.floor(j/size*.5)*size,size,size,ice);
+          tag('Render scale'); break;
+        case 'shader-cache':
+          for(let i=0;i<16;i++){
+            const h=i===3?54:12+i%3*3;
+            box(4+i*12,85-h,9,h,i===3?red:mint);
+          }
+          tag('First draw'); break;
+        case 'rendering-paths':
+          for(let i=0;i<3;i++){
+            box(22+i*40,31+i*6,86,50,ink);
+            dot(65+i*40,56+i*6,19,[blue,red,mint][i]);
+          }
+          tag('G-buffer'); break;
+        case 'reflections':
+        case 'shadow-quality':
+        case 'anti-aliasing':
         case 'buildup':
         case 'bevel':
         case 'scatter':
@@ -4359,7 +4688,7 @@ article { scroll-margin-top:12px }
       const reduce=matchMedia('(prefers-reduced-motion: reduce)');
       const still=()=>paintScene(canvas,id,id==='anticipation' ? .3 : id==='accessibility-toggles' ? .88 : .56,title);
       still();
-      if(['resume','feedback','value-silhouette','texel-density'].includes(id)) return;
+      if(['resume','feedback','value-silhouette','texel-density','anti-tiling','procedural-materials','texture-streaming','environment-light','light-shaping','ray-tracing','dynamic-resolution','shader-cache','rendering-paths'].includes(id)) return;
       let frame;
       function stop() {
         cancelAnimationFrame(frame);
@@ -4411,7 +4740,7 @@ article { scroll-margin-top:12px }
     };
     lessons.depth=['Surface depth','Slide the camera past the wall. Watch the pale mortar in the vertical joints. Only the third view lets a brick hide the mortar behind it.'];
     for(const card of CARDS.filter(card=>studies[card.demoId])) {
-      lessons[card.demoId]=[card.title,card.id==='buildup'?'Drag the divider. The left stays unchanged. Switch layers on the right to see what each adds.':card.test+' Illustrative simulation.'];
+      lessons[card.demoId]=[card.title,card.id==='buildup'?'Drag the divider. The left stays unchanged. Switch layers on the right to see what each adds.':(card.demoTip||card.test)+' Illustrative simulation.'];
     }
     const labs={
       submissions:{
@@ -4548,7 +4877,8 @@ article { scroll-margin-top:12px }
     $('settings').onclick=()=>$('config').showModal();
     function previewPrompt(assess) {
       const empty=!state.bundle.size;
-      $('modeTitle').textContent=assess?'Assess my game · '+(empty?'Whole guide':'Bundle'):'Prompt bundle';
+      const scope=state.genres.length?state.genres.join(' + ')+' + universal tips':'Whole guide';
+      $('modeTitle').textContent=assess?'Assess my game · '+(empty?scope:'Bundle'):'Prompt bundle';
       $('preview').textContent=assess||!empty?buildBundleText(assess):'Choose “Add to bundle” on any card to combine prompts.';
       $('clear').hidden=assess;
       $('clear').disabled=$('copyAll').disabled=!assess&&empty;
@@ -4569,6 +4899,22 @@ article { scroll-margin-top:12px }
       mobile:['thermal','safe-touch','migration','overdraw','asset-budget','unload','remap'],
       fps:['frame-budget','benchmark','pacing','gc-allocations','visibility','submissions','overdraw']
     };
+    // Match common descriptions alongside literal card and API searches.
+    const symptoms = [
+      [/looks? (?:like )?plastic|too (?:glossy|shiny)|plastic looking/, ['pbr-imperfections','reflections','environment-light']],
+      [/floating (?:objects|props)|(?:objects?|props?|feet|characters?)\b.*\b(?:float(?:ing)?|hover(?:ing)?)|detached shadows/, ['baked-ao-hdr','shadow-quality']],
+      [/(?:grass|foliage|leaves|edges)\b.*\b(?:sparkle|glitter|shimmer|flicker)|sparkling grass/, ['temporal-stability','anti-aliasing','texture-streaming','pbr-imperfections']],
+      [/first (?:shot|use|time i (?:shoot|fire))|(?:freeze|hitch|stutter).*first (?:time|attack)/, ['shader-cache','object-pooling','frame-budget','pacing']],
+      [/(?:combat|attack|controls|input).*?(?:unresponsive|laggy|sluggish|delay)|input lag|missed inputs/, ['animation-windows','hit-confirmation']],
+      [/(?:controls|input|jump).*?(?:unresponsive|laggy|sluggish|delay)|input lag|missed inputs/, ['coyote-buffer']],
+      [/(?:world|level|scene).*(?:empty|lifeless|dead)|empty world/, ['decals','audio-occlusion','physics-reactivity','trail']],
+      [/ghost trails|leaves? a trail|blurry in motion/, ['temporal-stability','anti-aliasing']],
+      [/reflection.*(?:missing|vanish|disappear)|missing reflections/, ['reflections','ray-tracing']]
+    ];
+    function symptomMatches(query) {
+      const words=query.replace(/[^a-z0-9]+/g,' ');
+      return new Set(symptoms.filter(([pattern])=>pattern.test(words)).flatMap(([,ids])=>ids));
+    }
     const aliases={
       'gc-allocations':'GC.Alloc garbage collection heap',
       'object-pooling':'ObjectPool pool Instantiate Destroy',
@@ -4583,6 +4929,7 @@ article { scroll-margin-top:12px }
     };
     function resetFilters() {
       $('recipe').value='';
+      changeGenres([]);
       applyRecipe();
     }
     function applyRecipe() {
@@ -4592,7 +4939,7 @@ article { scroll-margin-top:12px }
       render();
     }
     function linkFor(card) {
-      const params=new URLSearchParams();
+      const params=card?new URLSearchParams():genreParams();
       if(card) params.set('card',card);
       else {
         for(const key of ['search','category','timing','recipe']) if($(key).value) params.set(key,$(key).value);
@@ -4605,6 +4952,12 @@ article { scroll-margin-top:12px }
     function restoreLink() {
       const params=new URLSearchParams(location.hash.slice(1));
       const card=CARDS.find(c=>c.id===(params.get('card')||location.hash.slice(1)));
+      let saved='';
+      if(!location.hash) {
+        try { saved=localStorage.getItem(genreKey)||''; } catch {}
+      }
+      setGenres(location.hash && !card?params:new URLSearchParams(saved));
+      showGenres();
       $('search').value=params.get('search')||'';
       for(const key of ['category','timing','recipe']) {
         const field=$(key);
@@ -4660,15 +5013,147 @@ article { scroll-margin-top:12px }
       });
     }
 
+    function drawGenre(c, i) {
+      c.width = 90;
+      c.height = 48;
+      let x = c.getContext('2d'),
+        r = (a, b, w, h, f) => {
+          x.fillStyle = f;
+          x.fillRect(a, b, w, h);
+        },
+        d = '#14172c',
+        m = '#67efc3',
+        w = '#fff4c7',
+        o = '#ff916b',
+        p = ['#784b98', '#9c385d', '#3e5194', '#315ba5', '#28465c', '#238375'][i % 6];
+      let g = x.createLinearGradient(0, 0, 0, 46);
+      g.addColorStop(0, p);
+      g.addColorStop(1, [o, '#ff8945', '#c789d4', '#fdb280', '#80b5af', '#c6d977'][i % 6]);
+      r(0, 0, 90, 48, g);
+      for (let t = -7; t <= 7; t++) {
+        let k = Math.round(Math.sqrt(49 - t * t));
+        r(65 - k, 16 + t, k * 2, 1, w);
+      }
+      for (let a = 0; a < 90; a += 2) {
+        r(a, 25 + Math.round(5 * Math.sin(a * .14) + 3 * Math.cos(a * .31)), 2, 30, p);
+        r(a, 34 + Math.round(3 * Math.sin(a * .18)), 2, 30, d);
+      }
+      function sprite(rows, a, b, s = 1) {
+        rows.forEach((l, j) =>
+          [...l].forEach((z, k) => {
+            if (z != '.') r(a + k * s, b + j * s, s, s, [d, m, w, o, '#6067a3'][z]);
+          })
+        );
+      }
+      if (i === 0) {
+        for (let [a, b] of [[0, 34], [58, 27]]) {
+          r(a, b, 33, 23, d);
+          r(a, b, 33, 3, m);
+        }
+        for (let j = 0; j < 7; j++) r(28 + j * 5, Math.round(29 - 15 * Math.sin(j * .43)), 2, 2, w);
+        sprite(['.1111.', '111111', '100202', '111111', '..33..', '.1111.', '11..11'], 35, 7, 2);
+      }
+      if (i === 1) {
+        for (let j = 0; j < 11; j++) {
+          r(25 + j * 3, 33 - j * 3, 4, 5, d);
+          r(26 + j * 3, 32 - j * 3, 4, 4, w);
+        }
+        for (let j = 0; j < 6; j++) r(26 + j * 3, 18 + j * 3, 4, 4, m);
+        r(19, 35, 7, 6, o);
+        r(25, 31, 5, 5, o);
+      }
+      if (i === 2) {
+        for (let a of [22, 43, 58]) {
+          let y = a == 43 ? 9 : 17;
+          r(a, y, 10, 25, d);
+          for (let t = 0; t < 5; t++) r(a - 2 + t, y - t, 14 - 2 * t, 1, d);
+          r(a + 4, y + 4, 2, 4, w);
+        }
+        r(22, 25, 46, 14, d);
+        r(41, 29, 7, 10, o);
+        r(47, 0, 1, 6, d);
+        r(48, 0, 7, 3, m);
+      }
+      if (i === 3) {
+        for (let j = 0; j < 23; j++) {
+          r(41 - j * 2, 26 + j, 8 + j * 4, 1, '#373550');
+          r(41 - j * 2, 26 + j, 3, 1, w);
+          r(49 + j * 2, 26 + j, 3, 1, w);
+        }
+        sprite(['..333333..', '.30000003.', '3333333333', '0223333220', '0000000000', '00......00'], 35, 29, 2);
+      }
+      if (i === 4) {
+        for (let a of [5, 14, 22, 69, 81]) {
+          r(a, 0, 4, 44, d);
+          for (let j = 0; j < 10; j++) r(a - j, 4 + j * 2, 3 + j * 2, 2, d);
+        }
+        r(37, 19, 14, 22, d);
+        r(39, 16, 10, 7, d);
+        r(40, 22, 3, 2, o);
+        r(46, 22, 3, 2, o);
+      }
+      if (i === 5) {
+        for (let j = 0; j < 10; j++) r(3 + j * 9, 32 - j % 3 * 3, 9, 20, ['#3c8c75', '#62b58b'][j % 2]);
+        for (let a of [10, 34, 58]) {
+          sprite(
+            ['...3...', '..333..', '.33333.', '3333333', '.22222.', '.20402.', '.20402.'],
+            a,
+            a === 34 ? 12 : 23,
+            2,
+          );
+        }
+      }
+    }
+
+    function showGenres(expanded=false) {
+      const compact=state.genres.length && !expanded;
+      $('genreTitle').textContent=compact?'Genres':'What are you making?';
+      $('moreGenres').textContent=expanded?'Show less −':compact?'Change genres +':'More genres +';
+      $('moreGenres').setAttribute('aria-expanded',expanded);
+      $('allGenres').setAttribute('aria-pressed',!state.genres.length);
+      $('genreTiles').replaceChildren();
+      $('genreChips').replaceChildren();
+      genres.forEach((name,i)=>{
+        const selected=state.genres.includes(name);
+        const tile=!compact && i<6;
+        if(!tile && !selected && !expanded) return;
+        const button=document.createElement('button');
+        button.dataset.genre=name;
+        button.setAttribute('aria-pressed',selected);
+        if(tile) {
+          const canvas=document.createElement('canvas');
+          canvas.setAttribute('aria-hidden','true');
+          drawGenre(canvas,i);
+          button.append(canvas);
+        }
+        button.append(name);
+        button.onclick=()=>{
+          const next=selected?state.genres.filter(g=>g!==name):[...state.genres,name];
+          changeGenres(next,!!state.genres.length && expanded,name);
+        };
+        $(tile?'genreTiles':'genreChips').append(button);
+      });
+    }
+    function changeGenres(next,expanded=false,focus) {
+      state.genres=next;
+      try { localStorage.setItem(genreKey,genreParams().toString()); } catch {}
+      showGenres(expanded);
+      render();
+      if(focus) (document.querySelector('[data-genre="'+focus+'"]')||$('moreGenres')).focus({preventScroll:true});
+    }
+    $('moreGenres').onclick=()=>showGenres($('moreGenres').getAttribute('aria-expanded')!=='true');
+    $('allGenres').onclick=()=>changeGenres([]);
+
     const expanded=new Set();
     function render() {
       const q=$('search').value.trim().toLowerCase();
+      const related=symptomMatches(q);
       const stage=$('timing').value;
       const category=$('category').value;
       const only=$('only').getAttribute('aria-pressed')==='true';
       const recipe=recipes[$('recipe').value];
-      const matches=CARDS.filter(c=>(!recipe||recipe.includes(c.id))&&(!only||c.demoId)&&(!stage||stage===c.timing)&&
-        [c.id,aliases[c.id],c.keywords,c.title,c.category,c.idea,c.test,c.when,c.prompt,c.blurb].join(' ').toLowerCase().includes(q));
+      const matches=genreCards().filter(c=>(!recipe||recipe.includes(c.id))&&(!only||c.demoId)&&(!stage||stage===c.timing)&&
+        (related.has(c.id)||[c.id,aliases[c.id],c.keywords,c.title,c.category,c.idea,c.test,c.when,c.prompt,c.blurb].join(' ').toLowerCase().includes(q)));
       const list=matches.filter(c=>category==='All'||c.category===category);
       $('count').textContent=list.length+' / '+CARDS.length;
       [...$('categories').children].forEach((b,i)=>{
@@ -4695,7 +5180,7 @@ article { scroll-margin-top:12px }
           <summary>
             <canvas class="scene" width="392" height="216" aria-hidden="true"></canvas>
             <div>
-              <span class="meta ${c.timing}">${c.timing==='early'?'Build early':'Polish'}${c.demoId?'<span class="live">▶ Demo</span>':''}</span>
+              <span class="meta ${c.timing}">${c.timing==='early'?'Build early':'Polish'}${c.demoId?'<span class="live">▶ Demo</span>':''}${universal.has(c.id)?'<span class="universal">Universal</span>':''}</span>
               <h3>${c.title}</h3><p><strong>Use this when</strong> ${c.when}</p>
             </div>
           </summary>

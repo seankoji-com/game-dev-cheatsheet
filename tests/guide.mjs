@@ -13,18 +13,52 @@ const settings = {
   ctxInput: { value: 'Input System' }, ctxNetcode: { value: 'Mirror' }
 };
 const model = new Script(script.slice(script.indexOf('const CARDS ='), script.indexOf('const DemoManager ='))
-  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader, frameStats, stampFrame, readStamp })');
+  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader, frameStats, stampFrame, readStamp, genrePicks, universal, genreCards, genreParams, setGenres })');
 const storage = new Map();
 const reload = (localStorage = {
   getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)
 }) => model.runInNewContext({
-  localStorage, document: { getElementById: id => settings[id] }, updateBundle() {}
+  localStorage, URLSearchParams, document: { getElementById: id => settings[id] }, updateBundle() {}
 });
 const guide = reload();
+const picker = reload();
+const catalogue = new Set(picker.CARDS.map(c=>c.id));
+const covered = new Set(picker.universal);
+const picks = Object.entries(picker.genrePicks);
+assert.equal(picks.length, 16);
+for(const [name, groups] of picks) {
+  const ids = [...groups.join(' ').split(' '), ...picker.universal];
+  ids.forEach(id=>covered.add(id));
+  picker.setGenres(new URLSearchParams({genre:name}));
+  const results = Array.from(picker.genreCards(), c=>c.id);
+  assert.equal(results.length, ids.length, name);
+  assert.deepEqual(new Set(results), new Set(ids));
+  assert.deepEqual(new Set(results.slice(-picker.universal.size)), new Set(picker.universal));
+  const first = groups[0].split(' ');
+  assert.deepEqual(new Set(results.slice(0,first.length)), new Set(first));
+}
+assert.deepEqual(covered, catalogue);
+picker.setGenres(new URLSearchParams('genre=Platformer&genre=Racing&genre=Racing&genre=constructor'));
+assert.equal(picker.genreParams().toString(), 'genre=Platformer&genre=Racing');
+const mixed = picker.genreCards().map(c=>c.id);
+assert.equal(mixed.length,new Set(mixed).size);
+assert.ok(mixed.includes('coyote-buffer') && mixed.includes('weight-transfer') && mixed.includes('frame-budget'));
+assert.match(picker.buildBundleText(true), /Genre: Platformer \+ Racing/);
+assert.equal(picker.buildBundleText(true).match(/^### /gm).length,mixed.length);
+picker.state.bundle.add('journal');
+assert.equal(picker.buildBundleText(true).match(/^### /gm).length,1);
+assert.match(picker.buildBundleText(true),/A journal that links clues/);
+picker.setGenres(new URLSearchParams('genre=unknown'));
+assert.equal(picker.genreCards(),picker.CARDS);
+assert.equal(picker.genreParams().toString(),'');
 // The illustration can name a prop without making it part of the player's game.
 const depth = guide.CARDS.find(c => c.id === 'surface-depth');
 assert.match(depth.prompt, /parallax occlusion mapping/i);
 assert.doesNotMatch(depth.prompt, /brick|mortar|wall/i);
+for (const id of ['anti-tiling', 'procedural-materials', 'texture-streaming', 'surface-depth', 'asset-budget']) {
+  const card = guide.CARDS.find(c => c.id === id);
+  assert.match(guide.getUnityContextHeader([card]), /URP/, id);
+}
 guide.state.bundle.add(depth.id);
 const implementation=guide.buildBundleText();
 assert.ok(implementation.startsWith(guide.getUnityContextHeader([depth])));
@@ -35,7 +69,12 @@ assert.match(review,/Review only.*Do not modify code.*existing, not applicable o
 assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
 assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
-assert.equal(guide.buildBundleText(true).match(/^### /gm).length,150);
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,163);
+for (const id of ['reflections','anti-aliasing']) guide.state.bundle.add(id);
+for (const assess of [true,false]) {
+  assert.doesNotMatch(guide.buildBundleText(assess), /skyline|diagonal rail|stale history/i);
+}
+guide.state.bundle.clear();
 assert.equal(guide.state.bundle.size,0);
 const rewards = guide.CARDS.find(c => c.id === 'variable-ratio');
 assert.match(rewards.prompt, /reward/i);
@@ -171,9 +210,9 @@ preview.onpointerenter({pointerType:'mouse'});
 summary.onfocus();
 assert.deepEqual(stillLabels,['Wind-up']);
 // Exercise the real canvas controls offline, without adding a browser dependency.
-const studyIds = ['buildup','bevel','scatter','outline','fill-light','transmission','atmosphere','highlights','decals'];
+const studyIds = ['reflections','shadow-quality','anti-aliasing','buildup','bevel','scatter','outline','fill-light','transmission','atmosphere','highlights','decals'];
 assert.equal(guide.CARDS.find(c => c.category === 'Visuals & Camera').id, 'buildup');
-for (const id of [...studyIds, 'pbr-imperfections', 'surface-depth', 'baked-ao-hdr',
+for (const id of [...studyIds, 'pbr-imperfections', 'anti-tiling', 'procedural-materials', 'surface-depth', 'baked-ao-hdr',
   'physics-reactivity', 'dynamic-camera', 'value-silhouette', 'photo-moment']) {
   const card = guide.CARDS.find(c => c.id === id);
   assert.match(card.prompt, /assets.*art direction.*gameplay camera.*render pipeline.*performance budget/i, id);
@@ -183,6 +222,7 @@ for (const id of [...studyIds, 'pbr-imperfections', 'surface-depth', 'baked-ao-h
 const demoTest = `<main></main><script>
   ${script.slice(script.indexOf('const layers ='), script.indexOf('const DemoManager ='))}
   const stage = document.querySelector('main');
+  window.onerror = message => { stage.textContent = message; };
   for (const id of ${JSON.stringify(studyIds)}) {
     mountStudy(id,stage);
     const snapshot = () => stage.querySelector('canvas').toDataURL();
@@ -203,6 +243,33 @@ const demoTest = `<main></main><script>
       canvas.onpointermove({...touch, clientX:box.left+box.width*.8});
       canvas.onpointerup(touch);
       if (inputs[0].value !== '80') throw Error('Horizontal drag failed');
+      stage.querySelector('button').click();
+    }
+    if (id === 'reflections') {
+      const ctx = stage.querySelector('canvas').getContext('2d');
+      const brightness = (panel,y) => ctx.getImageData((panel*160+80)*2,y*2,1,1).data[0];
+      if (brightness(1,22)<240 || brightness(1,150)<240 || brightness(2,150)<240) throw Error('Light and reflection should align');
+      inputs[0].value = 100;
+      inputs[0].dispatchEvent(new Event('input'));
+      if (brightness(1,182) <= brightness(0,182) || brightness(2,182) !== brightness(0,182)) throw Error('Off-screen reflection');
+      stage.querySelector('button').click();
+    }
+    if (id === 'shadow-quality') {
+      const ctx = stage.querySelector('canvas').getContext('2d');
+      const floor = bias => {
+        inputs[0].value = bias;
+        inputs[0].dispatchEvent(new Event('input'));
+        return ctx.getImageData(550,290,1,1).data[0];
+      };
+      if (floor(45) >= floor(100)) throw Error('Shadow should detach at high bias');
+      stage.querySelector('button').click();
+    }
+    if (id === 'anti-aliasing') {
+      const ctx = stage.querySelector('canvas').getContext('2d');
+      const edge = panel => ctx.getImageData((panel*160+32)*2,40,1,1).data[0];
+      if (edge(1) === edge(2)) throw Error('Missing temporal trail');
+      inputs[1].click();
+      if (edge(1) !== edge(2)) throw Error('Trail remained after disabling history');
       stage.querySelector('button').click();
     }
     if (!inputs.length || (id === 'buildup' && inputs.length !== 8)) throw Error(id);
@@ -228,12 +295,42 @@ const result = execFileSync(chrome, [
 ], {encoding:'utf8', timeout:30000});
 assert.equal(result.match(/<main>([\s\S]*?)<\/main>/)?.[1].slice(0,120), 'Comparisons passed');
 
+function search(query, filters = '') {
+  const output = execFileSync(chrome, [
+    '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
+    page.href + '#search=' + encodeURIComponent(query) + filters
+  ], {encoding:'utf8', timeout:30000, maxBuffer:4*1024*1024});
+  return Array.from(output.matchAll(/<article id="([^"]+)"/g), match => match[1]);
+}
+for (const [query, expected] of [
+  ['Everything looks plastic!', ['pbr-imperfections','environment-light','reflections']],
+  ["objects look like they're floating", ['baked-ao-hdr','shadow-quality']],
+  ['grass sparkles when moving', ['temporal-stability','anti-aliasing','texture-streaming','pbr-imperfections']],
+  ['game freezes the first time I shoot', ['shader-cache','object-pooling','frame-budget']],
+  ['input lag', ['coyote-buffer','animation-windows','hit-confirmation']],
+  ['the world feels empty', ['decals','audio-occlusion','physics-reactivity']]
+]) {
+  const found = search(query);
+  for (const id of expected) assert.ok(found.includes(id), query + ' should suggest ' + id);
+}
+assert.deepEqual(search('combat feels unresponsive').sort(), ['animation-windows','hit-confirmation']);
+assert.deepEqual(search('grass shimmers','&demos=1'), ['anti-aliasing']);
+assert.deepEqual(search('grass shimmers','&category=Performance%20%26%20Rendering&timing=early'), ['texture-streaming']);
+assert.ok(search('Cinemachine').includes('dynamic-camera'));
+assert.deepEqual(search('nonexistent phrase 97531'), []);
+assert.deepEqual(search('coyote-buffer','&genre=Racing'), []);
+assert.ok(search('coyote-buffer','&genre=Platformer&demos=1').includes('coyote-buffer'));
+assert.ok(search('frame-budget','&genre=Racing').includes('frame-budget'));
+assert.ok(search('','&genre=Racing&card=coyote-buffer').includes('coyote-buffer'));
+
 const dom = execFileSync(chrome, [
   '--headless', '--disable-gpu', '--no-first-run', '--dump-dom', page.href
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
 const library = dom.split('<section id="cards"')[1].split('</section>')[0];
+assert.doesNotMatch(dom.split('<section id="picker"')[1].split('</section>')[0], /checkbox/);
+assert.equal(library.match(/class="universal">Universal/g)?.length, picker.universal.size);
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 150, 'The complete guide must render offline');
+assert.equal(cards.length, 163, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -249,8 +346,11 @@ for (const card of cards) {
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-assert.equal(cards.filter(card => card.includes('class="watch"')).length, 27);
+const demoCount = cards.filter(card => card.includes('class="watch"')).length;
+assert.equal(demoCount, 30);
+assert.ok(dom.includes(`Explore ${cards.length} concepts and ${demoCount} demos.`));
+assert.ok(dom.includes('your selected genres or the whole guide'));
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 150 illustrated prompts, 150 playtests and 27 demo controls in Chrome.');
+console.log('Verified 163 illustrated prompts, 163 playtests and 30 demo controls in Chrome.');

@@ -113,7 +113,7 @@ const runner=new Script(
   html.slice(html.indexOf('  const mint=',html.indexOf('  const reduced=matchMedia')),html.indexOf('  function advice('))+
   html.slice(html.indexOf('  function rect(color,x,y,w,h)'),html.indexOf('  new ResizeObserver(()=>{\n    canvas.width'))+
   `
-  const world=expedition(),replay=null,compare=false,still=false,scale=1,h=315,left=0;
+  const world=expedition(),replay=null,compare=false,still=false,scale=1,h=315,left=0,threeD=false;
   (id,original)=>{
     tuning=readTuning();
     const on=name=>name===id&&!original;
@@ -132,7 +132,7 @@ const runner=new Script(
     Object.assign(s,{x:210,y:209,vy:400});
     advance(s,{dir:0},on);
     `+html.slice(html.indexOf('    const shake=still||'),html.indexOf('    const live=!replay'))+
-    html.slice(html.indexOf('    ctx.save();ctx.setTransform(scale,0,0,scale,(-left+shake)'),html.indexOf('    scenery(left,w,still?'))+`
+    html.slice(html.indexOf('    ctx.save();ctx.setTransform(scale,0,0,scale,(-left+shake)'),html.indexOf('    threeD=stageFrame('))+`
     scenery(left,415,s.t,on,false);
     drawRunner(s,on,false,false);
     return {speed,pan,lateJump,fall,freeze:s.freeze,air,corner};

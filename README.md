@@ -25,9 +25,9 @@ To compare two jumps, enable **Coyote time and queued jumps** and jump just afte
 You can select 213 of the 246 prompts on the course. Some change movement, while others need a particular action, location, another skill or a visit to **Field**.
 
 - Turn on **Choosing what to interact with**. Tap a patrol to aim, or press F to fire. Press E to dodge or X to swing.
-- In **Workshop**, enable **Physics playground**. Run beside the cart and drag its cargo over the red pressure plate.
+- In **Workshop**, enable **Physics playground**. In a mixed run, choose **Field → Pack → Show workshop**. Run beside the cart and drag its cargo over the red pressure plate.
 - Open **Field** with the button or I. Use **Pack** to forge a stronger weapon or spend ore. Turn on **Undo the last move** before trading if you want to undo a trade. Check **Scout** for clues, pins and room progress.
-- Select skills in **Network** and **Runtime**. Open **Field → Stats** to inspect the local peer, frame costs and particle reuse. Measurements describe this browser. Network messages travel through a local queue.
+- Select skills in **Network** and **Runtime**. Open **Field → Stats** to inspect the local peer, frame costs and particle reuse. Choose **Show network markers** in a mixed run to see the peer. Measurements describe this browser. Network messages travel through a local queue.
 - Select an **Audio** skill and choose **Enable sound** in **Pack**. Walk and fire on either side of a pillar. Sound starts muted.
 
 Replay compares runner movement and pickups. Combat, cargo and the other systems wait for you to return. Hold **Compare** during play to try the original movement.
@@ -44,10 +44,12 @@ To add project details, open **Unity settings**, copy the inspection prompt to y
 
 ## Use offline
 
+The [Unity course](unity/README.md) is embedded in the page. The Canvas version runs while Unity loads or if WebGL 2 is unavailable.
+
 Download [index.html](index.html) and open it in a browser. Artwork, simulations and synthesised footsteps run locally. The bundle, settings and destination survive a reload when browser storage is available. Opening external links may require a connection.
 
 ## Run checks
 
-Run `node tests/guide.mjs` with Chrome installed and `node tests/scenarios.mjs` with Node. With Playwright and Chrome installed, run `node tests/playground.mjs`, `node tests/course.mjs`, `node tests/stack.mjs`, `node tests/selection.mjs` and `node tests/offline.mjs`. The course check drives keyboard and touch runs on a repeatable clock. The selection check clicks and taps every course row and compares the same jump with each of four skills removed. The stack check uses controlled fixtures to remove one effect at a time from the full set, then combines skills and plays through a fight, a trade and replay. The offline check starts a temporary loopback server and exercises touch, clipboard and service-worker behaviour.
+Run `node tests/guide.mjs` with Chrome installed and `node tests/scenarios.mjs` with Node. With Playwright and Chrome installed, run `node tests/playground.mjs`, `node tests/course.mjs`, `node tests/stack.mjs`, `node tests/selection.mjs`, `node tests/sunpost.mjs` and `node tests/offline.mjs`. The course check drives keyboard and touch runs on a repeatable clock. The selection check clicks and taps every course row and compares the same jump with each of four skills removed. The stack check uses controlled fixtures to remove one effect at a time from the full set, then combines skills and plays through a fight, a trade and replay. The offline check starts a temporary loopback server and exercises touch, clipboard and service-worker behaviour.
 
 The picker uses [T3 Code’s icon](https://t3.codes/), Claude and Codex marks from [Lobe Icons](https://github.com/lobehub/lobe-icons), and the GitHub mark from [Simple Icons](https://simpleicons.org/).

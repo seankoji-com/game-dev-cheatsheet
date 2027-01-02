@@ -1,0 +1,15 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Web/
+/build.log
+/obj/
+/Builds/
+/MemoryCaptures/
+*.csproj
+*.sln
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt
+!/ProjectSettings/GraphicsSettings.asset
+!/ProjectSettings/ProjectSettings.asset

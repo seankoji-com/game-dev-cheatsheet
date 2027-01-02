@@ -15,21 +15,25 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Game Dev Cheatsheet for Unity and C# with a mint pixel robot">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#101221">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101221">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fc">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
 * { box-sizing:border-box }
-:root { color-scheme:dark; --ink:#f5f4ff; --muted:#b1b6cf; --panel:#1b1e32; --line:#343852; --mint:#67efc3; --gold:#ffcf75 }
-body { margin:0 auto; max-width:1260px; padding:0 4% 90px; background:#101221; color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+:root { color-scheme:dark; --page:#101221; --panel:#1b1e32; --line:#343852 }
+/* The platformer controls always sit over dark artwork. */
+:root,#game { --ink:#f5f4ff; --muted:#b1b6cf; --mint:#67efc3; --on-mint:#0c2631; --gold:#ffcf75; --hover-brightness:1.13 }
+body { margin:0 auto; max-width:1260px; padding:0 4% 90px; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
 button,select,input { color:inherit; font:inherit; font-size:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); padding:10px 14px; min-height:42px; max-width:100% }
 button,summary,select { cursor:pointer; font-weight:600 }
 button:hover,select:hover,article:hover { border-color:#717895 }
 :focus-visible { outline:3px solid var(--gold); outline-offset:2px }
-button.active,.primary,[aria-pressed=true] { background:var(--mint); color:#0c2631; border-color:transparent }
-button:hover { filter:brightness(1.13) }
+button.active,.primary,[aria-pressed=true] { background:var(--mint); color:var(--on-mint); border-color:transparent }
+button:hover { filter:brightness(var(--hover-brightness)) }
 header,.row,.actions,.demo-controls,.tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 header,.row { justify-content:space-between }
 header { padding:24px 0 }
@@ -102,7 +106,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.65 ui-monospace,
 dialog { background:var(--panel); color:inherit; border:1px solid #464969; border-radius:16px; width:min(620px,95vw); padding:24px }
 dialog::backdrop { background:#050615cf }
 label { display:block; margin:18px 0 }
-label select { display:block; width:100%; margin-top:4px; background:#101221 }
+label select { display:block; width:100%; margin-top:4px; background:var(--page) }
 input[type=checkbox] { min-height:0; accent-color:var(--mint) }
 a { color:var(--mint) }
 footer { margin-top:30px; font-size:14px; color:var(--muted) }
@@ -166,6 +170,22 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 #stage .lab { width:100%; height:auto; background:#101221 }
 article { scroll-margin-top:12px }
 #recipe { max-width:100% }
+/* Keep the illustrated scenes and charts on their original dark backgrounds. */
+@media (prefers-color-scheme: light) {
+  :root { color-scheme:light; --page:#f5f7fc; --ink:#191e36; --muted:#495470; --panel:#fff; --line:#c3cbe0; --mint:#006b56; --on-mint:white; --gold:#874800; --hover-brightness:.95 }
+  #feature { background:linear-gradient(115deg,#e5eafb,#f2f4ff); border-color:var(--line) }
+  button,select,input { border-color:#78849f }
+  button:hover,select:hover,article:hover { border-color:#414e70 }
+  .selected,nav button.active { background:#dbf6ee }
+  [data-bundle][aria-pressed=false] { background:#eefaf7 }
+  .prompt,pre { background:#edf1fa; color:var(--ink) }
+  summary strong { color:#333e5b }
+  .polish { color:#5e3a99 }
+  .universal { color:#503187; background:#ece5ff; border-color:#9580c1 }
+  dialog { border-color:var(--line) }
+  dialog::backdrop { background:#151d3b70 }
+}
+article summary:focus-visible,.tune button:focus-visible,#level:focus-visible { outline-offset:-3px }
 </style>
 <script type="module">
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -188,10 +208,10 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 .playing > :not(#playground,dialog) {display:none}
 #playground {height:100dvh;display:flex;flex-direction:column}
 #playground[hidden] {display:none}
-#playground header {position:sticky;top:0;background:#101221;z-index:2;padding:14px 24px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#playground header {position:sticky;top:0;background:var(--page);z-index:2;padding:14px 24px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
 #playground h1 {margin-right:auto;font-size:22px;letter-spacing:-.6px}
 .workspace {display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,34%,600px);min-height:0;flex:1}
-#game {position:relative;display:flex;flex-direction:column;min-height:0;isolation:isolate;background:linear-gradient(#252455,#a66394 40%,#ffb28b 65%,#101221 75%)}
+#game {position:relative;display:flex;flex-direction:column;min-height:0;isolation:isolate;color:var(--ink);background:linear-gradient(#252455,#a66394 40%,#ffb28b 65%,#101221 75%)}
 #game.target {outline:4px dashed var(--mint);outline-offset:-7px}
 #level {position:absolute;inset:0;height:100%;z-index:-1}
 .hud,.controls,.find,.pick,#rack,.tune {display:flex;gap:10px;align-items:center}
@@ -208,7 +228,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 .controls button,#compareGame {touch-action:none;user-select:none;color:white}
 #compareGame {margin-left:auto}
 #library {min-height:0;overflow:auto;border-left:1px solid var(--line);scrollbar-color:#494e72 #101221}
-.find,#groups h2 {position:sticky;z-index:1;background:#101221}
+.find,#groups h2 {position:sticky;z-index:1;background:var(--page)}
 .find {top:0;height:74px;padding:16px 20px}
 .find input {width:100%;min-width:0}
 #groups h2 {top:74px;background:#22263e;font-size:15px;letter-spacing:0;padding:10px 20px}
@@ -223,6 +243,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 #groups>p {padding:14px 20px}
 #mechanic p {padding:14px 0}
 #mechanic input {width:100%;accent-color:var(--mint)}
+@media (prefers-color-scheme: light) {
+  #library {scrollbar-color:#78849f var(--page)}
+  #groups h2 {background:#e2e8f6}
+  .pick:hover {background:#eaf0fc}
+  .pick:before {color:#586583}
+}
 @media(max-width:1050px){
  .controls span,#playground small {display:none}
 }

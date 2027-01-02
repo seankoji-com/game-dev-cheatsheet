@@ -6267,7 +6267,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       Object.assign(input,{type:'range',min,max,step,value:n});
       input.oninput=()=>{
         field[1]=input.valueAsNumber;
-        caption.data=name+' '+input.value+unit;
+        caption.textContent=name+' '+field[1]+unit;
         try {
           const data=Object.entries(controls).map(([id,fields])=>[id,fields.map(f=>f[1])]);
           localStorage.setItem(tuningKey,JSON.stringify(Object.fromEntries(data)));

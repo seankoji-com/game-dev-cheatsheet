@@ -26,6 +26,7 @@ try {
   await page.locator('.pick').nth(1).locator('button').last().click();
   await page.locator('.tune').first().locator('button').first().click();
   await page.locator('#mechanic input').first().press('ArrowRight');
+  assert.equal(await page.locator('#mechanic label').first().textContent(),'Coyote time 130ms');
   await page.getByRole('button',{name:'Done',exact:true}).click();
   await page.click('#exportBundle');
   const copy=await page.evaluate(()=>window.copied);

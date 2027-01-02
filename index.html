@@ -183,11 +183,38 @@ article { scroll-margin-top:12px }
     document.head.append(tag);
   }
 </script>
+<link rel="stylesheet" href="playground.css">
 </head>
 <body>
+<div id="playground" hidden>
+  <header>
+    <h1><img src="icon-180.png" width="36" height="36" alt="">Game Dev Cheatsheet <small>Unity / C#</small></h1>
+    <button id="guideLink">Guide</button>
+    <button id="inspectBundle">Bundle</button>
+    <button id="exportBundle" class="primary">Copy bundle</button>
+  </header>
+  <div class="workspace">
+    <div id="game">
+      <div class="hud"><b>Platformer</b><span id="gameStatus" role="status"></span><button id="restart">↻ Restart</button><button id="pause">Pause</button></div>
+      <canvas id="level" tabindex="0" aria-label="Platformer. Move with arrow keys, jump with space. Reach the flag."></canvas>
+      <div id="rack"></div>
+      <div class="controls">
+        <button data-key="ArrowLeft" aria-label="Move left">←</button>
+        <button data-key="ArrowRight" aria-label="Move right">→</button>
+        <button data-key="Space">Jump</button>
+        <span>Arrows to move · Space to jump</span>
+        <button id="compareGame">Hold to compare</button>
+      </div>
+    </div>
+    <div id="library">
+      <div class="find"><input type="search" id="findPrompt" aria-label="Search prompts" placeholder="Search prompts…"><button id="liveOnly" aria-pressed="false">Live</button></div>
+      <div id="groups"></div>
+    </div>
+  </div>
+</div>
 <header>
   <h1><canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>Game Dev Cheatsheet <small>Unity / C#</small></h1>
-  <div class="actions"><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
+  <div class="actions"><button id="backToGame">Playground</button><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
 </header>
 <section id="feature">
   <div class="intro">
@@ -2779,7 +2806,8 @@ article { scroll-margin-top:12px }
         ? 'Assess my Unity game. Review only. Do not modify code, assets, settings or files. Inspect the project and cite evidence for each topic. Classify as existing, not applicable or gap. Flag missing evidence instead of guessing. Rank gaps by impact and effort. Recommend a staged plan with dependencies, conflicts, performance budgets and acceptance tests. Stop after the report.'
         : 'Please apply the following Unity improvements.'+scope+' Inspect the project first. Identify dependencies and conflicts. Confirm target-device frame time, allocation and memory budgets before changing code. Implement in minimal batches. Run each playtest and compare against baseline and budgets before continuing. Stop on regressions and report anything unverified.';
       const body = cards.map((c,i)=>`### ${i+1}. ${c.title} (${c.category})\n${assess?'Relevant when '+c.when:c.prompt}\nPlaytest: ${c.test}`).join('\n\n');
-      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body;
+      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body+
+        (assess?'':state.tuningText?.()||'');
     }
 
     function frameStats(gaps) {
@@ -5884,6 +5912,7 @@ article { scroll-margin-top:12px }
     }
 
     function updateBundle() {
+      document.dispatchEvent(new Event('bundlechange'));
       $('bundle').textContent='Bundle ('+state.bundle.size+')';
       $('bundle').classList.toggle('active',!!state.bundle.size);
       document.querySelectorAll('[data-bundle]').forEach(button=>{
@@ -6109,5 +6138,6 @@ article { scroll-margin-top:12px }
     window.onhashchange=restoreLink;
     restoreLink();
   </script>
+<script src="playground.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 const cacheName = 'game-dev-cheatsheet-v1';
-const assets = ['/', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
+const assets = ['/', '/playground.js', '/playground.css', '/manifest.webmanifest', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));

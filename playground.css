@@ -1,0 +1,73 @@
+body.playing {max-width:none;padding:0;overflow:hidden}
+.playing > :not(#playground,dialog) {display:none}
+#playground {height:100dvh;display:flex;flex-direction:column}
+#playground[hidden] {display:none}
+#playground header {position:sticky;top:0;padding:14px 24px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#playground h1 {margin-right:auto;font-size:22px;letter-spacing:-.6px}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,34%,600px);min-height:0;flex:1}
+#game {position:relative;display:flex;flex-direction:column;min-height:0;isolation:isolate;background:linear-gradient(#252455,#a66394 40%,#ffb28b 65%,#101221 75%)}
+#game.target {outline:4px dashed var(--mint);outline-offset:-7px}
+#level {position:absolute;inset:0;height:100%;z-index:-1}
+.hud,.controls,.find,.pick,#rack,.tune {display:flex;gap:10px;align-items:center}
+.hud,.controls {padding:16px 22px}
+.hud b {margin-right:auto}
+#gameStatus {color:#fff;font-size:14px}
+#game button,.tune {background:#111429ed;border-color:#48496a}
+#rack {margin-top:auto;overflow:auto;padding:4px 22px;flex-shrink:0;color:var(--muted);font-size:14px}
+.tune {border:1px solid;border-radius:12px;gap:0;flex:none;overflow:hidden}
+.tune button {border:none;text-align:left;border-radius:0}
+.tune button:last-child {font-size:20px;padding:6px 12px}
+.tune span {display:block;font:12px monospace;color:var(--mint)}
+.controls {font-size:14px;color:var(--muted)}
+.controls button,#compareGame {touch-action:none;user-select:none;color:white}
+#compareGame {margin-left:auto}
+#library {min-height:0;overflow:auto;border-left:1px solid var(--line);scrollbar-color:#494e72 #101221}
+.find,#groups h2 {position:sticky;z-index:1;background:#101221}
+.find {top:0;height:74px;padding:16px 20px}
+.find input {width:100%;min-width:0}
+#groups h2 {top:74px;background:#22263e;font-size:15px;letter-spacing:0;padding:10px 20px}
+#groups h2 span {float:right;color:var(--muted);font:14px monospace}
+.pick {border-bottom:1px solid var(--line);padding:14px 18px;cursor:grab}
+.pick:hover {background:#191c31}
+.pick:before {content:'⠿';color:#888fab}
+.pick button:first-child {flex:1;text-align:left;background:none;border:none;padding:0;font-size:16px}
+.pick button:last-child {font-size:19px;padding:4px;width:40px}
+.pick span {display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+.pick em {color:var(--mint);font-style:normal}
+#groups>p,#mechanic p {padding:14px 0}
+#mechanic input {width:100%;accent-color:var(--mint)}
+@media(max-width:1050px){
+ .controls span,#playground small {display:none}
+}
+@media(max-width:760px){
+ #playground header,.hud,.controls,#rack,.find {padding:6px 10px;gap:6px}
+ #playground h1 {font-size:14px;line-height:1.1;gap:5px}
+ #playground header button {white-space:nowrap;padding:5px}
+ #playground header {gap:4px}
+ #playground img {display:none}
+ #playground button {font-size:12px;padding:6px 9px}
+ .workspace {grid-template-columns:100%;grid-template-rows:52% 48%}
+ .find {height:56px}
+ #groups h2 {top:56px}
+ .pick {padding:10px}
+ #gameStatus,.hud b,#rack {font-size:12px}
+ #rack {min-height:48px}
+ .tune span {font-size:11px}
+ .controls button {min-width:44px}
+ #library {border-top:1px solid var(--line)}
+}
+@media(max-width:370px){
+ #playground h1 {display:none}
+ #playground header {justify-content:space-between}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #game {min-height:265px}
+ body.playing {overflow:auto}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .workspace {grid-template-columns:62% 38%;grid-template-rows:100%}
+ #playground header,.hud,.controls {padding:2px 6px}
+ #playground button {min-height:32px;padding:4px 7px;font-size:12px}
+ #gameStatus,.hud b {font-size:12px}
+ #rack {padding:0 6px}
+}

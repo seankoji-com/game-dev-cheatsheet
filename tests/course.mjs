@@ -110,13 +110,14 @@ const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({channel:'chrome',executablePath:process.env.CHROME_BIN});
 async function traverse(touch,baseline){
   const viewport=touch?{width:390,height:844}:{width:1440,height:900};
-  const page=await browser.newPage({viewport,hasTouch:touch,colorScheme:'dark',reducedMotion:touch?'reduce':'no-preference'});
+  const page=await browser.newPage({viewport,hasTouch:touch,colorScheme:'dark',reducedMotion:touch?'reduce':'no-preference',offline:true});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(4000);
   // Feed requestAnimationFrame a reproducible clock. The DOM input handlers, game
   // loop, fixed steps and draws are the same as in a real-time browser session.
   await page.addInitScript(()=>{
+    if(window!==window.top)return; // Unity keeps its own render clock.
     localStorage.setItem('unity-cheatsheet.bundle.v1','["coyote-buffer"]');
     let now=0,callbacks=[];
     window.requestAnimationFrame=cb=>callbacks.push(cb);
@@ -133,8 +134,12 @@ async function traverse(touch,baseline){
   const click=selector=>page.locator(selector).evaluate(el=>el.click());
   const note=()=>page.textContent('#courseNote');
   const screen=async name=>{
-    if(process.env.COURSE_SHOTS&&!baseline)
-      await page.screenshot({path:process.env.COURSE_SHOTS+'/'+name+viewport.width+'.png'});
+    if(!process.env.COURSE_SHOTS)return;
+    await page.locator('#sunpost').evaluate(el=>new Promise(resolve=>{
+      const win=el.contentWindow;
+      win.requestAnimationFrame(()=>win.requestAnimationFrame(()=>resolve()));
+    }));
+    await page.screenshot({path:process.env.COURSE_SHOTS+'/'+(baseline?'off-':'')+name+viewport.width+'.png'});
   };
   await page.goto(url.href);
   assert.equal(await page.inputValue('#genreChoice'),'Platformer');
@@ -148,19 +153,22 @@ async function traverse(touch,baseline){
     for(const b of document.querySelectorAll('[data-effect]'))b.click();
   });
   assert.ok(await page.locator('[data-skill=shader-cache]').textContent().then(t=>t.includes('Separate lab')));
-  await ticks(1);
+  await ticks(.001);
+  await page.waitForFunction(()=>document.querySelector('#sunpost')?.contentDocument.querySelector('canvas')?.rendered,
+    null,{polling:20,timeout:15000});
+  await ticks(.999);
+  await page.waitForSelector('#game.unityReady');
   const layout=await page.evaluate(()=>{
     const rack=document.querySelector('#rack'),canvas=document.querySelector('#level');
     const chip=rack.querySelector('.tune').getBoundingClientRect(),box=rack.getBoundingClientRect();
-    // Sample the mint roof along the left edge, below the HUD.
-    const strip=canvas.getContext('2d').getImageData(5,Math.floor(canvas.height/2),1,Math.floor(canvas.height/2)).data;
+    const stage=document.querySelector('#sunpost').contentDocument.querySelector('canvas');
     return {
       chipFits:rack.scrollHeight===rack.clientHeight&&chip.top>=box.top&&chip.bottom<=box.bottom,
       aligned:canvas.getBoundingClientRect().bottom===box.top&&document.querySelector('#courseNote').getBoundingClientRect().bottom===box.top,
-      roof:strip.some((green,i)=>i%4===1&&green>210&&strip[i-1]<150&&strip[i+1]>165)
+      sameSize:stage.width===canvas.width&&stage.height===canvas.height
     };
   });
-  assert.deepEqual(layout,{chipFits:true,aligned:true,roof:true});
+  assert.deepEqual(layout,{chipFits:true,aligned:true,sameSize:true});
   await screen('start');
   assert.equal(await page.locator('[data-effect]:not([aria-pressed=false])').count(),baseline?0:stack.size);
   const shortcut=async unlocked=>{
@@ -227,7 +235,10 @@ async function traverse(touch,baseline){
       await click('[data-effect=coyote-buffer]');
       await input('ArrowRight',true);
     }
-    if(end===5016)await screen('ravine');
+    if(end===(baseline?4940:5016)){
+      assert.equal(await page.locator('#sunpost').evaluate(el=>el.contentDocument.querySelector('canvas').frame[4]),2);
+      await screen('ravine');
+    }
     if(end===6668)assert.match(await note(),/Bridge open/);
     await input(key,down);
   }
@@ -274,4 +285,5 @@ try {
   await traverse(false,false);
   await traverse(true,false);
   await traverse(false,true);
+  await traverse(true,true);
 }finally{await browser.close()}

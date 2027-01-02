@@ -36,6 +36,7 @@ try{
   stars=null;
   await context.setOffline(true);
   await page.reload();
+  await page.waitForSelector('#game.unityReady',{timeout:15000});
   assert.equal(await page.textContent('#starCount'),'');
   assert.equal(await page.getAttribute('#repo','href'),repo);
   assert.equal(await page.locator('.pick').count(),await page.evaluate(()=>CARDS.length));
@@ -46,7 +47,7 @@ try{
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),await page.inputValue('#inspection'));
   await page.evaluate(()=>navigator.clipboard.writeText('Space=2D\nVersion=?'));
   await page.focus('#answer');
-  await page.keyboard.press('Control+v');
+  await page.keyboard.press('ControlOrMeta+v');
   await page.tap('#applyProject');
   assert.match(await page.textContent('#applied'),/Version · 6\nSpace · 2D/);
   await page.getByRole('button',{name:'Done',exact:true}).tap();
@@ -58,7 +59,13 @@ try{
     await touch('touchStart',start);
     if(hold)await page.waitForTimeout(280);
     for(let i=1;i<=12;i++)await touch('touchMove',start-24*i);
+    if(hold){
+      await page.waitForSelector('#game.target');
+      assert.equal(await page.locator('#game').evaluate(el=>getComputedStyle(el,'::after').content),'"Drop here"');
+      if(process.env.COURSE_SHOTS)await page.screenshot({path:process.env.COURSE_SHOTS+'/touch-drop.png'});
+    }
     await touch('touchEnd');
+    assert.equal(await page.locator('#game.target').count(),0);
   }
   assert.equal(await page.isVisible('#library'),false);
   await page.tap('#browse');

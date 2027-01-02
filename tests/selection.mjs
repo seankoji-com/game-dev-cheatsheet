@@ -8,7 +8,7 @@ const errors=[];
 
 async function visit(width,preset,observe=false){
   const touch=width===390;
-  const page=await browser.newPage({viewport:{width,height:touch?844:900},hasTouch:touch,isMobile:touch,colorScheme:'dark'});
+  const page=await browser.newPage({viewport:{width,height:touch?844:900},hasTouch:touch,isMobile:touch,colorScheme:'dark',offline:true});
   page.setDefaultTimeout(4000);
   page.on('pageerror',e=>errors.push(e.message));
   // Only the traversal fixture observes private state. Drive the actual event
@@ -26,6 +26,7 @@ async function visit(width,preset,observe=false){
       window.onhashchange=route;`);
     await page.route(url.href,r=>r.fulfill({contentType:'text/html',body:source}));
     await page.addInitScript(()=>{
+      if(window!==window.top)return;
       const raf=window.requestAnimationFrame.bind(window);
       let tick=0,draw;
       window.requestAnimationFrame=f=>f.name==='frame'?(draw=f,0):raf(f);
@@ -143,6 +144,10 @@ async function selection(width,preset){
 async function traversal(width){
   const {page,row,hit,chip,check,ticks,shot}=await visit(width,false,true);
   for(const id of four)await row(id);
+  await check(four);
+  await ticks(.001);
+  await page.waitForFunction(()=>document.querySelector('#sunpost')?.contentDocument.querySelector('canvas')?.rendered,
+    null,{timeout:15000});
   const run=async()=>{
     await page.keyboard.down('ArrowRight');
     await ticks(144);
@@ -162,6 +167,14 @@ async function traversal(width){
   assert.equal(full.contact.vx,139);
   assert.ok(full.contact.vy<0);
   assert.match(await page.textContent('#courseNote'),/Cleared the corner/);
+  const pose=await page.locator('#game.unityReady #sunpost').evaluate(async el=>{
+    const win=el.contentWindow;
+    await new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(()=>resolve())));
+    const {frame}=el.contentDocument.querySelector('canvas');
+    return [frame[8],frame[9],frame[14],frame[15]];
+  });
+  assert.deepEqual(pose,[full.release.x,full.release.y,full.release.vy,-1].map(Math.fround));
+  console.log(width,'offline Unity jump pose',pose);
   await shot('jump');
   for(const id of four){
     await hit('#restart');
@@ -300,6 +313,17 @@ async function focusAndGenres(width){
   assert.deepEqual(left.held,['ArrowDown','ArrowLeft']);
   await page.keyboard.up('ArrowLeft');
   await page.keyboard.up('ArrowDown');
+  // Browser shortcuts must reach the browser without triggering course actions.
+  await page.evaluate(()=>{
+    const before=observeCombat().join();
+    for(const modifier of ['ctrlKey','metaKey','altKey']){
+      for(const code of ['KeyI','KeyF','KeyE','KeyX']){
+        const event=new KeyboardEvent('keydown',{code,[modifier]:true,bubbles:true,cancelable:true});
+        if(!document.activeElement.dispatchEvent(event)||document.querySelector('#field').open||
+          observeCombat().join()!==before)throw Error(modifier+' '+code);
+      }
+    }
+  });
   await page.keyboard.press('f');
   await page.keyboard.press('e');
   await page.keyboard.press('x');

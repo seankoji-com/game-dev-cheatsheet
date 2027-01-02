@@ -243,9 +243,10 @@ function audit(){
 
 // Drive the shipped UI on a fixed browser clock. No state injection here.
 async function mixed(browser,width){
-  const page=await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390,colorScheme:'dark'});
+  const page=await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390,colorScheme:'dark',offline:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
+    if(window!==window.top)return; // Let Unity render on its own clock.
     let now=0,callbacks=[];
     window.requestAnimationFrame=fn=>callbacks.push(fn);
     window.ticks=n=>{
@@ -286,7 +287,11 @@ async function mixed(browser,width){
   await page.evaluate(()=>{
     for(const b of document.querySelectorAll('[data-effect]'))b.click();
   });
-  await run(1);
+  await run(.001);
+  await page.waitForFunction(()=>document.querySelector('#sunpost')?.contentDocument.querySelector('canvas')?.rendered,
+    null,{polling:20,timeout:15000});
+  await run(.999);
+  await page.waitForSelector('#game.unityReady');
   assert.equal(await selectedCount(),213);
   assert.equal(await page.locator('[data-effect]:text-is("Muted")').count(),8);
   assert.equal(await page.locator('[data-effect]:text-is("Reduced")').count(),8);
@@ -343,18 +348,24 @@ async function mixed(browser,width){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(process.env.COURSE_SHOTS)await page.screenshot({path:process.env.COURSE_SHOTS+'/mixed'+width+'.png'});
   assert.deepEqual(errors,[]);
-  console.log(width,'combined course switches, combat, crafting, replay and saved field state');
+  console.log(width,'offline Unity combined course switches, combat, crafting, replay and saved field state');
   await page.close();
 }
 
-const browser=await chromium.launch({channel:'chrome',executablePath:process.env.CHROME_BIN});
+// The audit compares PNGs byte for byte. On macOS, GPU batching can vary a
+// handful of antialiased edge pixels between identical Canvas submissions.
+const browser=await chromium.launch({channel:'chrome',executablePath:process.env.CHROME_BIN,
+  args:process.platform==='darwin'?['--disable-accelerated-2d-canvas']:[]});
 try{
   const page=await browser.newPage({viewport:{width:1300,height:820}});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   const boot=html.replace('  window.onhashchange=route;', '  window.runAudit='+audit.toString()+';window.onhashchange=route;');
+  // The pixel comparison needs a deterministic Canvas surface throughout.
+  await page.evaluate(()=>{window.DecompressionStream=undefined});
   await page.setContent(boot);
   const result=await page.evaluate(()=>window.runAudit());
+  assert.equal(await page.locator('#sunpost').count(),0);
   console.log(result);
   assert.deepEqual(errors,[]);
   assert.deepEqual(result.failures,[]);

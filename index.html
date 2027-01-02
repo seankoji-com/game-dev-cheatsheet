@@ -183,11 +183,111 @@ article { scroll-margin-top:12px }
     document.head.append(tag);
   }
 </script>
+<style>
+body.playing {max-width:none;padding:0;overflow:hidden}
+.playing > :not(#playground,dialog) {display:none}
+#playground {height:100dvh;display:flex;flex-direction:column}
+#playground[hidden] {display:none}
+#playground header {position:sticky;top:0;background:#101221;z-index:2;padding:14px 24px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#playground h1 {margin-right:auto;font-size:22px;letter-spacing:-.6px}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,34%,600px);min-height:0;flex:1}
+#game {position:relative;display:flex;flex-direction:column;min-height:0;isolation:isolate;background:linear-gradient(#252455,#a66394 40%,#ffb28b 65%,#101221 75%)}
+#game.target {outline:4px dashed var(--mint);outline-offset:-7px}
+#level {position:absolute;inset:0;height:100%;z-index:-1}
+.hud,.controls,.find,.pick,#rack,.tune {display:flex;gap:10px;align-items:center}
+.hud,.controls {padding:16px 22px}
+.hud b {margin-right:auto}
+#gameStatus {color:#fff;font-size:14px}
+#game button,.tune {background:#111429ed;border-color:#48496a}
+#rack {margin-top:auto;overflow:auto;padding:4px 22px;flex-shrink:0;color:var(--muted);font-size:14px}
+.tune {border:1px solid;border-radius:12px;gap:0;flex:none;overflow:hidden}
+.tune button {border:none;text-align:left;border-radius:0}
+.tune button:last-child {font-size:20px;padding:6px 12px}
+.tune span {display:block;font:12px monospace;color:var(--mint)}
+.controls {font-size:14px;color:var(--muted)}
+.controls button,#compareGame {touch-action:none;user-select:none;color:white}
+#compareGame {margin-left:auto}
+#library {min-height:0;overflow:auto;border-left:1px solid var(--line);scrollbar-color:#494e72 #101221}
+.find,#groups h2 {position:sticky;z-index:1;background:#101221}
+.find {top:0;height:74px;padding:16px 20px}
+.find input {width:100%;min-width:0}
+#groups h2 {top:74px;background:#22263e;font-size:15px;letter-spacing:0;padding:10px 20px}
+#groups h2 span {float:right;color:var(--muted);font:14px monospace}
+.pick {border-bottom:1px solid var(--line);padding:14px 18px;cursor:grab}
+.pick:hover {background:#191c31}
+.pick:before {content:'⠿';color:#888fab}
+.pick button:first-child {flex:1;text-align:left;background:none;border:none;padding:0;font-size:16px}
+.pick button:last-child {font-size:19px;padding:4px;width:40px}
+.pick span {display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+.pick em {color:var(--mint);font-style:normal}
+#groups>p {padding:14px 20px}
+#mechanic p {padding:14px 0}
+#mechanic input {width:100%;accent-color:var(--mint)}
+@media(max-width:1050px){
+ .controls span,#playground small {display:none}
+}
+@media(max-width:760px){
+ #playground header,.hud,.controls,#rack,.find {padding:6px 10px;gap:6px}
+ #playground h1 {font-size:14px;line-height:1.1;gap:5px}
+ #playground header button {white-space:nowrap;padding:5px}
+ #playground header {gap:4px}
+ #playground img {display:none}
+ #playground button {font-size:12px;padding:6px 9px}
+ .workspace {grid-template-columns:100%;grid-template-rows:52% 48%}
+ .find {height:56px}
+ #groups h2 {top:56px}
+ .pick {padding:10px}
+ #gameStatus,.hud b,#rack {font-size:12px}
+ #rack {min-height:48px}
+ .tune span {font-size:11px}
+ .controls button {min-width:44px}
+ #library {border-top:1px solid var(--line)}
+}
+@media(max-width:370px){
+ #playground h1 {display:none}
+ #playground header {justify-content:space-between}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #game {min-height:265px}
+ body.playing {overflow:auto}
+ .workspace {grid-template-columns:62% 38%;grid-template-rows:100%}
+ #playground header,.hud,.controls {padding:2px 6px}
+ #playground button {min-height:32px;padding:4px 7px;font-size:12px}
+ #gameStatus,.hud b {font-size:12px}
+ #rack {padding:0 6px}
+}
+</style>
 </head>
 <body>
+<div id="playground" hidden>
+  <header>
+    <h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E" width="36" height="36" alt="">Game Dev Cheatsheet <small>Unity / C#</small></h1>
+    <button id="guideLink">Guide</button>
+    <button id="inspectBundle">Bundle</button>
+    <button id="exportBundle" class="primary">Copy bundle</button>
+  </header>
+  <div class="workspace">
+    <div id="game">
+      <div class="hud"><b>Platformer</b><span id="gameStatus" role="status"></span><button id="restart">↻ Restart</button><button id="pauseGame">Pause</button></div>
+      <canvas id="level" tabindex="0" aria-label="Platformer. Move with arrow keys, jump with space. Reach the flag."></canvas>
+      <div id="rack"></div>
+      <div class="controls">
+        <button data-key="ArrowLeft" aria-label="Move left">←</button>
+        <button data-key="ArrowRight" aria-label="Move right">→</button>
+        <button data-key="Space">Jump</button>
+        <span>Arrows to move · Space to jump</span>
+        <button id="compareGame">Hold to compare</button>
+      </div>
+    </div>
+    <div id="library">
+      <div class="find"><input type="search" id="findPrompt" aria-label="Search prompts" placeholder="Search prompts…"><button id="liveOnly" aria-pressed="false">Live</button></div>
+      <div id="groups"></div>
+    </div>
+  </div>
+</div>
 <header>
   <h1><canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>Game Dev Cheatsheet <small>Unity / C#</small></h1>
-  <div class="actions"><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
+  <div class="actions"><button id="backToGame">Playground</button><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
 </header>
 <section id="feature">
   <div class="intro">
@@ -2779,7 +2879,8 @@ article { scroll-margin-top:12px }
         ? 'Assess my Unity game. Review only. Do not modify code, assets, settings or files. Inspect the project and cite evidence for each topic. Classify as existing, not applicable or gap. Flag missing evidence instead of guessing. Rank gaps by impact and effort. Recommend a staged plan with dependencies, conflicts, performance budgets and acceptance tests. Stop after the report.'
         : 'Please apply the following Unity improvements.'+scope+' Inspect the project first. Identify dependencies and conflicts. Confirm target-device frame time, allocation and memory budgets before changing code. Implement in minimal batches. Run each playtest and compare against baseline and budgets before continuing. Stop on regressions and report anything unverified.';
       const body = cards.map((c,i)=>`### ${i+1}. ${c.title} (${c.category})\n${assess?'Relevant when '+c.when:c.prompt}\nPlaytest: ${c.test}`).join('\n\n');
-      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body;
+      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body+
+        (assess?'':state.tuningText?.()||'');
     }
 
     function frameStats(gaps) {
@@ -5836,10 +5937,10 @@ article { scroll-margin-top:12px }
       const params=new URLSearchParams(location.hash.slice(1));
       const card=CARDS.find(c=>c.id===(params.get('card')||location.hash.slice(1)));
       let saved='';
-      if(!location.hash) {
+      if(!location.hash || location.hash==='#guide') {
         try { saved=localStorage.getItem(genreKey)||''; } catch {}
       }
-      setGenres((location.hash && !card?params:new URLSearchParams(saved)).getAll('genre'));
+      setGenres((location.hash && location.hash!=='#guide' && !card?params:new URLSearchParams(saved)).getAll('genre'));
       showGenres();
       $('search').value=params.get('search')||'';
       for(const key of ['category','timing','recipe']) {
@@ -5884,6 +5985,7 @@ article { scroll-margin-top:12px }
     }
 
     function updateBundle() {
+      document.dispatchEvent(new Event('bundlechange'));
       $('bundle').textContent='Bundle ('+state.bundle.size+')';
       $('bundle').classList.toggle('active',!!state.bundle.size);
       document.querySelectorAll('[data-bundle]').forEach(button=>{
@@ -6106,8 +6208,396 @@ article { scroll-margin-top:12px }
     $('search').oninput=$('category').onchange=$('timing').onchange=render;
     DemoManager.hero($('logo').getContext('2d'),8,14);
     cover();
-    window.onhashchange=restoreLink;
-    restoreLink();
+
   </script>
+<script>
+(() => {
+  const game = $('game'), canvas = $('level'), ctx = canvas.getContext('2d');
+  const cards = new Map(CARDS.map(c => [c.id,c]));
+  // Each slider has one source of truth for the simulation, chips and export.
+  const controls = {
+    'coyote-buffer': [['Coyote time',120,0,250,10,'ms'],['Jump buffer',100,0,250,10,'ms']],
+    'asymmetric-gravity': [['Fall gravity',1.6,1,2.5,.1,'×'],['Release gravity',2,1,4,.1,'×']],
+    'accel-friction': [['Time to full speed',180,50,400,10,'ms']],
+    'dynamic-camera': [['Look ahead',36,10,60,2,'px']],
+    'squash-stretch': [['Landing squash',30,5,50,5,'%']],
+    'trauma-shake': [['Landing shake',5,1,12,1,'px']],
+    outline: [['Outline width',3,1,6,1,'px']],
+    atmosphere: [['Mist opacity',30,5,70,5,'%']],
+    'hitstop-flash': [['Impact pause',70,20,140,10,'ms']]
+  };
+  const tuningKey = 'unity-cheatsheet.tuning.v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(tuningKey));
+    for(const [id,fields] of Object.entries(controls)) fields.forEach((field,i)=>{
+      const n = saved?.[id]?.[i];
+      if(Number.isFinite(n) && n>=field[2] && n<=field[3]) field[1]=n;
+    });
+  } catch { /* Use defaults without storage. */ }
+  const values = id => controls[id]?.map(([name,n,,,,unit])=>name+' '+n+unit).join(' · ');
+  const buttons = new Map();
+  const dragType='application/x-unity-concept';
+  function toggle(id,add=!state.bundle.has(id)){
+    if(!cards.has(id)) return;
+    if(add) state.bundle.add(id);
+    else state.bundle.delete(id);
+    saveBundle();
+    if(add) $('rack').scrollLeft=$('rack').scrollWidth;
+  }
+  function button(label,action){
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.onclick=action;
+    return b;
+  }
+  const dialog=document.createElement('dialog');
+  dialog.id='mechanic';
+  dialog.setAttribute('aria-labelledby','mechanicTitle');
+  document.body.append(dialog);
+  function inspect(c){
+    const title=document.createElement('h2'), info=document.createElement('p');
+    title.id='mechanicTitle';
+    title.textContent=c.title;
+    info.textContent=c.idea;
+    dialog.replaceChildren(title,info);
+    controls[c.id]?.forEach(field=>{
+      const [name,n,min,max,step,unit]=field;
+      const label=document.createElement('label'), input=document.createElement('input');
+      const caption=document.createTextNode(name+' '+n+unit);
+      Object.assign(input,{type:'range',min,max,step,value:n});
+      input.oninput=()=>{
+        field[1]=input.valueAsNumber;
+        caption.textContent=name+' '+field[1]+unit;
+        try {
+          const data=Object.entries(controls).map(([id,fields])=>[id,fields.map(f=>f[1])]);
+          localStorage.setItem(tuningKey,JSON.stringify(Object.fromEntries(data)));
+        } catch { /* Session-only tuning. */ }
+        sync();
+      };
+      label.append(caption,input);
+      dialog.append(label);
+    });
+    const prompt=document.createElement('p');
+    prompt.textContent=c.prompt;
+    const actions=document.createElement('div');
+    actions.className='actions';
+    actions.append(button(state.bundle.has(c.id)?'Remove':'Add to bundle',()=>{
+      toggle(c.id);
+      dialog.close();
+    }));
+    if(c.demoId) actions.append(button('Play demo',()=>{dialog.close();showDemo(c.demoId)}));
+    actions.append(button('Done',()=>dialog.close()));
+    dialog.append(prompt,actions);
+    dialog.showModal();
+  }
+  function sync(){
+    $('rack').replaceChildren();
+    for(const id of state.bundle){
+      const c=cards.get(id);
+      const chip=document.createElement('div');
+      chip.className='tune';
+      const edit=button(c.title,()=>inspect(c)), note=document.createElement('span');
+      note.textContent=values(id)||'Bundle only';
+      edit.append(note);
+      const remove=button('×',()=>toggle(id,false));
+      remove.setAttribute('aria-label','Remove '+c.title);
+      chip.append(edit,remove);
+      $('rack').append(chip);
+    }
+    if(!state.bundle.size) $('rack').textContent='Drag prompts here or tap + to add';
+    for(const [id,b] of buttons){
+      const on=state.bundle.has(id);
+      b.textContent=on?'✓':'+';
+      b.setAttribute('aria-pressed',on);
+      b.setAttribute('aria-label',(on?'Remove ':'Add ')+cards.get(id).title);
+    }
+    $('exportBundle').disabled=!state.bundle.size;
+    $('exportBundle').textContent='Copy bundle ('+state.bundle.size+')';
+  }
+  function library(){
+    const query=$('findPrompt').value.toLowerCase().trim();
+    const live=$('liveOnly').getAttribute('aria-pressed')==='true';
+    buttons.clear();
+    $('groups').replaceChildren();
+    const sorted=[...CARDS].sort((a,b)=>Number(!!controls[b.id])-Number(!!controls[a.id]));
+    for(const category of new Set(['Movement & Physics',...sorted.map(c=>c.category)])){
+      const list=sorted.filter(c=>c.category===category && (!live||controls[c.id]) &&
+        [c.title,c.category,c.keywords,c.blurb,c.idea,c.prompt].join(' ').toLowerCase().includes(query));
+      if(!list.length) continue;
+      const group=document.createElement('section'), heading=document.createElement('h2');
+      heading.textContent=category;
+      const count=document.createElement('span');
+      count.textContent=list.length;
+      heading.append(count);
+      group.append(heading);
+      for(const c of list){
+        const row=document.createElement('div');
+        row.className='pick';
+        row.draggable=true;
+        row.ondragstart=e=>e.dataTransfer.setData(dragType,c.id);
+        const open=button(c.title,()=>inspect(c));
+        const desc=document.createElement('span'), badge=document.createElement('em');
+        badge.textContent=controls[c.id]?'Live':'';
+        desc.append(badge,(controls[c.id]?' · ':'Bundle only · ')+(c.blurb||c.when.replace(/^./,letter=>letter.toUpperCase())));
+        open.append(desc);
+        const add=button('+',e=>{
+          toggle(c.id);
+          if(e.detail) canvas.focus({preventScroll:true});
+        });
+        buttons.set(c.id,add);
+        row.append(open,add);
+        group.append(row);
+      }
+      $('groups').append(group);
+    }
+    if(!buttons.size){
+      const empty=document.createElement('p');
+      empty.textContent=live?'No matches. Try another search or turn off Live.':'No matches. Try another search.';
+      $('groups').append(empty);
+    }
+    $('library').scrollTop=0;
+    sync();
+  }
+  game.ondragover=e=>{
+    if(!e.dataTransfer.types.includes(dragType)) return;
+    e.preventDefault();
+    game.classList.add('target');
+  };
+  game.ondragleave=e=>{if(!game.contains(e.relatedTarget)) game.classList.remove('target')};
+  game.ondrop=e=>{
+    e.preventDefault();
+    game.classList.remove('target');
+    toggle(e.dataTransfer.getData(dragType),true);
+    canvas.focus();
+  };
+  $('liveOnly').onclick=e=>{
+    const b=e.currentTarget;
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    library();
+  };
+  $('findPrompt').oninput=library;
+  document.addEventListener('bundlechange',sync);
+  $('inspectBundle').onclick=()=>previewPrompt(false);
+  $('exportBundle').onclick=async()=>{
+    const text=buildBundleText();
+    try {
+      await navigator.clipboard.writeText(text);
+      $('gameStatus').textContent='Copied ✓';
+      setTimeout(status,1600);
+    } catch { previewPrompt(false) }
+  };
+  state.tuningText=()=>{
+    const lines=[...state.bundle].filter(id=>controls[id]).map(id=>cards.get(id).title+' — '+values(id));
+    if(!lines.length) return '';
+    return '\n\nPlayground settings (adapt pixel units to the project):\n'+lines.join('\n')+
+      '\nPlaytest these changes together and compare with the original controller.';
+  };
+
+  // World units are independent of the canvas resolution and refresh rate.
+  const platforms=[[0,205,174],[266,170,194]];
+  const keys=new Set();
+  let x,y,vx,vy,ground,grace,queued,impact,freeze,camera,won,paused=false,compare=false;
+  function value(id,index=0){
+    return !compare && state.bundle.has(id) ? controls[id][index][1] : 0;
+  }
+  function status(){
+    $('gameStatus').textContent=paused?'Paused':won?'Flag reached!':compare?'Original':'';
+  }
+  function reset(){
+    x=85;y=205;vx=vy=grace=queued=impact=freeze=camera=0;
+    ground=true;
+    won=paused=false;
+    $('pauseGame').textContent='Pause';
+    status();
+  }
+  $('restart').onclick=()=>{reset();canvas.focus()};
+  $('pauseGame').onclick=()=>{
+    paused=!paused;
+    $('pauseGame').textContent=paused?'Resume':'Pause';
+    status();
+    canvas.focus();
+  };
+  function press(key){
+    if(key==='compare'){compare=true;status();return}
+    if(key==='Space'&&!keys.has(key)&&!paused) queued=value('coyote-buffer',1)/1000+.001;
+    keys.add(key);
+  }
+  function release(key){
+    keys.delete(key);
+    if(key==='compare'){compare=false;status()}
+  }
+  function clearKeys(){keys.clear();queued=0;release('compare')}
+  window.addEventListener('blur',clearKeys);
+  document.addEventListener('focusin',e=>{if(e.target.closest('dialog')) clearKeys()});
+  for(const b of game.querySelectorAll('[data-key],#compareGame')){
+    const key=b.dataset.key||'compare';
+    b.onpointerdown=e=>{
+      e.preventDefault();
+      canvas.focus({preventScroll:true});
+      b.setPointerCapture(e.pointerId);
+      press(key);
+    };
+    b.onlostpointercapture=()=>release(key);
+    b.onkeydown=e=>{if(['Space','Enter'].includes(e.code)){e.preventDefault();press(key)}};
+    b.onkeyup=e=>{if(['Space','Enter'].includes(e.code)) release(key)};
+    b.onblur=()=>{if(!b.matches(':active')) release(key)};
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||$('playground').hidden||document.querySelector('dialog[open]')||
+      e.target.closest('input,button,textarea,select')||!['ArrowLeft','ArrowRight','Space'].includes(e.code)) return;
+    e.preventDefault();
+    if(!e.repeat) press(e.code);
+  });
+  window.addEventListener('keyup',e=>release(e.code));
+  function step(dt){
+    if(freeze>0){freeze-=dt;return}
+    const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+    const delta=175*dt/(value('accel-friction')/1000||dt);
+    vx+=Math.max(-delta,Math.min(delta,dir*175-vx));
+    // Fade out look-ahead near either edge so the hero stays in frame.
+    const look=dir*Math.min(x-12,448-x,value('dynamic-camera'));
+    camera+=(look-camera)*dt*5;
+    if(ground) grace=value('coyote-buffer')/1000;
+    if(queued>0 && (ground||grace>0)){
+      vy=-345;
+      ground=false;
+      grace=queued=0;
+    }
+    grace-=dt;
+    queued-=dt;
+    x=Math.max(12,Math.min(448,x+vx*dt));
+    const old=y;
+    vy+=700*dt*((vy>0?value('asymmetric-gravity'):!keys.has('Space')?value('asymmetric-gravity',1):1)||1);
+    y+=vy*dt;
+    ground=false;
+    impact=Math.max(0,impact-dt);
+    for(const [left,top,width] of platforms){
+      if(x+9<left||x-9>left+width||old>top||y<top) continue;
+      if(vy>80){impact=.2;freeze=value('hitstop-flash')/1000}
+      ground=true;
+      y=top;
+      vy=0;
+    }
+    if(y>320) reset();
+    if(!won&&ground&&x>=390){won=true;status()}
+  }
+
+  function rect(color,x,y,w,h){
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  }
+  function landscape(){
+    const sky=ctx.createLinearGradient(0,-60,0,212);
+    sky.addColorStop(0,'#212054');
+    sky.addColorStop(.56,'#895590');
+    sky.addColorStop(1,'#ffac85');
+    rect(sky,-200,-600,860,900);
+    for(let i=0;i<100;i++) rect('#fff6deaa',i*97%580-60,i*i*13%198-80,i%3+1,.7);
+    ctx.fillStyle='#fff1bc';
+    ctx.beginPath();
+    ctx.arc(327,96,34,0,Math.PI*2);
+    ctx.fill();
+    for(let k=0;k<2;k++){
+      ctx.fillStyle=['#855788','#5e457b'][k];
+      ctx.beginPath();
+      ctx.moveTo(-100,300);
+      for(let i=-3;i<15;i++) ctx.lineTo(i*48+k*23,95+39*k+Math.abs(i*61%83));
+      ctx.lineTo(650,300);
+      ctx.fill();
+    }
+    const mist=ctx.createLinearGradient(0,-60,0,170);
+    mist.addColorStop(0,'transparent');
+    mist.addColorStop(1,'rgba(255,210,210,'+value('atmosphere')/100+')');
+    rect(mist,-200,-60,860,360);
+    for(let i=-6;i<37;i++){
+      const base=137+25*Math.sin(i*.46)+Math.abs(i*17%28);
+      rect('#352e62',i*16-3,base+48,6,180);
+      ctx.fillStyle='#352e62';
+      for(let j=0;j<3;j++){
+        const w=12+j*6, top=base+j*18;
+        ctx.beginPath();
+        ctx.moveTo(i*16,top);
+        ctx.lineTo(i*16-w,top+37);
+        ctx.lineTo(i*16+w,top+37);
+        ctx.fill();
+      }
+    }
+    rect('#101221',-200,285,860,600);
+    for(const [left,top,width] of platforms){
+      const start=left||-150, size=width+150;
+      rect('#101221',start,top,size,400);
+      rect('#71e3ba',start,top,size,5);
+      for(let i=0;i<size-5;i+=6){
+        rect('#305364',start+i,top+5,6,4+i*7%13);
+        rect('#302950',start+i,top+24+i*19%49,4,4);
+      }
+    }
+    rect('#fff',390,110,3,60);
+    for(let i=0;i<24;i++) rect('#ff685f',393,110+i,21+Math.abs(i-12),1);
+    for(let i=0;i<3;i++){
+      const cx=228+i*27, cy=84+i*i*5;
+      ctx.fillStyle='#ffca45';
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,5,8,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='#fff6ba';
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+  }
+  function paint(){
+    const scale=Math.min(canvas.width/460,canvas.height/300);
+    const shake=value('trauma-shake')*impact*5;
+    const offset=Math.min(canvas.height*.56,canvas.height-125*devicePixelRatio);
+    const pan=Math.max(x-448,Math.min(x-12,camera));
+    ctx.setTransform(scale,0,0,scale,canvas.width/2-(230+pan+shake*Math.sin(impact*160))*scale,offset-175*scale);
+    landscape();
+    ctx.translate(x,y);
+    const squash=value('squash-stretch')*impact/20;
+    ctx.scale(1+squash,1-squash);
+    const border=value('outline');
+    if(border) rect('#17112e',-13-border,-22-border,26+border*2,22+border*2);
+    const mint=freeze>0?'white':'#67efc3';
+    rect(mint,-13,-22,26,18);
+    for(const dx of [-10,5]){
+      rect(mint,dx,-27,5,6);
+      rect(mint,dx,-4,5,4);
+    }
+    rect('#101221',-9,-18,18,9);
+    rect('white',-5,-16,3,4);
+    rect('white',3,-16,3,4);
+  }
+  new ResizeObserver(()=>{
+    canvas.width=Math.round(canvas.clientWidth*devicePixelRatio);
+    canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
+    if(canvas.width&&canvas.height) paint();
+  }).observe(canvas);
+  let last=0,remaining=0;
+  function frame(now){
+    if(!$('playground').hidden && !document.querySelector('dialog[open]')){
+      if(!paused) remaining+=Math.min(.05,(now-last)/1000);
+      while(remaining>=1/120){step(1/120);remaining-=1/120}
+      paint();
+    }
+    last=now;
+    requestAnimationFrame(frame);
+  }
+  function route(){
+    clearKeys();
+    const playing=!location.hash;
+    document.body.classList.toggle('playing',playing);
+    $('playground').hidden=!playing;
+    if(playing) window.scrollTo(0,0);
+    restoreLink();
+  }
+  $('guideLink').onclick=()=>{location.hash='guide'};
+  $('backToGame').onclick=()=>{location.hash=''};
+  window.onhashchange=route;
+  reset();
+  library();
+  route();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

@@ -31,7 +31,8 @@ body { margin:0 auto; max-width:1260px; padding:0 4% 90px; background:var(--page
 button,select,input { color:inherit; font:inherit; font-size:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); padding:10px 14px; min-height:42px; max-width:100% }
 button,summary,select { cursor:pointer; font-weight:600 }
 button:hover,select:hover { border-color:#717895 }
-:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+:focus-visible { outline:3px solid var(--mint); outline-offset:2px }
+:root.pointer :focus-visible,:focus:not(:focus-visible) { outline:none }
 button.active,.primary,[aria-pressed=true] { background:var(--mint); color:var(--on-mint); border-color:transparent }
 button:hover { filter:brightness(var(--hover-brightness)) }
 header,.row,.actions,.demo-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
@@ -102,7 +103,7 @@ a { color:var(--mint) }
   dialog { border-color:var(--line) }
   dialog::backdrop { background:#151d3b70 }
 }
-.tune button:focus-visible,#level:focus-visible { outline-offset:-3px }
+.tune button:focus-visible,#level:focus-visible,#experiment:focus-visible,#library:focus-visible { outline-offset:-3px }
 </style>
 <script type="module">
   if (location.protocol !== 'file:') {
@@ -287,29 +288,30 @@ body.playing {max-width:none;padding:0;overflow:hidden}
  #rack {padding:0 6px}
 }
 [hidden],#playground [hidden] {display:none!important}
-.destination {position:relative}
 #playground header {z-index:3}
-#playground header :is(.destination img,a img) {display:block;width:24px;height:24px}
-#playground header :is(.destination button,#repo,#settings) {display:flex;align-items:center;justify-content:center;padding:7px;min-width:40px;min-height:40px}
-#adeChoice:after {content:'▾';margin-left:5px;color:var(--muted)}
-#adeMenu {position:absolute;right:0;top:calc(100% + 8px);padding:7px;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #080a2044}
-#adeMenu button[aria-pressed=true] {outline:2px solid var(--mint);outline-offset:-2px;background:color-mix(in srgb,var(--mint) 10%,transparent)}
-#repo {color:inherit}
-#repo svg {width:24px;fill:currentColor}
-.github-button {display:flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-size:14px;font-weight:650;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:9px}
-.github-button:hover {border-color:var(--mint)}
-#starCount:not(:empty) {border-left:1px solid var(--line);padding-left:5px}
-@media(max-width:480px){
- .github-button {font-size:12px;padding:0 4px;gap:3px}
- .github-button .label {display:none}
-}
-@media(max-width:380px){
- #playground header :is(#inspectBundle,#exportBundle,#sendPrompt) {white-space:normal;padding-inline:3px}
-}
+#playground header :is(#settings,#browse,#repo,.destination button,#sendPrompt) {display:flex;align-items:center;justify-content:center;min-height:42px}
+#playground header :is(#settings,#browse) {width:42px;padding:0}
+#playground header #browse {display:none}
+.destination {position:relative;display:flex}
+#playground header .destination img {display:block;width:22px;height:22px}
 #sendPrompt,#openAgent {display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;padding:9px 14px;min-height:42px;text-decoration:none;font-weight:650;font-size:14px;cursor:pointer}
+#sendPrompt,#exportBundle {border-radius:9px 0 0 9px;white-space:nowrap}
 #sendPrompt[aria-disabled=true],#exportBundle:disabled {opacity:.62;cursor:default}
 #openAgent {background:var(--mint);color:var(--on-mint,#101221)}
 #sendPrompt img {border-radius:5px;background:#16182c}
+#adeChoice {border-radius:0 9px 9px 0;border-left:1px solid color-mix(in srgb,var(--on-mint) 35%,transparent);gap:7px;padding:0 11px;font-variant-numeric:tabular-nums}
+#adeChoice[aria-expanded=true] svg {transform:rotate(180deg)}
+.destination > :focus-visible {position:relative;z-index:1}
+#adeMenu {position:absolute;right:0;top:calc(100% + 6px);width:206px;max-height:calc(100dvh - 80px);overflow:auto;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #080a2044}
+#playground header #adeMenu button {justify-content:start;width:100%;gap:10px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font-size:14px}
+#playground header #adeMenu button:hover {background:var(--page)}
+#playground header #adeMenu button[aria-pressed=true] {color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+#adeMenu [aria-pressed=true]:after {content:'✓';margin-left:auto}
+#adeMenu hr {margin:5px 6px;border:0;border-top:1px solid var(--line)}
+.github-button {gap:6px;color:inherit;text-decoration:none;font-size:14px;font-weight:650;padding:0 11px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
+.github-button:hover {border-color:var(--mint)}
+#repo svg:first-child {width:22px;fill:currentColor}
+#starCount:not(:empty) {border-left:1px solid var(--line);padding-left:6px}
 #config {max-height:92dvh}
 #config h3 {margin-top:18px}
 #config textarea {font:13px/1.45 monospace;height:122px;min-height:85px;display:block;padding:10px;margin:8px 0;resize:vertical;background:var(--page,#101221);color:var(--ink);border:1px solid var(--line);border-radius:9px}
@@ -332,11 +334,27 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 @media(max-width:760px){
  #playground h1 {display:none}
  #playground header {justify-content:space-between;gap:3px;padding:6px}
- #playground header :is(button,#sendPrompt) {font-size:12px;padding:5px 7px;min-height:38px}
- #playground header :is(.destination button,#repo,#settings) {min-width:34px;padding:5px}
- #playground header :is(.destination img,a img) {width:21px;height:21px}
- #adeMenu {right:auto;left:50%;transform:translateX(-50%)}
+ #playground header :is(button,#sendPrompt,.github-button) {font-size:12px;padding:5px 8px}
+ #playground header .destination img,#repo svg:first-child {width:20px;height:20px}
+ .destination {position:static}
+ #adeMenu {right:50%;transform:translateX(50%)}
  #config {padding:15px}
+}
+@media(max-width:480px){
+ .github-button .label {display:none}
+ .github-button,#adeChoice {gap:4px}
+ #starCount:not(:empty) {padding-left:4px}
+}
+@media(max-width:360px){
+ #playground header :is(button,#sendPrompt,.github-button) {padding-inline:5px}
+ #playground header :is(#settings,#browse) {width:38px}
+ #exportBundle span {display:none}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #playground header #browse {display:flex}
+ #browse[aria-expanded=true] {color:var(--mint);border-color:var(--mint)}
+ .workspace:has(#library[hidden]) {grid-template-rows:100%}
+ #adeChoice {min-width:42px}
 }
 
 #coursePanel {display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px;font-size:13px}
@@ -375,26 +393,37 @@ body.playing {max-width:none;padding:0;overflow:hidden}
  #coursePanel {gap:5px;padding:6px 9px;font-size:12px}
  #coursePanel :is(button,select) {font-size:12px;padding:5px 7px}
 }
+@media(max-width:760px) and (orientation:portrait){
+ #game.platform .controls {flex-wrap:wrap;gap:6px;padding:8px 6px max(8px,env(safe-area-inset-bottom))}
+ #game .controls button {min-height:46px}
+ #game .controls [data-key] {flex:1;max-width:86px;font-size:16px}
+ #game .controls [data-key=Space] {font-size:13px}
+}
 </style>
 </head>
 <body>
 <div id="playground" hidden>
   <header>
     <h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E" width="36" height="36" alt="">Game Dev Cheatsheet <small>Unity / C#</small></h1>
+    <button id="browse" aria-label="Browse prompts" title="Browse prompts" aria-expanded="false" aria-controls="library"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
     <button id="settings" aria-label="Unity settings" title="Unity settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="6" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
-    <button id="inspectBundle">Bundle (0)</button>
     <div class="destination">
-      <button id="adeChoice" aria-expanded="false" aria-controls="adeMenu"></button>
-      <div id="adeMenu" hidden><button data-ade="copy" title="Copy prompt" aria-label="Copy prompt"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlPSIjOGM5MWFjIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcng9IjIiLz48cGF0aCBkPSJNNCAxNkgzVjNIMTZWNSIvPjwvc3ZnPg==" alt=""></button>
+      <button id="exportBundle" class="primary" aria-label="Copy prompt">Copy<span>&nbsp;prompt</span></button>
+      <a id="sendPrompt" class="primary" target="_blank" rel="noopener noreferrer" hidden></a>
+      <button id="adeChoice" class="primary" aria-expanded="false" aria-controls="adeMenu">
+        <span id="bundleCount">0</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5"/></svg>
+      </button>
+      <div id="adeMenu" hidden>
+        <button id="inspectBundle">Bundle (0)</button>
+        <hr>
+        <button data-ade="copy" title="Copy prompt" aria-label="Copy prompt"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlPSIjOGM5MWFjIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcng9IjIiLz48cGF0aCBkPSJNNCAxNkgzVjNIMTZWNSIvPjwvc3ZnPg==" alt=""></button>
 <button data-ade="t3" title="T3" aria-label="T3"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIrSURBVFhH7Ze9zyFRFIdPNG+hR6JgswoUColCFAqNWnT+BhIFEvEHKCRqHxEfiUSiRMNush+NQiSIgkIhIpHd9RGFytkc4a65d8S7We+8WzjJo/A7957HzJjJAAB8AIAOAKwA4IdC0Cya+REA4AsA4DvxjQS2MoFS7Ejgp0ygFL9IgM4JHygF/finwFPgj4Ber8d2u42dTudVNJtNNBgMWC6XhYwnm83yw0UBi8WCf1s2mw33+z3/tVDL5ZIfLgoYjUacTCY4nU4Zu92ObbLdbiXZcDhEk8mErVYLR6MRYzAYYL/fx+PxyNZWq1V+uChAqFQqCXR4L5XL5YRcZtMTqVSKCXS7XVSr1UKPrABPsVhkAplMRsjlCIfDbA0dUY1GI/ScuS9QKpXYZjcuJAmBQID1r9drtFqtQs8VjxeYzWas/3A4YK/Xw0gkIvSdebzAfD5n/deVz+eF3jcRcDqd6PF40O/3Y71el0i4XC6+//ECPPRXvVQ8HufzxwjY7XbU6XTC98R4PGbrY7EYn/+7wMvLCy4WC1ytVphOp0+H3u12o8/nw0ajwdZSORwOfv19Af5GxOehUEgy5FYVCgVh7asEarUa24Rk+JyeBZVKBTebjWTgpehWnkwmb9017wvQjYSuasJsNgv5Ba1Wi16vF4PBICYSCYxGo6fTQU9YvveK+wJvzFPg/xCgDz5QitOLybu/mn2VCZTiOwnQK/Kn87VAp0MJaNZnmv0b6GK/0JG1YiMAAAAASUVORK5CYII=" alt=""></button>
 <button data-ade="claude" title="Claude" aria-label="Claude"><img src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNsYXVkZTwvdGl0bGU+PHBhdGggZD0iTTQuNzA5IDE1Ljk1NWw0LjcyLTIuNjQ3LjA4LS4yMy0uMDgtLjEyOEg5LjJsLS43OS0uMDQ4LTIuNjk4LS4wNzMtMi4zMzktLjA5Ny0yLjI2Ni0uMTIyLS41NzEtLjEyMUwwIDExLjc4NGwuMDU1LS4zNTIuNDgtLjMyMS42ODYuMDYgMS41Mi4xMDMgMi4yNzguMTU4IDEuNjUyLjA5NyAyLjQ0OS4yNTVoLjM4OWwuMDU1LS4xNTctLjEzNC0uMDk4LS4xMDMtLjA5Ny0yLjM1OC0xLjU5Ni0yLjU1Mi0xLjY4OC0xLjMzNi0uOTcyLS43MjQtLjQ5MS0uMzY0LS40NjItLjE1OC0xLjAwOC42NTYtLjcyMi44ODEuMDYuMjI1LjA2MS44OTMuNjg2IDEuOTA4IDEuNDc2IDIuNDkxIDEuODMzLjM2NS4zMDQuMTQ1LS4xMDMuMDE5LS4wNzMtLjE2NC0uMjc0LTEuMzU1LTIuNDQ2LTEuNDQ2LTIuNDktLjY0NC0xLjAzMi0uMTctLjYxOWEyLjk3IDIuOTcgMCAwMS0uMTA0LS43MjlMNi4yODMuMTM0IDYuNjk2IDBsLjk5Ni4xMzQuNDIuMzY0LjYyIDEuNDE0IDEuMDAyIDIuMjI5IDEuNTU1IDMuMDMuNDU2Ljg5OC4yNDMuODMyLjA5MS4yNTVoLjE1OFY5LjAxbC4xMjgtMS43MDYuMjM3LTIuMDk1LjIzLTIuNjk1LjA4LS43Ni4zNzYtLjkxLjc0Ny0uNDkyLjU4NC4yOC40OC42ODUtLjA2Ny40NDQtLjI4NiAxLjg1MS0uNTU5IDIuOTAzLS4zNjQgMS45NDJoLjIxMmwuMjQzLS4yNDIuOTg1LTEuMzA2IDEuNjUyLTIuMDY0LjczLS44Mi44NS0uOTA0LjU0Ny0uNDMxaDEuMDMzbC43NiAxLjEyOS0uMzQgMS4xNjYtMS4wNjQgMS4zNDctLjg4MSAxLjE0Mi0xLjI2NCAxLjctLjc5IDEuMzYuMDczLjExLjE4OC0uMDIgMi44NTYtLjYwNiAxLjU0My0uMjggMS44NDEtLjMxNS44MzMuMzg4LjA5MS4zOTUtLjMyOC44MDctMS45NjkuNDg2LTIuMzA5LjQ2Mi0zLjQzOS44MTMtLjA0Mi4wMy4wNDkuMDYxIDEuNTQ5LjE0Ni42NjIuMDM2aDEuNjIybDMuMDIuMjI1Ljc5LjUyMi40NzQuNjM4LS4wNzkuNDg1LTEuMjE1LjYyLTEuNjQtLjM4OS0zLjgyOS0uOTEtMS4zMTItLjMyOWgtLjE4MnYuMTFsMS4wOTMgMS4wNjggMi4wMDYgMS44MSAyLjUwOSAyLjMzLjEyNy41NzgtLjMyMi40NTUtLjM0LS4wNDktMi4yMDUtMS42NTctLjg1MS0uNzQ3LTEuOTI2LTEuNjJoLS4xMjh2LjE3bC40NDQuNjQ5IDIuMzQ1IDMuNTIxLjEyMiAxLjA4LS4xNy4zNTMtLjYwOC4yMTMtLjY2OC0uMTIyLTEuMzc0LTEuOTI1LTEuNDE1LTIuMTY3LTEuMTQzLTEuOTQzLS4xNC4wOC0uNjc0IDcuMjU0LS4zMTYuMzctLjcyOS4yOC0uNjA3LS40NjEtLjMyMi0uNzQ3LjMyMi0xLjQ3Ni4zODktMS45MjQuMzE1LTEuNTMuMjg2LTEuOS4xNy0uNjMyLS4wMTItLjA0Mi0uMTQuMDE4LTEuNDM0IDEuOTY3LTIuMTggMi45NDUtMS43MjYgMS44NDUtLjQxNC4xNjQtLjcxNy0uMzcuMDY3LS42NjIuNDAxLS41ODkgMi4zODgtMy4wMzYgMS40NC0xLjg4Mi45My0xLjA4Ni0uMDA2LS4xNThoLS4wNTVMNC4xMzIgMTguNTZsLTEuMTMuMTQ2LS40ODctLjQ1Ni4wNjEtLjc0Ni4yMzEtLjI0MyAxLjkwOC0xLjMxMi0uMDA2LjAwNnoiIGZpbGw9IiNEOTc3NTciIGZpbGwtcnVsZT0ibm9uemVybyI+PC9wYXRoPjwvc3ZnPg==" alt=""></button>
 <button data-ade="codex" title="Codex" aria-label="Codex"><img src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNvZGV4PC90aXRsZT48cGF0aCBkPSJNMTkuNTAzIDBINC40OTZBNC40OTYgNC40OTYgMCAwMDAgNC40OTZ2MTUuMDA3QTQuNDk2IDQuNDk2IDAgMDA0LjQ5NiAyNGgxNS4wMDdBNC40OTYgNC40OTYgMCAwMDI0IDE5LjUwM1Y0LjQ5NkE0LjQ5NiA0LjQ5NiAwIDAwMTkuNTAzIDB6IiBmaWxsPSIjZmZmIj48L3BhdGg+PHBhdGggZD0iTTkuMDY0IDMuMzQ0YTQuNTc4IDQuNTc4IDAgMDEyLjI4NS0uMzEyYzEgLjExNSAxLjg5MS41NCAyLjY3MyAxLjI3NS4wMS4wMS4wMjQuMDE3LjAzNy4wMjFhLjA5LjA5IDAgMDAuMDQzIDAgNC41NSA0LjU1IDAgMDEzLjA0Ni4yNzVsLjA0Ny4wMjIuMTE2LjA1N2E0LjU4MSA0LjU4MSAwIDAxMi4xODggMi4zOTljLjIwOS41MS4zMTMgMS4wNDEuMzE1IDEuNTk1YTQuMjQgNC4yNCAwIDAxLS4xMzQgMS4yMjMuMTIzLjEyMyAwIDAwLjAzLjExNWMuNTk0LjYwNy45ODggMS4zMyAxLjE4MyAyLjE3LjI4OSAxLjQyNS0uMDA3IDIuNzEtLjg4NyAzLjg1NGwtLjEzNi4xNjZhNC41NDggNC41NDggMCAwMS0yLjIwMSAxLjM4OC4xMjMuMTIzIDAgMDAtLjA4MS4wNzZjLS4xOTEuNTUxLS4zODMgMS4wMjMtLjc0IDEuNDk0LS45IDEuMTg3LTIuMjIyIDEuODQ2LTMuNzExIDEuODM4LTEuMTg3LS4wMDYtMi4yMzktLjQ0LTMuMTU3LTEuMzAyYS4xMDcuMTA3IDAgMDAtLjEwNS0uMDI0Yy0uMzg4LjEyNS0uNzguMTQzLTEuMjA0LjEzOGE0LjQ0MSA0LjQ0MSAwIDAxLTEuOTQ1LS40NjYgNC41NDQgNC41NDQgMCAwMS0xLjYxLTEuMzM1Yy0uMTUyLS4yMDItLjMwMy0uMzkyLS40MTQtLjYxN2E1LjgxIDUuODEgMCAwMS0uMzctLjk2MSA0LjU4MiA0LjU4MiAwIDAxLS4wMTQtMi4yOTguMTI0LjEyNCAwIDAwLjAwNi0uMDU2LjA4NS4wODUgMCAwMC0uMDI3LS4wNDggNC40NjcgNC40NjcgMCAwMS0xLjAzNC0xLjY1MSAzLjg5NiAzLjg5NiAwIDAxLS4yNTEtMS4xOTIgNS4xODkgNS4xODkgMCAwMS4xNDEtMS42Yy4zMzctMS4xMTIuOTgyLTEuOTg1IDEuOTMzLTIuNjE4LjIxMi0uMTQxLjQxMy0uMjUxLjYwMS0uMzMuMjE1LS4wODkuNDMtLjE2NC42NDYtLjIyN2EuMDk4LjA5OCAwIDAwLjA2NS0uMDY2IDQuNTEgNC41MSAwIDAxLjgyOS0xLjYxNSA0LjUzNSA0LjUzNSAwIDAxMS44MzctMS4zODh6bTMuNDgyIDEwLjU2NWEuNjM3LjYzNyAwIDAwMCAxLjI3MmgzLjYzNmEuNjM3LjYzNyAwIDEwMC0xLjI3MmgtMy42MzZ6TTguNDYyIDkuMjNhLjYzNy42MzcgMCAwMC0xLjEwNi42MzFsMS4yNzIgMi4yMjQtMS4yNjYgMi4xMzZhLjYzNi42MzYgMCAxMDEuMDk1LjY0OWwxLjQ1NC0yLjQ1NWEuNjM2LjYzNiAwIDAwLjAwNS0uNjRMOC40NjIgOS4yM3oiIGZpbGw9InVybCgjbG9iZS1pY29ucy1jb2RleC1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWNvZGV4LV9SXzBfIiB4MT0iMTIiIHgyPSIxMiIgeTE9IjMiIHkyPSIyMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0IxQTdGRiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM3QTlERkYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOTQxRkYiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48L3N2Zz4=" alt=""></button>
-</div>
+      </div>
     </div>
-    <button id="exportBundle" class="primary">Copy prompt</button>
-    <a id="sendPrompt" class="primary" target="_blank" rel="noopener noreferrer" hidden></a>
-    <a id="repo" href="https://github.com/seankoji-com/game-dev-cheatsheet" title="GitHub repository" aria-label="GitHub repository" target="_blank" rel="noopener noreferrer"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
-    <a class="github-button" href="https://github.com/seankoji-com/game-dev-cheatsheet" data-icon="octicon-star" data-show-count="true" aria-label="Star seankoji-com/game-dev-cheatsheet on GitHub" aria-describedby="starCount" target="_blank" rel="noopener noreferrer">
+    <a id="repo" class="github-button" title="Star on GitHub" href="https://github.com/seankoji-com/game-dev-cheatsheet" data-icon="octicon-star" data-show-count="true" aria-label="Star seankoji-com/game-dev-cheatsheet on GitHub" aria-describedby="starCount" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1l2.2 4.6 5 .7-3.6 3.5.8 5L8 12.4l-4.4 2.4.8-5L.8 6.3l5-.7Z"/></svg>
       <span class="label">Star</span><span id="starCount"></span>
     </a>
@@ -418,7 +447,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         <button id="compareGame">Hold to compare</button>
       </div>
     </div>
-    <div id="library">
+    <div id="library" role="navigation" aria-label="Prompts" tabindex="-1">
       <div id="stackSlot"><div id="stack"></div></div>
       <div id="groups"></div>
       <div id="coursePanel" hidden>
@@ -9888,14 +9917,19 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     const saved=localStorage.getItem(destinationKey);
     if(Object.hasOwn(destinations,saved))destination=saved;
   }catch{}
+  // Pointer actions often move focus programmatically, including back to the canvas.
+  const root=document.documentElement;
+  root.classList.add('pointer');
+  document.addEventListener('pointerdown',()=>root.classList.add('pointer'),true);
+  document.addEventListener('keydown',()=>root.classList.remove('pointer'),true);
+
   const picker=$('adeMenu'),choice=$('adeChoice');
+  const options=picker.querySelectorAll('[data-ade]');
+  for(const option of options)option.append(option.title);
+  const agentIcon=()=>picker.querySelector('[aria-pressed=true] img').cloneNode();
   function setDestination(id){
     destination=id;
-    const name=destinations[id].name;
-    choice.replaceChildren(picker.querySelector('[data-ade="'+id+'"] img').cloneNode());
-    choice.title='Choose destination · '+name;
-    choice.setAttribute('aria-label',choice.title);
-    for(const button of picker.children)button.setAttribute('aria-pressed',button.dataset.ade===id);
+    for(const button of options)button.setAttribute('aria-pressed',button.dataset.ade===id);
     try{localStorage.setItem(destinationKey,id)}catch{}
     updateDelivery();
   }
@@ -9904,16 +9938,21 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   }
   choice.onclick=()=>{
     if(!picker.hidden)return closePicker();
+    showLibrary(false);
     picker.hidden=false;
     choice.setAttribute('aria-expanded','true');
     picker.querySelector('[aria-pressed=true]').focus();
   };
-  for(const b of picker.children)b.onclick=()=>{setDestination(b.dataset.ade);closePicker();choice.focus()};
-  document.addEventListener('click',e=>{if(!e.target.closest('.destination'))closePicker()});
-  document.addEventListener('focusin',e=>{if(!e.target.closest('.destination'))closePicker()});
-  picker.onkeydown=e=>{
-    if(e.key==='Escape'){closePicker();choice.focus()}
-    const buttons=[...picker.children],i=buttons.indexOf(e.target);
+  for(const b of options)b.onclick=()=>{setDestination(b.dataset.ade);closePicker();choice.focus()};
+  function dismissPicker(e){
+    if(!picker.contains(e.target)&&!choice.contains(e.target))closePicker();
+  }
+  document.addEventListener('click',dismissPicker);
+  document.addEventListener('focusin',dismissPicker);
+  choice.parentElement.onkeydown=e=>{
+    if(picker.hidden)return;
+    if(e.key==='Escape'){closePicker();choice.focus();return}
+    const buttons=[...picker.querySelectorAll('button')],i=buttons.indexOf(e.target);
     if(e.key.startsWith('Arrow')){
       e.preventDefault();
       buttons[(i+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)+buttons.length)%buttons.length].focus();
@@ -9938,10 +9977,13 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     const send=destination!=='copy',empty=!state.bundle.size;
     $('exportBundle').hidden=send;
     $('exportBundle').disabled=empty;
+    $('bundleCount').textContent=state.bundle.size;
     $('inspectBundle').textContent='Bundle ('+state.bundle.size+')';
+    choice.title='Bundle ('+state.bundle.size+') and destination · '+target.name;
+    choice.setAttribute('aria-label',choice.title);
     link.hidden=!send;
     if(!send){link.removeAttribute('href');return}
-    link.replaceChildren('Send to ',choice.firstChild.cloneNode());
+    link.replaceChildren('Send to ',agentIcon());
     link.setAttribute('aria-label','Send to '+target.name);
     link.setAttribute('aria-disabled',empty);
     const url=!empty&&draftLink(buildBundleText());
@@ -9974,7 +10016,33 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     fallback.textContent=url?'Open a draft for review, or copy the prompt if the app is unavailable.':'Too long for a draft link. Copy the complete prompt, open '+target.name+' and paste it there.';
   });
 
-  const pane=$('library'),stack=$('stack');
+  const pane=$('library'),stack=$('stack'),browse=$('browse');
+  const portrait=matchMedia('(max-width:760px) and (orientation:portrait)');
+  function updateRackHint(){
+    if(!state.bundle.size)$('rack').textContent=pane.hidden?'Open ☰ to choose a prompt':'Tap a row to try it, or hold and drag it here';
+  }
+  function showLibrary(open){
+    pane.hidden=portrait.matches&&!open;
+    browse.setAttribute('aria-expanded',String(open));
+    updateRackHint();
+    if(open){
+      measureGroups();
+      pane.focus({preventScroll:true});
+    }
+  }
+  browse.onclick=()=>showLibrary(pane.hidden);
+  portrait.onchange=()=>{
+    const inPane=pane.contains(document.activeElement);
+    showLibrary(false);
+    if(inPane&&portrait.matches)browse.focus();
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&portrait.matches&&!pane.hidden&&!document.querySelector('dialog[open]')){
+      showLibrary(false);
+      browse.focus();
+    }
+  });
+  showLibrary(false);
   let headings=[],offsets=[],height=0,limit=0;
   function pinHeaders(){
     let n=0;
@@ -9992,6 +10060,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(wasFocused&&!stack.contains(document.activeElement))stack.lastChild?.focus({preventScroll:true});
   }
   function measureGroups(){
+    if(pane.hidden)return;
     height=headings[0]?.offsetHeight||1;
     limit=Math.max(height,Math.floor(pane.clientHeight*.36/height)*height);
     stack.style.maxHeight=limit+'px';
@@ -10173,6 +10242,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   };
   $('tryAction').onclick=()=>interact({x:192,y:90});
   function focusPlay(){
+    showLibrary(false);
     (mounted?deck:canvas).focus({preventScroll:true});
   }
   function toggle(id,add=!state.bundle.has(id)){
@@ -10250,7 +10320,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         copyOne.before(hint);
       }
       link.className='singleSend';
-      link.append(url?'Send to ':'Open ',choice.firstChild.cloneNode());
+      link.append(url?'Send to ':'Open ',agentIcon());
       link.setAttribute('aria-label',(url?'Send to ':'Open ')+target.name);
       find('details').append(link);
     }
@@ -10293,7 +10363,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       rack.append(chip);
     }
     rack.classList.toggle('empty',!state.bundle.size);
-    if(!state.bundle.size)rack.textContent='Tap a row to try it, or hold and drag it here';
+    updateRackHint();
     rack.scrollLeft=left;
     for(const [id,b] of buttons)b.setAttribute('aria-pressed',state.bundle.has(id));
     updateDelivery();
@@ -10967,7 +11037,11 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     focusPlay();
   };
   document.addEventListener('bundlechange',sync);
-  $('inspectBundle').onclick=()=>previewPrompt(false);
+  $('inspectBundle').onclick=()=>{
+    closePicker();
+    choice.focus();
+    previewPrompt(false);
+  };
   $('exportBundle').onclick=async()=>{
     const text=buildBundleText();
     try {
@@ -11067,7 +11141,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   window.addEventListener('keydown',e=>{
     const code=course&&enabled('remap')&&aliasesByKey[e.code]||e.code;
     if(e.defaultPrevented||mounted||$('playground').hidden||document.querySelector('dialog[open]')||
-      e.target.closest('input,button,textarea,select')||!['ArrowLeft','ArrowRight','Space'].includes(code)&&!(course&&code==='ArrowDown')) return;
+      e.target.closest('input,button,textarea,select,#library')||!['ArrowLeft','ArrowRight','Space'].includes(code)&&!(course&&code==='ArrowDown')) return;
     e.preventDefault();touchMode=false;
     if(!e.repeat)holdInput(e.code,code);
   });

@@ -24,16 +24,16 @@
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
 * { box-sizing:border-box }
-:root { color-scheme:dark; --page:#101221; --panel:#1b1e32; --line:#343852; --on-mint:#0c2631 }
+:root { color-scheme:dark; --page:#101221; --panel:#1b1e32; --line:#343852 }
 /* The platformer controls always sit over dark artwork. */
-:root,#game { --ink:#f5f4ff; --muted:#b1b6cf; --mint:#67efc3; --gold:#ffcf75 }
+:root,#game { --ink:#f5f4ff; --muted:#b1b6cf; --mint:#67efc3; --on-mint:#0c2631; --gold:#ffcf75; --hover-brightness:1.13 }
 body { margin:0 auto; max-width:1260px; padding:0 4% 90px; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
 button,select,input { color:inherit; font:inherit; font-size:14px; border-radius:9px; background:var(--panel); border:1px solid var(--line); padding:10px 14px; min-height:42px; max-width:100% }
 button,summary,select { cursor:pointer; font-weight:600 }
 button:hover,select:hover,article:hover { border-color:#717895 }
 :focus-visible { outline:3px solid var(--gold); outline-offset:2px }
 button.active,.primary,[aria-pressed=true] { background:var(--mint); color:var(--on-mint); border-color:transparent }
-button:hover { filter:brightness(1.13) }
+button:hover { filter:brightness(var(--hover-brightness)) }
 header,.row,.actions,.demo-controls,.tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 header,.row { justify-content:space-between }
 header { padding:24px 0 }
@@ -172,10 +172,9 @@ article { scroll-margin-top:12px }
 #recipe { max-width:100% }
 /* Keep the illustrated scenes and charts on their original dark backgrounds. */
 @media (prefers-color-scheme: light) {
-  :root { color-scheme:light; --page:#f5f7fc; --ink:#191e36; --muted:#495470; --panel:#fff; --line:#c3cbe0; --mint:#006b56; --on-mint:white; --gold:#874800 }
+  :root { color-scheme:light; --page:#f5f7fc; --ink:#191e36; --muted:#495470; --panel:#fff; --line:#c3cbe0; --mint:#006b56; --on-mint:white; --gold:#874800; --hover-brightness:.95 }
   #feature { background:linear-gradient(115deg,#e5eafb,#f2f4ff); border-color:var(--line) }
   button,select,input { border-color:#78849f }
-  button:hover { filter:brightness(.95) }
   button:hover,select:hover,article:hover { border-color:#414e70 }
   .selected,nav button.active { background:#dbf6ee }
   [data-bundle][aria-pressed=false] { background:#eefaf7 }

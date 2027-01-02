@@ -484,12 +484,12 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         title: "Breaking up repetition",
         timing: 'polish',
-        keywords: "procedural clutter scattering density spacing randomness instancing",
+        keywords: "procedural clutter scattering density spacing randomness instancing foliage wind phase offset",
         demoId: 'scatter',
-        when: "repeated props form a distracting grid.",
-        idea: "Density controls how many objects you try to place. Spacing keeps them apart. Randomness breaks the rhythm. Leave deliberate patterns and readable paths alone.",
-        test: "Raise density and then spacing. Can you break up repeated rows without blocking the route?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use the project’s existing assets to test repeatable procedural placement. Expose density, minimum spacing and variation. Respect navigation, sightlines and authored placement. Compare rendering cost before and after."
+        when: "repeated props form a grid or every plant sways in sync.",
+        idea: "Density controls how many objects you try to place. Spacing keeps them apart. For a patch of flowers, vary facing and bloom stage. Let one gust move the whole patch, but start each stem at a slightly different point in its sway cycle.",
+        test: "Raise density, then spacing. Can you still see the path? Watch a gust pass. Do all the stems reverse at once?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Test repeatable placement with existing assets. Expose density, minimum spacing and variation. Preserve paths, sightlines and authored placements. For wind, give each plant a stable phase offset from its seed. Keep roots fixed. Compare rendering cost before and after."
       },
       {
         id: 'outline',
@@ -556,12 +556,12 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         title: "Telling a story with decals",
         timing: 'polish',
-        keywords: "contextual decals wear layering repeated surfaces storytelling",
+        keywords: "contextual decals wear layering repeated surfaces storytelling water stains planks",
         demoId: 'decals',
         when: "identical surfaces give no clues about how a place is used.",
-        idea: "A decal adds a local mark without changing the base texture. Wear near a handle suggests repeated use. Place marks where something happened and leave quiet areas clean. Skip layers that add noise.",
-        test: "Toggle the layers. Can you tell which panel sees the most use without covering the identifying marks?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Choose a repeated surface in the existing scene. Layer a few contextual decals that suggest how it is used. Check projection, overlap and draw cost. Leave unrelated surfaces alone."
+        idea: "A decal adds a local mark without changing the base texture. Wear near a handle suggests repeated use. On a dock, vary the nicks on each plank but let one water stain cross several boards. The outline should line up across the gaps.",
+        test: "Toggle the layers. Which panel sees the most use? On a deck, look through the gaps for stray marks below.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Choose a repeated surface and add a few decals where use would leave marks. For a water stain across planks, keep the projection shallow enough to miss the supports below. Check overlap and draw cost. Leave unrelated surfaces alone."
       },
       {
         id: 'pbr-imperfections',
@@ -686,12 +686,12 @@ article { scroll-margin-top:12px }
         timing: 'polish',
         demoId: 'reflections',
         title: "Reflections",
-        keywords: "reflection probes planar reflections SSR screen space",
+        keywords: "reflection probes planar reflections SSR screen space water ripples specular highlights",
         when: "a moving character vanishes from a puddle when the camera turns.",
-        idea: "A probe stores a view from one point. A baked probe misses moving objects. A planar reflection renders a mirrored view for a flat surface. Screen space reflections (SSR) reuse visible pixels, so a reflection can disappear when its source leaves the screen.",
+        idea: "A baked probe captures one viewpoint and misses moving objects. A planar reflection renders a mirrored view for a flat surface. Screen space reflections (SSR) lose detail when the source leaves the screen. On water, small ripples tilt the surface normals, breaking a broad sun reflection into moving glints.",
         demoTip: "Raise the light past the top edge. Which view keeps its reflection? Which shows only the skyline throughout?",
-        test: "Move a bright object out of the camera view while its reflection should remain visible. Compare where the reflection fades or disappears with each supported method.",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baked probe, planar reflection and SSR where supported on one reflective surface. Move a bright object out of frame, inspect edge loss and measure GPU time. Keep a probe fallback."
+        test: "Move a bright object out of frame. Does its reflection vanish? On water, freeze the camera and toggle the ripples. Do the glints follow the waves?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baked probe, planar reflection and SSR where supported. Move a bright object off screen and check edge loss. Keep a probe fallback. For water, toggle normal map ripples separately. Replay the same camera path at fixed exposure and compare screenshots and GPU frame time."
       },
       {
         id: 'shadow-quality',
@@ -734,11 +734,11 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         timing: 'polish',
         title: "Shaping light",
-        keywords: "cookies gobos colour temperature IES photometric profile",
-        when: "a lamp casts a plain circle instead of a recognisable pattern.",
-        idea: "A cookie projects a mask like a theatrical gobo. Colour temperature changes the tint. An IES profile describes how strongly a real fixture emits light in each direction.",
-        test: "Aim a lamp at a blank wall. Rotate the pattern, then change the tint. Can you still read the edge of the beam?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Try a cookie on one existing light. Compare its beam with a supported IES profile if available. Tune colour temperature at fixed exposure and verify the fallback without a profile."
+        keywords: "cookies gobos colour temperature IES photometric profile off-screen shadows branches",
+        when: "a lamp casts a plain circle or sunlight falls evenly across a whole wall.",
+        idea: "A cookie projects a mask like a theatrical gobo. A branch just outside the frame can cast a moving shadow across a wall. For a fixed pattern, try a leaf cookie. Colour temperature changes the tint. An IES profile describes how strongly a fixture emits light in each direction.",
+        test: "Rotate the pattern and change the tint. For a real branch, pan until it leaves the frame. Does its shadow disappear while it should still reach the wall?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. At fixed exposure, compare a leaf cookie with a shadow from an off-screen branch. Keep the camera path unchanged. Check shadow popping and GPU time. For a lamp, compare the beam with a supported IES profile if available and verify the fallback without it."
       },
       {
         id: 'temporal-stability',

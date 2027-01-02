@@ -140,7 +140,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 .tune {border:1px solid;border-radius:12px;gap:0;flex:none;overflow:hidden}
 .tune button {border:none;text-align:left;border-radius:0}
 .tune button:last-child {font-size:20px;padding:6px 12px}
-.tune span {display:block;font:12px monospace;color:var(--mint)}
+.tune span {display:block;font:12px monospace;color:var(--muted)}
+.tune.current span {color:var(--mint)}
 .controls {font-size:14px;color:var(--muted)}
 .controls button,#compareGame {touch-action:none;user-select:none;color:white}
 #compareGame {margin-left:auto}
@@ -294,7 +295,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 #config h3 {margin-top:18px}
 #config textarea {font:13px/1.45 monospace;height:122px;min-height:85px;display:block;padding:10px;margin:8px 0;resize:vertical;background:var(--page,#101221);color:var(--ink);border:1px solid var(--line);border-radius:9px}
 #config p,#config label {font-size:14px}
-#config #settingStatus {color:var(--gold);margin-top:6px}
+#config #settingStatus {color:var(--mint);margin-top:6px}
+#config #settingStatus.warning {color:var(--gold)}
 #config #applied {white-space:pre-line;overflow-wrap:anywhere;margin-top:10px}
 #config label {margin:10px 0}
 #config [aria-invalid] {border-color:var(--gold)}
@@ -6298,8 +6300,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     describeProject();
     function saveProject(message){
       describeProject();
+      $('settingStatus').classList.remove('warning');
       try{localStorage.setItem(projectKey,JSON.stringify({...project,ctxPrepend:$('ctxPrepend').checked}))}
-      catch{message+=' Storage unavailable. Changes last for this page only.'}
+      catch{
+        $('settingStatus').classList.add('warning');
+        message+=' Storage unavailable. Changes last for this page only.';
+      }
       $('settingStatus').textContent=message;
       document.dispatchEvent(new Event('projectchange'));
     }
@@ -6311,6 +6317,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         $('answer').removeAttribute('aria-invalid');
         saveProject('Applied '+Object.keys(changes).length+' fields.');
       }catch(error){
+        $('settingStatus').classList.add('warning');
         $('settingStatus').textContent=error.message+' Current settings are unchanged.';
         $('answer').setAttribute('aria-invalid','true');
         $('answer').focus();
@@ -6325,9 +6332,9 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 
     function previewPrompt(assess) {
       const empty=!state.bundle.size;
-      const scope=state.genres.length?state.genres.join(' + ')+' + universal tips':'Whole guide';
+      const scope=state.genres.length?state.genres.join(' + ')+' + universal tips':'Whole catalogue';
       $('modeTitle').textContent=assess?'Assess my game · '+(empty?scope:'Bundle'):'Prompt bundle';
-      $('preview').textContent=assess||!empty?buildBundleText(assess):'Choose “Add to bundle” on any card to combine prompts.';
+      $('preview').textContent=assess||!empty?buildBundleText(assess):'Tap a row and choose “Try in game”, or drag a row onto the game to start a bundle.';
       $('clear').hidden=assess;
       $('clear').disabled=$('copyAll').disabled=!assess&&empty;
       $('copyAll').textContent=assess?'Copy review prompt':'Copy bundle';
@@ -9844,6 +9851,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     // Stay inside conservative browser and external-protocol URL limits.
     return url.length<=(destination==='t3'?8000:2000)?url:'';
   }
+  function setAgentLink(link,url){
+    if(url)link.href=url;else link.removeAttribute('href');
+    // Only web pages need a new tab. Native schemes hand off to the OS.
+    link.target=url&&url.startsWith('https://')?'_blank':'_self';
+    link.rel='noopener noreferrer';
+  }
   function updateDelivery(){
     const link=$('sendPrompt'),target=destinations[destination];
     const send=destination!=='copy',empty=!state.bundle.size;
@@ -9856,7 +9869,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     link.setAttribute('aria-label','Send to '+target.name);
     link.setAttribute('aria-disabled',empty);
     const url=!empty&&draftLink(buildBundleText());
-    if(url)link.href=url;else link.removeAttribute('href');
+    setAgentLink(link,url);
     link.tabIndex=empty?-1:0;
     link.title=url?'Open a draft in '+target.name+' for review':'Copy the full prompt and open '+target.name;
   }
@@ -9864,7 +9877,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(!state.bundle.size){e.preventDefault();return}
     const url=draftLink(buildBundleText());
     if(url){
-      e.currentTarget.href=url;
+      setAgentLink(e.currentTarget,url);
       $('gameStatus').textContent='No app? Copy in Bundle';
       setTimeout(status,1800);
     }else{
@@ -9880,7 +9893,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     fallback.hidden=link.hidden=!target.draft||$('copyAll').disabled;
     if(fallback.hidden)return;
     const url=draftLink(text);
-    link.href=url||target.home;
+    setAgentLink(link,url||target.home);
     link.textContent='Open '+target.name;
     fallback.textContent=url?'Open a draft for review, or copy the prompt if the app is unavailable.':'Too long for a draft link. Copy the complete prompt, open '+target.name+' and paste it there.';
   });
@@ -10062,6 +10075,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     idle();
     status();
     sync();
+    $('rack').querySelector('.current')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function interact(point){
     const run=runs.get(current);
@@ -10086,10 +10100,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(add)state.bundle.add(id);
     else state.bundle.delete(id);
     saveBundle();
-    if(add){
-      activate(id);
-      $('rack').lastElementChild?.scrollIntoView({block:'nearest',inline:'nearest'});
-    }
+    if(add)activate(id);
   }
   function button(label,action){
     const b=document.createElement('button');
@@ -10152,11 +10163,15 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     if(destination!=='copy'){
       const target=destinations[destination],url=draftLink(single());
       const link=document.createElement('a');
-      link.href=url||target.home;
-      link.target='_blank';link.rel='noopener noreferrer';
+      setAgentLink(link,url||target.home);
+      if(!url){
+        const hint=document.createElement('p');
+        hint.textContent='Too long for a draft link. Copy the prompt, then open '+target.name+' and paste it there.';
+        copyOne.before(hint);
+      }
       link.className='singleSend';
-      link.append(url?'Send to ':'Copy first, then open ',choice.firstChild.cloneNode());
-      link.setAttribute('aria-label',(url?'Send to ':'Copy first, then open ')+target.name);
+      link.append(url?'Send to ':'Open ',choice.firstChild.cloneNode());
+      link.setAttribute('aria-label',(url?'Send to ':'Open ')+target.name);
       find('details').append(link);
     }
     const play=button(selected?'Show in game':'Try in game',()=>{

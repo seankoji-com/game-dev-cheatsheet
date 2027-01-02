@@ -69,7 +69,7 @@ assert.match(review,/Review only.*Do not modify code.*existing, not applicable o
 assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
 assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
-assert.equal(guide.buildBundleText(true).match(/^### /gm).length,202);
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,203);
 for (const id of ['reflections','anti-aliasing']) guide.state.bundle.add(id);
 for (const assess of [true,false]) {
   assert.doesNotMatch(guide.buildBundleText(assess), /skyline|diagonal rail|stale history/i);
@@ -188,6 +188,22 @@ assert.equal(blocked.state.bundle.size, 1);
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
+
+// Drawing the pupil must not replace the eyelid outline, even when fully shut.
+const blinkTest = `<canvas width="392" height="220"></canvas><script>
+  ${paint.toString()}
+  const canvas = document.querySelector('canvas');
+  paintScene(canvas, 'natural-eye-blinks', .56);
+  const ctx = canvas.getContext('2d');
+  const lids = [45, 57, 69].map((y, i) =>
+    ctx.getImageData(2*(36+62*i), 2*y, 1, 1).data.join(','));
+  document.body.textContent = lids.join('|');
+</script>`;
+const blinkDom = execFileSync(chrome, [
+  '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
+  'data:text/html;charset=utf-8;base64,' + Buffer.from(blinkTest).toString('base64')
+], {encoding:'utf8', timeout:30000});
+assert.equal(blinkDom.match(/<body>(.*?)<\/body>/s)?.[1], Array(3).fill('255,206,116,255').join('|'));
 
 // Exercise the same simulation math and motion preference branch as the page.
 const labs = new Script(script.slice(script.indexOf('const labs='), script.indexOf('function mountLab('))
@@ -469,7 +485,7 @@ const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 assert.doesNotMatch(dom.split('<section id="picker"')[1].split('</section>')[0], /checkbox/);
 assert.equal(library.match(/class="universal">Universal/g)?.length, picker.universal.size);
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 202, 'The complete guide must render offline');
+assert.equal(cards.length, 203, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -492,4 +508,4 @@ assert.ok(dom.includes('your selected genres or the whole guide'));
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 202 illustrated prompts, 202 playtests and 43 demo controls in Chrome.');
+console.log('Verified 203 illustrated prompts, 203 playtests and 43 demo controls in Chrome.');

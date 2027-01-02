@@ -14,7 +14,17 @@ The **On** switches change this run. They leave your prompt bundle alone. Use **
 
 For a close comparison, jump just after running off the lift. Choose **Coyote time and queued jumps** and **Replay without this skill**. The gold ghost repeats your original run. The mint runner gets the same inputs without the selected skill. The comparison keeps the last eight to nine seconds of play, including the lift position and any skill changes. **Back to run** resumes where you left off.
 
-The course uses 22 of the 23 Platformer prompts. Local gravity has a separate planet lab. Nine universal tips affect the course through input hints, one-handed keys, legibility, action feedback, wind captions, shape cues, comfort settings, slope handling and the trace overlay. The other 16 have separate labs for measurement, rendering, device and settings changes, runtime behaviour and collider seams. Four extra effects add an outline, mist, camera shake and a short landing pause.
+## Stack prompts in one run
+
+The course starts with 44 switches on, including all 18 compatible universal tips. Pick a genre or system and choose **Add set**. Each set adds to your run, and shared prompts count once. Choose **All on** to combine 213 of the 246 prompts. You can also drag a compatible row onto the course or choose **Stack in course** from a preview. Use the hamburger menu to browse on a phone.
+
+- Add **Shooter** and **Action**. Tap a patrol to aim, or press F to fire. Hit the cannon to stop an attack. After four shots, fire to start reloading and fire again on the gold mark. Press E to dodge or X to swing.
+- Add **Workshop**. Run beside the cart and drag its cargo over the red pressure plate. Watch the gate, suspension and rope as you move. Fire at the stack, then push it into water.
+- Add **RPG** and open **Field** with the button or I. Use **Pack** to forge a stronger weapon or spend ore. Add **Strategy** before trading if you want to undo a trade. Check **Scout** for clues, pins and room progress. Some actions appear only after a pickup, hit or discovery.
+- Add **Network** and **Runtime**. Open **Field → Stats** to inspect the local peer, contact counts, frame costs and particle reuse. Choose **Capture frames**, close Field, play for a few seconds, then compare the cost of reading pixels with the baseline. Measurements describe this browser. Network messages travel through a local queue. The peer cannot change the runner's route.
+- Add **Audio** and choose **Enable sound** in **Pack**. Walk and fire on either side of a pillar. Sound starts muted.
+
+Replay compares runner movement and pickups. Combat, cargo and the other systems wait for you to return. **Open solo lab** switches to an individual experiment and adds it to the bundle. **Resume course** returns to your run. The 33 prompts under **Separate labs** cover other movement models, specialist rendering, device behaviour, save recovery, timing and network ownership. Their experiments stay available individually.
 
 ## Try a technique
 
@@ -39,6 +49,6 @@ Download [index.html](index.html) and open it in a browser. Artwork, simulations
 
 ## Run checks
 
-Run `node tests/guide.mjs` with Chrome installed and `node tests/scenarios.mjs` with Node. With Playwright and Chrome installed, run `node tests/playground.mjs`, `node tests/course.mjs` and `node tests/offline.mjs`. The course check drives keyboard and touch runs on a repeatable clock. The offline check starts a temporary loopback server and exercises touch, clipboard and service-worker behaviour.
+Run `node tests/guide.mjs` with Chrome installed and `node tests/scenarios.mjs` with Node. With Playwright and Chrome installed, run `node tests/playground.mjs`, `node tests/course.mjs`, `node tests/stack.mjs` and `node tests/offline.mjs`. The course check drives keyboard and touch runs on a repeatable clock. The stack check removes one effect at a time from the full set, then combines genres and plays through a fight, a trade and replay. The offline check starts a temporary loopback server and exercises touch, clipboard and service-worker behaviour.
 
 The picker uses [T3 Code’s icon](https://t3.codes/), Claude and Codex marks from [Lobe Icons](https://github.com/lobehub/lobe-icons), and the GitHub mark from [Simple Icons](https://simpleicons.org/).

@@ -4,16 +4,16 @@ import {Script} from 'node:vm';
 
 const url=new URL('../index.html',import.meta.url);
 const html=readFileSync(url,'utf8');
-const physics=html.slice(html.indexOf('  const courseGroups='),html.indexOf('  let course=false'));
+const physics=html.slice(html.indexOf('  const extraGroups='),html.indexOf('  let course=false'));
 const {spawn,advance,courseIds,terrain,recordTick,comparison,compareTick}=new Script(physics+
   '({spawn,advance,courseIds,terrain,recordTick,comparison,compareTick})').runInNewContext({structuredClone});
 const stack=new Set(courseIds);
 const {genrePicks,universal}=new Script(html.slice(html.indexOf('const genrePicks ='),html.indexOf('function setGenres('))+
   '({genrePicks,universal})').runInNewContext();
 const platformer=genrePicks.Platformer.join(' ').split(' ');
-assert.deepEqual(platformer.filter(id=>!stack.has(id)),['local-gravity','nav-link','camera-zones','camera-bounds'].filter(id=>platformer.includes(id)));
+assert.deepEqual(platformer.filter(id=>!stack.has(id)),['local-gravity','nav-link']);
 assert.deepEqual([...universal].filter(id=>!stack.has(id)).sort(),
-  'anti-aliasing benchmark buildup dynamic-resolution frame-budget gc-allocations lifecycle-audit overdraw pacing quality reconnect rendering-paths safe-settings seam-contacts shader-cache web-cache'.split(' '));
+  'buildup quality reconnect rendering-paths safe-settings shader-cache web-cache'.split(' '));
 const run=(s,n,key={},off='')=>{
   for(let i=0;i<n;i++)advance(s,{dir:0,...key,press:key.press&&i===0},id=>id!==off);
   return s;
@@ -140,7 +140,9 @@ async function traverse(touch,baseline){
   const bundle=()=>page.evaluate(()=>localStorage.getItem('unity-cheatsheet.bundle.v1'));
   const saved=await bundle();
   assert.equal(saved,'["coyote-buffer"]');
-  assert.equal(await page.locator('[data-effect][aria-pressed=true]').count(),stack.size);
+  const defaults=await page.locator('[data-effect][aria-pressed=true]').evaluateAll(bs=>bs.map(b=>b.dataset.effect));
+  assert.equal(defaults.length,44);
+  for(const id of universal)if(stack.has(id))assert.ok(defaults.includes(id),id);
   assert.ok(await page.locator('[data-skill=shader-cache]').textContent().then(t=>t.includes('Separate lab')));
   await ticks(1);
   const layout=await page.evaluate(()=>{
@@ -175,6 +177,10 @@ async function traverse(touch,baseline){
     }
   }
   if(baseline)await click('#allSkills');
+  else {
+    await click('#fullStack');
+    assert.equal(await page.locator('[data-effect][aria-pressed=true]').count(),stack.size);
+  }
   const client=await page.context().newCDPSession(page),points=new Map();
   async function input(key,down){
     if(!touch)return page.keyboard[down?'down':'up'](key);
@@ -218,13 +224,17 @@ async function traverse(touch,baseline){
   assert.equal(await bundle(),saved);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await screen('home');
-  console.log(touch?'Touch':'Keyboard',baseline?'all off':'preset',await note());
+  console.log(touch?'Touch':'Keyboard',baseline?'all off':stack.size+' effects',await note());
   if(!baseline){
     await click('#retryCourse');
     await ticks(1);
     assert.match(await note(),/Home!/);
     await click('[data-skill=shortcut]');
     await click('#trySkill');
+    assert.equal(await bundle(),saved);
+    assert.match(await note(),/Home!/);
+    await click('[data-skill=shortcut]');
+    await click('#soloLab');
     assert.equal(await page.getAttribute('#game','data-current'),'shortcut');
     await click('#resumeCourse');
     assert.match(await note(),/Home!/);

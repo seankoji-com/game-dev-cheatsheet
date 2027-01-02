@@ -3072,7 +3072,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         keywords: "ZString TextMeshPro TMP SetText GC allocation HUD",
         when: "the score counter creates garbage even when the score is unchanged.",
         idea: "Skip unchanged values. A numeric formatting overload or reusable character buffer can avoid constructing a temporary string.",
-        prompt: "Profile the Unity HUD in a player build. Cache the displayed value and use a compatible TMP SetText overload or a reusable buffer. If ZString is installed, test its direct TMP path. Preserve precision and locale formatting.",
+        prompt: "Profile the Unity HUD in a player build. Cache the displayed value and check which text component renders it. For TextMeshPro, test a numeric SetText overload or the direct ZString path if installed. For other labels, reuse a buffer where supported. Preserve precision and locale formatting.",
         test: "Warm up the label, then record GC.Alloc over 600 static frames and 600 changing frames. Check the largest score and a locale with different separators."
       },
       {
@@ -9350,7 +9350,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       label('Run',80,18);label(on?'Upper body':'Full pose',248,18);
       return 'Recoil '+round(kick*100)+'% · stride '+(on?'preserved':'blended');
     });
-    lab('clip-error','Tap to switch contact intervals. Watch the toe against the cross.',['Key spacing',4,1,10,1,' frames'],({draw,t,v,on,action})=>{
+    lab('clip-error','Tap to reverse the swing. Watch the toe against the cross.',['Key spacing',4,1,10,1,' frames'],({draw,t,v,on,action})=>{
       const {dot,line,label}=draw, step=on?v:12, f=(t*12)%48, phase=action%2*PI;
       const sample=i=>38*sin(i*PI/12+phase), a=floor(f/step)*step;
       const error=sample(a)+(sample(a+step)-sample(a))*(f-a)/step-sample(f);
@@ -9533,7 +9533,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const {label,rect}=draw, fault=!(action%2);
       for(let i=0;i<14;i++){
         const x=48+i*22, bad=fault&&i+1>=v;
-        label(String(i+1),x,23,i+1===v?gold:blue);
+        label(String(i+1),x,23,fault&&i+1===v?gold:blue);
         for(let j=0;j<2;j++){
         const h=12+(i*13+(bad&&j?9:0))%23;
           rect(x,69+j*48-h,16,h,bad&&j&&on?red:mint);
@@ -9568,14 +9568,15 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       draw.line(22,136,365,136,fog); label('Delay '+d+' ticks',23,157);
       return d+' ticks added · peak rewind '+(max(...trace)-d);
     });
-    lab('join-state','Tap to change the gate before joining. Slide across the event.',['Join tick',7,1,10,1,''],({draw,v,on,action})=>{
+    lab('join-state','Tap to change the opening tick. Compare the final gate states.',['Join tick',7,1,10,1,''],({draw,v,on,action})=>{
       const {rect,line,label,hero}=draw, event=action%2?8:4, open=on||v<=event;
       for(const [x,name,raised] of [[96,'Host',true],[286,'New client',open]]){
         label(name,x-30,20);hero(x-36,109,1.4);
         rect(x,37,12,raised?21:72,raised?mint:red);line(x-60,110,x+62,110,fog);
       }
       line(32,145,352,145,fog);rect(22+event*30,134,5,22,gold);rect(27+v*30,137,5,16,blue);
-      label('Open '+event,52,165,gold);label('Join '+v,238,165,blue);
+      label('Open '+event,24+event*30,124,gold,11,'center');
+      label('Join '+v,29+v*30,165,blue,11,'center');
       return (on?'Snapshot':'Event only')+' · '+(open?'in sync':'missed opening');
     });
     lab('handoff','Tap to reverse the pass. Watch an old input arrive after transfer.',['Input lag',4,1,8,1,' ticks'],({draw,v,on,action,t})=>{
@@ -9592,10 +9593,12 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const {hero,rect,label,line}=draw, carry=!(action%2);
       for(let i=0;i<2;i++){
         const base=79+i*191,x=base+28*sin(t*2), obj=carry?(i&&!on?base:x+v):base+v;
-        label(i?'Client':'Server',base-22,21); hero(x,130,2);line(x,105,x+v,99,gold,3);
-        rect(obj-8,carry?91:114,16,16,!on&&i?red:mint);line(base-64,131,base+89,131,fog);
+        label(i?'Client':'Server',base-22,21); hero(x,130,2);
+        if(carry)line(x,105,x+v,99,gold,3);
+        rect(obj-8,carry?91:114,16,16,carry&&!on&&i?red:gold);line(base-64,131,base+89,131,fog);
       }
-      return (carry?'Held':'Dropped')+' · '+(on?'shared parent space':'client misses parent');
+      if(!carry)return 'Dropped · shared world position';
+      return 'Held · '+(on?'shared parent space':'client misses parent');
     });
 
     lab('async-owner','Tap to recycle the panel sooner. Check which binding receives the result.',['Load time',8,1,10,1,' ticks'],({draw,v,on,action})=>{
@@ -9624,11 +9627,11 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       ['Fixed','Update','Late'].forEach((name,i)=>{
         rect(34+i*111,36,100,93,ink);label(name,54+i*111,22);
       });
-      for(let i=0;i<ticks;i++)rect(40+22*i,48,17,20,blue);
-      const x=k=>31+55*(k-1);
+      for(let i=0;i<ticks;i++)rect(40+15*i,48,12,20,blue);
+      const x=k=>34+111*(floor(k/2)-1)+(k%2?82:55);
       line(x(v*2),70,x(v*2),130,gold,6);line(x(read),86,x(read),135,mint,6);
       label('Write',x(v*2)-16,58,gold);label('Read',x(read)-15,148,mint);
-      return ticks+' physics · '+(read>v*2?'current pose':'stale pose');
+      return ticks+(ticks===1?' tick':' ticks')+' · '+(read>v*2?'current pose':'stale pose');
     });
     lab('await-once','Tap to cycle success, fault and cancellation. Follow the result to each view.',['Consumers',3,2,6,1,''],({draw,v,on,action})=>{
       const {label,dot,line}=draw, outcome=['Result','Fault','Cancelled'][action%3];
@@ -9636,7 +9639,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       if(on){line(97,89,192,89,mint);dot(192,89,9,mint);label('Owner',175,62);}
       for(let i=0;i<v;i++){
         const y=24+i*132/(v-1),ok=on||!i;
-        line(on?192:97,89,286,y,ok?blue:red);dot(286,y,7,ok?mint:red);label(ok?'Shared':'Reused',300,y);
+        line(on?192:97,89,286,y,ok?blue:red);dot(286,y,7,ok?mint:red);label(on?'Shared':i?'Reused':'First',300,y);
       }
       return (on?1:v)+' awaits · '+outcome+' · '+(on?0:v-1)+' unsafe reuses';
     });

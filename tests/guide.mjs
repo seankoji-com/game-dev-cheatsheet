@@ -13,7 +13,7 @@ const settings = {
   ctxInput: { value: 'Input System' }, ctxNetcode: { value: 'Mirror' }
 };
 const model = new Script(script.slice(script.indexOf('const CARDS ='), script.indexOf('const DemoManager ='))
-  + '\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader, frameStats, stampFrame, readStamp, genrePicks, universal, genreCards, genreParams, setGenres })');
+  + '\nstate.project={ctxPipeline:"URP",ctxInput:"Input System",ctxNetcode:"Mirror"};\n({ CARDS, state, saveBundle, buildBundleText, getUnityContextHeader, frameStats, stampFrame, readStamp, genrePicks, universal, genreCards, genreParams, setGenres })');
 const storage = new Map();
 const reload = (localStorage = {
   getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)
@@ -115,7 +115,7 @@ const additions = [
   'ledge-grab camera-turn last-seen threat-edge music-intensity resume-line companion idle break-props trailing-hp pickup-magnet last-enemy death-recap photo-moment',
 ].flatMap(group => group.split(' '));
 assert.equal(new Set(additions).size, 49);
-const paint = new Script(script.slice(script.indexOf('function paintScene('), script.indexOf('function attachPreview('))
+const paint = new Script(script.slice(script.indexOf('function paintScene('), script.indexOf('const lessons ='))
   + '\npaintScene').runInNewContext({ DemoManager: { hero() {} } });
 const context = new Proxy({
   createLinearGradient: () => ({ addColorStop() {} }),
@@ -216,14 +216,8 @@ assert.match(labs['frame-budget'].draw(context,[false,false,true],12), /collecti
 assert.match(labs.blend.draw(context,[true,true],150), /Run 50% · Turn 50%.*aligned/);
 assert.match(labs.blend.draw(context,[false,false],150), /Turn 100%.*clipping/);
 const stillLabels=[];
-const summary={};
-const preview={querySelector:selector=>selector==='summary'?summary:{getContext:()=>context}};
 context.fillText=text=>stillLabels.push(text);
-const attach=new Script(script.slice(script.indexOf('function attachPreview('),script.indexOf('const lessons ='))
-  + '\nattachPreview').runInNewContext({paintScene:paint,matchMedia:()=>({matches:true})});
-attach(preview,'anticipation');
-preview.onpointerenter({pointerType:'mouse'});
-summary.onfocus();
+paint({getContext:()=>context},'anticipation',.3);
 assert.deepEqual(stillLabels,['Wind-up']);
 // Exercise the real canvas controls offline, without adding a browser dependency.
 const studyIds = ['reflections','shadow-quality','anti-aliasing','buildup','bevel','scatter','outline','fill-light','transmission','atmosphere','highlights','decals'];
@@ -324,11 +318,11 @@ const physicsTest = `<main></main>
   ${script.slice(script.indexOf('function hero(ctx,'),script.indexOf('function mountCoyoteDemo('))}
   const DemoManager = {hero};
   const CARDS = ${JSON.stringify(experiments)};
-  const state = {genres:[]};
+  const state = {genres:[],project:{ctxVersion:"6",ctxInput:"New Input System"}};
   ${guide.getUnityContextHeader.toString()}
   let prompt;
   const copy = (_, value) => { prompt = value; };
-  ${script.slice(script.indexOf('const physicsLabs='), script.indexOf('function showDemo('))}
+  ${script.slice(script.indexOf('const physicsLabs='), script.indexOf('function mountDemo('))}
   const click = text => [...stage.querySelectorAll('button')].find(b => b.textContent === text).click();
   const setting = (i,value) => {
     const select = stage.querySelectorAll('select')[i];
@@ -455,7 +449,7 @@ function search(query, filters = '') {
     '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
     page.href + '#search=' + encodeURIComponent(query) + filters
   ], {encoding:'utf8', timeout:30000, maxBuffer:4*1024*1024});
-  return Array.from(output.matchAll(/<article id="([^"]+)"/g), match => match[1]);
+  return Array.from(output.matchAll(/data-skill="([^"]+)"/g), match => match[1]);
 }
 for (const [query, expected] of [
   ['Everything looks plastic!', ['pbr-imperfections','environment-light','reflections']],
@@ -481,31 +475,22 @@ assert.ok(search('','&genre=Racing&card=coyote-buffer').includes('coyote-buffer'
 const dom = execFileSync(chrome, [
   '--headless', '--disable-gpu', '--no-first-run', '--dump-dom', page.href
 ], {encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024});
-const library = dom.split('<section id="cards"')[1].split('</section>')[0];
-assert.doesNotMatch(dom.split('<section id="picker"')[1].split('</section>')[0], /checkbox/);
-assert.equal(library.match(/class="universal">Universal/g)?.length, picker.universal.size);
-const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 246, 'The complete guide must render offline');
+const rows = [...dom.matchAll(/<button class="pick" data-skill="([^"]+)" draggable="true" aria-pressed="false">/g)];
+assert.equal(rows.length, catalogue.size, 'The complete catalogue must render offline');
+assert.deepEqual(new Set(rows.map(r=>r[1])),catalogue);
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
-const situations = new Set();
-const playtests = new Set();
-for (const card of cards) {
-  playtests.add(card.match(/class="playtest"><strong>[^<]+<\/strong> ([^<]{30,})<\/p>/)[1]);
-  assert.match(card, /<h3>[^<]+<\/h3>/);
-  assert.match(card, /class="prompt"><span[^>]*>[^<]+<\/span>[^<]{50,}/);
-  assert.match(card, /<summary>\s*<canvas class="scene"/);
-  situations.add(card.match(/<strong>Use this when<\/strong> ([^<]{20,})<\/p>/)[1]);
-  const id = card.match(/<article[^>]* id="([^"]+)"/)[1];
-  assert.ok(script.includes(`case '${id}':`) || script.includes(`lab('${id}',`), `Missing scene for ${id}`);
+// Scenario previews use the same registered renderer as the interactive canvas.
+const interactive = new Script(html.slice(html.indexOf('const cards = new Map(CARDS'),html.indexOf('const tuningKey ='))+
+  '\n({scenes,renderScene})').runInNewContext({CARDS:guide.CARDS});
+for(const c of guide.CARDS){
+  assert.ok(c.title && c.prompt.length>=50 && c.test.length>=30 && c.when.length>=20,c.id);
+  if(interactive.scenes.has(c.id) && !script.includes(`case '${c.id}':`)){
+    context.canvas={width:768,height:360};
+    const result=interactive.renderScene(context,c.id,{t:1.65,age:Infinity,action:0,point:{x:192,y:90},history:[]},true);
+    assert.ok(result && !/NaN|undefined|Infinity/.test(result),c.id);
+  }else assert.ok(script.includes(`case '${c.id}':`), `Missing scene for ${c.id}`);
 }
-assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
-assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
-const demoCount = cards.filter(card => card.includes('class="watch"')).length;
-assert.equal(demoCount, 43);
-assert.ok(dom.includes(`Explore ${cards.length} concepts and ${demoCount} demos.`));
-assert.ok(dom.includes('your selected genres or the whole guide'));
-for (const card of cards) {
-  assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
-}
-console.log('Verified 246 illustrated prompts, 246 playtests and 43 demo controls in Chrome.');
+for(const key of ['test','when'])assert.equal(new Set(guide.CARDS.map(c=>c[key])).size,catalogue.size);
+assert.equal(guide.CARDS.filter(c=>c.demoId).length,43);
+console.log('Verified offline prompt rows, shared filters, playtests and guide experiment controls in Chrome.');

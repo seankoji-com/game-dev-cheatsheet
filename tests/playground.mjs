@@ -19,7 +19,7 @@ try {
       return {
         scheme:style('html').colorScheme, colors, page:style('body').backgroundColor,
         header:style('#playground header').backgroundColor, hud:style('.hud').color,
-        panel:style('#config').backgroundColor, input:style('#findPrompt').backgroundColor
+        panel:style('#config').backgroundColor, input:style('#answer').backgroundColor
       };
     });
     const dark=scheme==='dark';
@@ -28,27 +28,25 @@ try {
     assert.equal(theme.page,dark?'rgb(16, 18, 33)':'rgb(245, 247, 252)');
     assert.equal(theme.header,theme.page);
     assert.equal(theme.panel,dark?'rgb(27, 30, 50)':'rgb(255, 255, 255)');
-    assert.equal(theme.input,theme.panel);
+    assert.equal(theme.input,theme.page);
     assert.equal(theme.hud,'rgb(245, 244, 255)');
   }
   await checkTheme('dark');
   const count=()=>page.locator('#rack .tune').count();
-  const catalogueSize=await page.locator('#cards article').count();
-  assert.ok(catalogueSize>0);
+  const catalogueSize=await page.evaluate(()=>CARDS.length);
   assert.equal(await page.locator('.pick').count(),catalogueSize);
-  await page.fill('#findPrompt','missing phrase 987654');
-  assert.ok(await page.locator('#groups > p').evaluate(p=>parseFloat(getComputedStyle(p).paddingLeft)>0));
-  await page.fill('#findPrompt','');
+  assert.equal(await page.locator('#guideLink,#findPrompt,#liveOnly,.pick button').count(),0);
   assert.equal(await page.isDisabled('#exportBundle'),true);
-  await page.click('#liveOnly');
   await page.emulateMedia({colorScheme:'light'});
   await checkTheme('light');
-  assert.equal(await page.locator('.pick').count(),9);
+  await page.waitForFunction(()=>parseInt(document.querySelector('#fps').textContent)>0);
   const first=page.locator('.pick').first();
   for(let i=0;i<2;i++) await first.dragTo(page.locator('#level'));
   assert.equal(await count(),1);
-  await page.locator('.pick').nth(1).locator('button').last().click();
-  await page.locator('.tune').first().locator('button').first().click();
+  await page.locator('.pick').nth(1).press('Enter');
+  await page.click('#trySkill');
+  assert.equal(await page.locator('.pick[aria-pressed=true]').count(),2);
+  await first.click();
   await page.locator('#mechanic input').first().press('ArrowRight');
   assert.equal(await page.locator('#mechanic label').first().textContent(),'Coyote time 130ms');
   await page.getByRole('button',{name:'Done',exact:true}).click();
@@ -71,26 +69,167 @@ try {
   await page.mouse.up();
   await page.keyboard.up('Space');
   await page.keyboard.up('ArrowRight');
-  await page.evaluate(()=>localStorage.setItem('unity-cheatsheet.genres.v1','genre=Platformer'));
-  await page.click('#guideLink');
-  await page.waitForSelector('#cards');
-  assert.ok(await page.locator('#cards article').count()<catalogueSize);
-  await page.click('#backToGame');
-  await page.waitForSelector('#level');
   await page.evaluate(()=>location.hash='coyote-buffer');
-  await page.waitForSelector('#coyote-buffer details[open]');
-  assert.ok((await page.locator('#coyote-buffer').boundingBox()).y<900);
-  await page.click('#backToGame');
+  await page.waitForSelector('#mechanic[open]');
+  await page.evaluate(()=>history.replaceState(null,'',location.href.split('#')[0]));
+  assert.match(await page.textContent('#mechanicTitle'),/Coyote/);
+  await page.keyboard.press('Escape');
   await page.setViewportSize({width:390,height:844});
-  await page.fill('#findPrompt','Coyote time');
-  await page.emulateMedia({colorScheme:'dark'});
+  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
   await checkTheme('dark');
-  assert.equal(await page.inputValue('#findPrompt'),'Coyote time');
   await page.locator('.tune button:last-child').first().click();
   assert.equal(await count(),1);
   await page.click('#exportBundle');
   assert.doesNotMatch(await page.evaluate(()=>window.copied),/Coyote time 130ms/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const pick=async id=>{
+    await page.locator('[data-skill="'+id+'"]').evaluate(el=>el.click());
+    await page.click('#trySkill');
+    assert.equal(await page.getAttribute('#game','data-current'),id);
+  };
+  await pick('shortcut');
+  await page.click('#level');
+  await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Gate open'));
+  await page.locator('#compareGame').press('Space');
+  await pick('physics-playground');
+  await page.locator('#stage select').first().selectOption('320');
+  await page.click('#pinFrame');
+  await page.focus('#compareGame');
+  await page.keyboard.down('Space');
+  assert.equal(await page.locator('.pinned').count(),1);
+  await page.keyboard.up('Space');
+  assert.equal(await page.locator('.pinned').count(),0);
+  await page.click('#exportBundle');
+  assert.match(await page.evaluate(()=>window.copied),/Gravity 320/);
+  await page.reload();
+  await page.locator('#rack .tune').filter({hasText:'Physics playground'}).locator('button').first().click();
+  if(await page.locator('#mechanic').isVisible())await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('#stage select:first-of-type >> nth=0'),'320');
+
+  await page.click('#settings');
+  await page.click('#copyInspection');
+  const inspection=await page.evaluate(()=>window.copied);
+  assert.match(inspection,/read-only/);
+  const fields=inspection.split('\n').filter(line=>/^\w+=/.test(line)).map(s=>s.split('=')[0]);
+  assert.deepEqual(fields,['Version','Space','Target','Budget','Genre','Pipeline','Input','Netcode']);
+  const example=['6000.1.1f1','3D','C# & café + 🚀','16 ms','RPG','URP','New Input System','Mirror'];
+  const answer=fields.map((key,i)=>key+'='+example[i]).join('\n');
+  await page.fill('#answer',answer);
+  await page.click('#applyProject');
+  for(const value of example)assert.ok((await page.textContent('#applied')).includes(value));
+  for(const bad of ['Version=6\nSpace=4D','Pipeline=URP\nPipeline=HDRP','abc','Version=?','Version=<>','Target='+'x'.repeat(81)]){
+    await page.fill('#answer',bad);
+    await page.click('#applyProject');
+    assert.equal(await page.inputValue('#answer'),bad);
+    assert.match(await page.textContent('#settingStatus'),/unchanged/);
+    assert.match(await page.textContent('#applied'),/6000.1.1f1/);
+  }
+  await page.fill('#answer','Version=?\nBudget=12 ms');
+  await page.click('#applyProject');
+  assert.match(await page.textContent('#applied'),/12 ms/);
+  assert.match(await page.textContent('#applied'),/6000.1.1f1/);
+  await page.keyboard.press('Escape');
+  await page.click('#inspectBundle');
+  await page.click('#clear');
+  await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+  await page.click('#mechanic summary');
+  await page.click('#mechanic details button');
+  assert.match(await page.evaluate(()=>window.copied),/Investigate why idle props/);
+  assert.doesNotMatch(await page.evaluate(()=>window.copied),/in my Unity project/i);
+  await page.keyboard.press('Escape');
+  await pick('outline');
+  await page.click('#exportBundle');
+  const payload=await page.evaluate(()=>window.copied);
+  assert.match(payload,/C# & café \+ 🚀.*12 ms.*URP/);
+  for(const [id,prefix] of Object.entries({t3:'https://app.t3.codes/new?prompt=',claude:'claude://code/new?q=',codex:'codex://threads/new?prompt='})){
+    await page.click('#adeChoice');
+    await page.locator('[data-ade="'+id+'"]').press('Enter');
+    const href=await page.getAttribute('#sendPrompt','href');
+    assert.equal(href,prefix+encodeURIComponent(payload));
+    await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+    const single=decodeURIComponent((await page.getAttribute('#mechanic .singleSend','href')).slice(prefix.length));
+    assert.match(single,/Investigate why idle props/);
+    assert.doesNotMatch(single,/in my Unity project/i);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#sendPrompt img').count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await page.reload();
+  assert.match(await page.getAttribute('#sendPrompt','aria-label'),/Codex/);
+  await pick('coyote-buffer');
+  await pick('fixed-timestep');
+  assert.equal(await page.getAttribute('#sendPrompt','href'),null);
+  await page.click('#sendPrompt');
+  assert.match(await page.textContent('#fallback'),/Too long/);
+  await page.click('#copyAll');
+  assert.equal(await page.evaluate(()=>window.copied),await page.textContent('#preview'));
+  await page.click('#assess');
+  assert.match(await page.textContent('#preview'),/Unity Context.*12 ms/);
+  await page.keyboard.press('Escape');
+  await page.click('#settings');
+  await page.uncheck('#ctxPrepend');
+  await page.keyboard.press('Escape');
+  await page.click('#adeChoice');
+  await page.click('[data-ade=copy]');
+  await page.click('#exportBundle');
+  assert.doesNotMatch(await page.evaluate(()=>window.copied),/Unity Context/);
+  await page.reload();
+  await page.click('#settings');
+  assert.equal(await page.isChecked('#ctxPrepend'),false);
+  await page.click('#clearProject');
+  assert.match(await page.textContent('#applied'),/No project/);
+  await page.keyboard.press('Escape');
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:844});
+    await page.emulateMedia({colorScheme:width>400?'light':'dark'});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+    await page.evaluate(()=>document.querySelector('#library').scrollTop=1e6);
+    await page.waitForFunction(()=>document.querySelectorAll('#stack button').length===document.querySelectorAll('#groups .groupTitle').length);
+    const size=await page.locator('#stack button').count();
+    assert.ok(size>8);
+    for(const i of [size-1,3,0]){
+      await page.locator('#stack button').nth(i).press('Enter');
+      await page.waitForFunction(i=>{
+        const first=document.querySelectorAll('#groups section')[i].querySelector('.pick');
+        const top=first.getBoundingClientRect().top;
+        return Math.abs(top-document.querySelector('#stack').getBoundingClientRect().bottom)<2;
+      },i);
+    }
+    assert.equal(await page.locator('#stack button').count(),1);
+  }
+  await page.click('#inspectBundle');await page.click('#clear');
+  // Go through each actual modal and exercise the browser renderer and controls.
+  const audit=await page.evaluate(async()=>{
+    const next=()=>new Promise(requestAnimationFrame),failures=[];
+    for(const c of CARDS){
+      const row=document.querySelector('[data-skill="'+c.id+'"]');
+      row.click();
+      const modal=document.querySelector('#mechanic');
+      if(!modal.open||!modal.textContent.includes(c.test)||!modal.textContent.includes(c.prompt))failures.push(c.id+' modal');
+      document.querySelector('#trySkill').click();
+      await next();await next();
+      const game=document.querySelector('#game'),embedded=game.classList.contains('embedded');
+      if(game.dataset.current!==c.id||row.getAttribute('aria-pressed')!=='true')failures.push(c.id+' activation');
+      const canvas=game.querySelector(embedded?'#stage canvas':'#level');
+      if(!canvas||!canvas.clientWidth||!canvas.width)failures.push(c.id+' canvas');
+      if(embedded){
+        const control=game.querySelector('#stage input,#stage select,#stage button');
+        if(!control)failures.push(c.id+' controls');
+        if(control?.matches('select')&&!control.disabled){
+          control.selectedIndex=1;
+          control.dispatchEvent(new Event('change',{bubbles:true}));
+        }else if(control?.matches('input[type=checkbox]'))control.click();
+      }else if(!game.classList.contains('platform')){
+        document.querySelector('#tryAction').click();await next();
+        if(!document.querySelector('#result').textContent)failures.push(c.id+' outcome');
+      }
+      document.querySelector('#rack button:last-child').click();
+      if(row.getAttribute('aria-pressed')!=='false')failures.push(c.id+' remove');
+    }
+    return failures;
+  });
+  assert.deepEqual(audit,[]);
   assert.deepEqual(errors,[]);
-  console.log('Verified system theme changes, playground selection, tuning, copy, persistence, jump, guide and mobile removal.');
+  console.log('Verified '+catalogueSize+' playable prompts, settings, draft links, stacked navigation, themes and platformer.');
+
 } finally { await browser.close() }

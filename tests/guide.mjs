@@ -69,7 +69,7 @@ assert.match(review,/Review only.*Do not modify code.*existing, not applicable o
 assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
 assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
-assert.equal(guide.buildBundleText(true).match(/^### /gm).length,203);
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,246);
 for (const id of ['reflections','anti-aliasing']) guide.state.bundle.add(id);
 for (const assess of [true,false]) {
   assert.doesNotMatch(guide.buildBundleText(assess), /skyline|diagonal rail|stale history/i);
@@ -485,7 +485,7 @@ const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 assert.doesNotMatch(dom.split('<section id="picker"')[1].split('</section>')[0], /checkbox/);
 assert.equal(library.match(/class="universal">Universal/g)?.length, picker.universal.size);
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 203, 'The complete guide must render offline');
+assert.equal(cards.length, 246, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -497,7 +497,7 @@ for (const card of cards) {
   assert.match(card, /<summary>\s*<canvas class="scene"/);
   situations.add(card.match(/<strong>Use this when<\/strong> ([^<]{20,})<\/p>/)[1]);
   const id = card.match(/<article[^>]* id="([^"]+)"/)[1];
-  assert.ok(script.includes(`case '${id}':`), `Missing scene for ${id}`);
+  assert.ok(script.includes(`case '${id}':`) || script.includes(`lab('${id}',`), `Missing scene for ${id}`);
 }
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
@@ -508,4 +508,4 @@ assert.ok(dom.includes('your selected genres or the whole guide'));
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 203 illustrated prompts, 203 playtests and 43 demo controls in Chrome.');
+console.log('Verified 246 illustrated prompts, 246 playtests and 43 demo controls in Chrome.');

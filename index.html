@@ -318,7 +318,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Explore 203 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
+    <p>Explore 246 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -755,7 +755,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         blurb: 'Soften sudden turns while keeping the path ahead in view.',
         idea: "Damping smooths a sudden turn. Look-ahead leaves space in the direction of travel. Too much of either can hide what matters. Tune framing before considering extra camera effects.",
         test: "Run left, stop, then turn right. Does the camera give you room to see ahead without a jolt?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Tune framing, damping and look-ahead on my current camera rig. Compare starts, stops and reversals. Keep the existing post-processing choices unchanged."
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Check whether idle drift or a mismatch between physics and camera updates causes the shake before tuning framing, damping and look-ahead on my current rig. Compare starts, stops and reversals. Keep the existing post-processing choices unchanged."
       },
       {
         id: 'value-silhouette',
@@ -1220,7 +1220,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         blurb: 'Keep important cues audible in a crowded scene.',
         idea: "A distant machine can give an empty room a sense of life. A closed door should muffle it. When someone speaks, lowering the music a touch can make the line easier to hear.",
         test: "Start a conversation next to a loud machine. Can you follow every word?",
-        prompt: "Keep important sounds audible in my Unity game. Check whether ambient sound gives quiet areas a sense of place. Identify which cues compete in a busy scene and use the existing mix to prioritise them. Adjust masking, occlusion or voice limits where needed and check that transitions sound natural."
+        prompt: "Keep important sounds audible in my Unity game. Check whether ambient sound gives quiet areas a sense of place. Identify which cues compete in a busy scene and use the existing mix to prioritise them. Test direct obstruction separately from sound through a wall or around a doorway. Adjust masking, occlusion or voice limits and check transitions."
       },
 
       // ---------------- CATEGORY 5: Progression & Pacing ----------------
@@ -1352,7 +1352,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         blurb: "Trace recurring allocations to the line that creates them.",
         idea: "A score label rebuilt every frame can allocate strings even when the score stays put. Refresh it only when the value changes.",
         test: "Profile the same busy scene twice. Did GC Alloc per frame fall and did the spikes change?",
-        prompt: "Profile Unity Update loops in a development build with GC.Alloc call stacks. Check LINQ, string interpolation and concatenation, and boxing. Measure repeated GetComponent lookups separately for CPU cost. Cache stable references where useful and compare bytes per frame before and after."
+        prompt: "Profile Unity Update loops in a development build with GC.Alloc call stacks. Check LINQ, string interpolation and concatenation, and boxing. Isolate HUD formatting by comparing a frozen score with one that changes every frame. Measure repeated GetComponent lookups separately for CPU cost. Cache stable references where useful and compare bytes per frame before and after."
       },
       {
         id: 'object-pooling',
@@ -1997,7 +1997,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         when: "a busy online match slows down as more players join.",
         timing: 'early',
         blurb: 'Choose what to synchronise and how often.',
-        idea: "A nearby opponent needs frequent updates. A distant prop may need very few. Decide which events can wait and which need an immediate response.",
+        idea: "A nearby opponent needs frequent updates. A distant prop may need very few. A new arrival still needs its current state before the next change. Decide which events can wait and which need an immediate response.",
         test: "Watch a distant player approach. Does their movement become detailed before they can interact with you?",
         prompt: "Review what my Unity multiplayer game synchronises and how often. Identify which updates each client needs, measure bandwidth and compare approaches that fit the current networking library and gameplay."
       },
@@ -2312,7 +2312,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         title: "Repeat a generated world",
         keywords: "seeded reproducibility RNG procedural generation PRNG",
         when: "a reported level cannot be recreated.",
-        idea: "Cosmetic random draws can shift every later layout choice if they share a stream.",
+        idea: "Cosmetic random draws can shift every later layout choice if they share a stream. A fixed layer seed also lets you change rainfall without moving the hills.",
         prompt: "In my Unity project, record the seed and generator version. Isolate random streams and order inputs consistently. Compare layout fingerprints without assuming deterministic physics.",
         test: "Generate twice with extra cosmetic draws and compare layouts. Change the seed and confirm variation."
       },
@@ -2811,27 +2811,500 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         idea: "Far from zero, positions lose precision. Shift bodies, anchors and camera together between ticks while preserving velocities and global coordinates.",
         test: "Repeat a contact test far from the origin and after shifting the origin.",
         prompt: "In my Unity project, investigate why distant contacts start shaking. Check the physics backend before changing C#. Far from zero, positions lose precision. Shift bodies, anchors and camera together between ticks while preserving velocities and global coordinates. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "soft-ik",
+        category: "Animation",
+        timing: "polish",
+        title: "Soften a two-bone reach",
+        keywords: "ozz-animation two bone IK knee elbow flip pole vector Animation Rigging hint",
+        when: "a knee flips as the foot reaches the limit of the leg.",
+        idea: "A stable bend hint chooses the side of the joint. Easing the last part of the reach leaves room to bend.",
+        prompt: "In Unity C#, keep the hint off the hip-to-target line in character space. Ease the target towards the measured chain length before solving with the existing IK rig. Expose the soft distance and show the remaining reach error.",
+        test: "Sweep the target beyond full reach and back on both sides. Track knee direction and measure the gap at the foot."
+      },
+      {
+        id: "aim-chain",
+        category: "Animation",
+        timing: "polish",
+        title: "Share a turn across the spine",
+        keywords: "ozz-animation aim IK look at head neck weight",
+        when: "a character follows a passing target by twisting the neck backwards.",
+        idea: "The chest can take part of the turn. Each joint spends some of the angle still needed to face the target.",
+        prompt: "Use the Unity rig already in the project. Distribute local aim corrections across spine, neck and head with per-joint limits. Ease out behind the character and turn the body if the residual angle stays large.",
+        test: "Circle a stationary character at head height. Check each joint at the rear crossing, then remove the target and watch the pose settle."
+      },
+      {
+        id: "additive-pose",
+        category: "Animation",
+        timing: "polish",
+        title: "Layer recoil over a run",
+        keywords: "ozz-animation additive blending Avatar Mask flinch breath",
+        when: "firing a shot replaces the running stride.",
+        idea: "An additive layer applies the difference from a reference pose. A mask keeps that difference out of the legs and root.",
+        prompt: "Check the Unity Animator and clip import settings. Match the additive reference pose, mask the upper body and ramp recoil weight back to zero. Keep locomotion in charge of root motion.",
+        test: "Fire at the same point in three strides. Compare planted feet and distance travelled with the layer muted, then check for residual arm offset."
+      },
+      {
+        id: "clip-error",
+        category: "Animation",
+        timing: "polish",
+        title: "Measure foot drift after compression",
+        keywords: "ozz-animation keyframe reduction animation import tolerance jitter",
+        when: "a planted toe trembles only in the imported clip.",
+        idea: "Small rotation errors high in a chain can move the toe. Measure the final contact in world space before adding corrective IK.",
+        prompt: "Compare the same Unity clip with key reduction off and on. Sample identical contact times, rig and root motion with foot correction disabled. Tighten rotation or position error only where drift exceeds the contact budget. Record clip size.",
+        test: "Scrub heel strike through lift-off at two tolerances. Plot maximum toe displacement against the uncompressed reference and compare memory use."
+      },
+      {
+        id: "socket-pose",
+        category: "Animation",
+        timing: "polish",
+        title: "Keep a weapon in the hand",
+        keywords: "ozz-animation attachment socket LateUpdate skinned mesh joint lag",
+        when: "a weapon trails the wrist by one frame during a swing.",
+        idea: "A grip offset belongs in the joint's local space. A separate follower needs the final pose for this frame.",
+        prompt: "Use a Unity hand socket with a local grip offset where possible. For a separate follower, trace Animator and rig evaluation and sample after the last pose writer. Remove duplicate transform writes and check for a missing exposed bone.",
+        test: "Swing and reverse at 30 and 120 fps. Step through the reversal and compare the grip marker with the final wrist socket each frame."
+      },
+      {
+        id: "nav-link",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Recover from an interrupted vault",
+        keywords: "Recast Detour NavMeshLink off-mesh jump ladder traversal",
+        when: "a stun leaves an agent stranded halfway across a gap.",
+        idea: "An authored link connects two walkable patches. Manual traversal needs a recovery point on a valid patch if the link disappears.",
+        prompt: "For Unity NavMeshAgent, save the entry and goal before taking over link motion. Complete a valid crossing once. On interruption, validate a nearby endpoint for this agent type, check Warp succeeds and replan. Handle a failed recovery explicitly. ResetPath can complete an active link.",
+        test: "Interrupt a vault at entry, apex and landing. Disable the exit and repeat. Confirm the agent resumes on reachable ground or enters a safe stopped state."
+      },
+      {
+        id: "area-cost",
+        category: "AI & simulation",
+        timing: "polish",
+        title: "Weigh a shortcut through mud",
+        keywords: "Recast Detour NavMesh area cost mask hazard",
+        when: "units take a short swamp route even when the road is faster.",
+        idea: "Compare distance multiplied by area cost along each route. A high cost still allows passage. An area mask can forbid it.",
+        prompt: "In Unity C#, inspect baked area labels and per-agent costs. Keep road cost at one, increase the mud multiplier and exclude forbidden hazards with the area mask. Refresh paths after policy changes and inspect the actual corners.",
+        test: "Offer a 12 m road and an 8 m mud path. Try mud costs of one and two, then close the road and verify that forbidden ground stays excluded."
+      },
+      {
+        id: "obstacle-carve",
+        category: "AI & simulation",
+        timing: "polish",
+        title: "Carve only after a crate settles",
+        keywords: "Recast DetourCrowd DetourTileCache NavMeshObstacle stationary threshold",
+        when: "moving a prop repeatedly invalidates routes around it.",
+        idea: "Nearby agents can steer around a moving obstacle. A settled obstacle can cut a hole that longer paths plan around.",
+        prompt: "Tune Unity NavMeshObstacle carving with Carve Only Stationary, movement threshold and time to stationary. Use local avoidance during motion. Allow for the delayed navigation update when deciding to repath.",
+        test: "Push a crate across a corridor, jiggle it and park it. Count route changes and profile navigation updates. Move it away and verify the corridor reopens."
+      },
+      {
+        id: "agent-size",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Fit routes to each body size",
+        keywords: "Recast agent type bake radius NavMeshSurface doorway clearance",
+        when: "a boss plots a path through a door that only a scout can use.",
+        idea: "Baked clearance determines where the centre can travel. Changing the avoidance radius alone leaves the baked doorway open.",
+        prompt: "Match Unity agent types to measured body radius, height and step limits. Bake a surface for each required size and match links and path queries to the same type. Check collider clearance on turns.",
+        test: "Send a scout and a boss through a narrow door with a wider detour. Compare complete paths and minimum clearance in both directions."
+      },
+      {
+        id: "nav-stream",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Budget navigation at chunk borders",
+        keywords: "Recast tiled NavMesh streaming Detour tile cache",
+        when: "agents stop at a seam or frame time spikes as the next region loads.",
+        idea: "Keep the current route usable while nearby navigation data loads. Retire a region only after its travellers have left.",
+        prompt: "With the installed Unity navigation system, queue region loads by time to arrival. Budget build and activation work separately, validate seam links before routing and hold regions used by active crossings. Profile memory and the longest frame.",
+        test: "Cross three borders at double speed and reverse during a pending load. Log ready regions, partial paths and the worst activation time with two budgets."
+      },
+      {
+        id: "terrain-shape",
+        category: "AI & simulation",
+        timing: "polish",
+        title: "Carve ridges and terraces",
+        keywords: "FastNoise2 terrain domain warp ridged fractal terracing",
+        when: "procedural hills all have the same rounded silhouette.",
+        idea: "Warp the sample coordinates to bend ridgelines. Fold noise into peaks and blend towards stepped heights for terraces.",
+        prompt: "Use the existing Unity terrain generator. Sample in world coordinates with a low-frequency domain warp, a ridged layer and adjustable terrace blending. Share border samples and check slope limits before placing paths.",
+        test: "Render the same two adjacent chunks with each stage enabled in turn. Compare edge heights and count slopes too steep for the player."
+      },
+      {
+        id: "grid-batch",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Build terrain in batches",
+        keywords: "FastNoise2 SIMD uniform grid noise chunk job per-point sampling",
+        when: "streaming terrain stalls the frame at each new chunk.",
+        idea: "A grid call can amortise per-sample overhead. Uploading every finished mesh together can still stall the frame.",
+        prompt: "Profile the Unity sampler against a batched grid over the same coordinates. Reuse buffers, move only thread-safe work to workers and limit main-thread uploads per frame. Discard results for chunks that have since unloaded.",
+        test: "Generate a fixed route twice with point and grid sampling. Compare border values, allocations and worst frame time. Reverse direction before a job finishes."
+      },
+      {
+        id: "biome-seeds",
+        category: "AI & simulation",
+        timing: "early",
+        title: "Separate rain from elevation",
+        keywords: "FastNoise2 SeedOffset moisture correlation biome layers",
+        when: "every high point is also the wettest point.",
+        idea: "Reusing an identical field ties unrelated maps together. Derive stable layer seeds so changing rainfall leaves the hills alone.",
+        prompt: "In Unity C#, mix a saved world seed with separate fixed elevation and moisture identifiers. Use a stable versioned mixer and world sample coordinates. Add any intended climate relationship explicitly.",
+        test: "Regenerate in reverse chunk order. Change only the moisture offset and compare both maps. Heights and shared edges should match while wet regions move."
+      },
+      {
+        id: "sound-wall",
+        category: "Audio & accessibility",
+        timing: "polish",
+        title: "Hear what gets through a wall",
+        keywords: "Steam Audio frequency dependent transmission occlusion bands",
+        when: "timber and concrete both sound like the same volume slider.",
+        idea: "Occlusion describes the blocked direct path. Transmission describes how much of each frequency band survives the barrier.",
+        prompt: "Check the Unity spatialiser before tuning wall materials. Use band-dependent transmission where supported, or approximate it with tested gain and filter curves. Avoid applying the same obstruction twice.",
+        test: "Play a loop at a fixed distance behind an open doorway, timber and concrete. Compare low and high bands at the listener and watch for clicks while crossing the edge."
+      },
+      {
+        id: "sound-path",
+        category: "Audio & accessibility",
+        timing: "polish",
+        title: "Follow sound around a corner",
+        keywords: "Steam Audio pathing diffraction corridor doorway probes",
+        when: "footsteps vanish just beyond a corner or seem to come through solid rock.",
+        idea: "An indirect route can arrive from the doorway. A direct obstruction ray alone misses that path.",
+        prompt: "Inspect Unity audio geometry. If Steam Audio pathing is installed, check probe coverage, bake connectivity and validate paths when doors change. Otherwise test a doorway proxy with distance loss. Treat this as an approximation of diffraction.",
+        test: "Walk an L-shaped corridor with a steady source. Close the connecting door, reopen it and compare the arrival direction and level at three marked spots."
+      },
+      {
+        id: "room-tail",
+        category: "Audio & accessibility",
+        timing: "polish",
+        title: "Balance first echoes and room decay",
+        keywords: "Steam Audio reflections baked reverb probes CPU mobile",
+        when: "a small hallway rings like a hall or too many sources overload the audio thread.",
+        idea: "Short reflections reveal nearby surfaces. The later tail carries the room sound. Baking can trade runtime work for probe data and memory.",
+        prompt: "Compare live reflections on important Unity sources with baked room responses or reverb zones on static geometry. Check probe coverage, crossfade across thresholds and avoid summing duplicate wet paths. Profile on target hardware.",
+        test: "Repeat a clap across a doorway with one and eight emitters. Compare the first return, tail duration, audio CPU and probe memory on a mobile build."
+      },
+      {
+        id: "binaural",
+        category: "Audio & accessibility",
+        timing: "polish",
+        title: "Switch headphone cues to speakers",
+        keywords: "Steam Audio HRTF binaural stereo spatializer fallback",
+        when: "a warning behind the player is clear on headphones but strange on speakers.",
+        idea: "Head-related filters add timing and spectral cues for each ear. A speaker mix needs its own panning check.",
+        prompt: "Offer a headphone mode in Unity when a binaural spatialiser is available. Provide a speaker panning fallback, avoid double spatialisation and preserve visual or caption cues. Test the actual output layout.",
+        test: "Orbit a source at constant radius. Record front and rear guesses on headphones, switch to speakers mid-loop and check mono audibility and caption direction."
+      },
+      {
+        id: "send-lanes",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Keep movement ahead of bulk traffic",
+        keywords: "GameNetworkingSockets lanes reliable unreliable head-of-line blocking priority",
+        when: "an inventory sync makes fresh movement arrive late.",
+        idea: "Ordering can delay later reliable messages behind a missing one. Separate queues can prioritise fresh input, but they still share bandwidth.",
+        prompt: "Check the Unity transport's delivery and ordering guarantees. Keep inventory deltas reliable and ordered. For replaceable movement, discard stale sequence numbers and use an independent priority lane if supported. Reserve capacity for bulk traffic.",
+        test: "Transfer a large inventory with loss enabled. Measure the age of the newest applied move and verify the inventory still finishes in order."
+      },
+      {
+        id: "packet-budget",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Fit updates into a packet",
+        keywords: "GameNetworkingSockets MTU fragmentation batching headers",
+        when: "a larger snapshot suddenly becomes much less likely to arrive intact.",
+        idea: "One missing fragment can invalidate an unreliable message. Batching small updates saves headers until the payload exceeds the path budget.",
+        prompt: "Measure usable payload after Unity transport overhead and any relay headers. Pack updates up to that limit with a flush deadline. Split larger snapshots into independently useful chunks or use a suitable reliable transfer.",
+        test: "Send just below and above the measured limit under loss. Compare packet count, complete snapshots and time spent waiting for a batch."
+      },
+      {
+        id: "desync-tick",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Find the first divergent tick",
+        keywords: "GGPO Vector War rollback checksum deterministic desync",
+        when: "two peers replay the same inputs but disagree about a hit.",
+        idea: "A checksum over canonical simulation state can flag divergence. Compare the same confirmed tick before inspecting individual fields.",
+        prompt: "In Unity C#, serialise gameplay fields in stable entity order, including RNG state and excluding presentation. Compare checksums at confirmed ticks, retain a short snapshot history and diff the earliest mismatch. Verify determinism on each target.",
+        test: "Replay one input log twice, then change a single health value on tick 40 in one run. Identify that tick and entity without flagging a camera change."
+      },
+      {
+        id: "rollback-step",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Replay a hit without repeating the sound",
+        keywords: "GGPO rollback headless tick simulation rendering side effects",
+        when: "rewinding a match plays the same impact several times.",
+        idea: "A simulation tick changes state. Presentation consumes the resulting events once, even if the tick ran several times.",
+        prompt: "Extract a fixed Unity C# step with explicit inputs and restorable state. Resimulate without rendering, audio or irreversible writes. Reconcile predicted visuals and deduplicate confirmed effects by tick and event ID.",
+        test: "Roll back over the same hit three times, then correct it to a miss. Compare final health against a clean replay and count confirmed sounds for each case."
+      },
+      {
+        id: "input-delay",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Trade input delay for fewer rewinds",
+        keywords: "GGPO rollback depth fixed delay prediction window",
+        when: "a match feels sluggish on good links and jumps on bad ones.",
+        idea: "A small fixed input delay gives remote inputs time to arrive. Late corrections beyond that buffer require history and replay time.",
+        prompt: "Measure remote input lateness in Unity ticks. Compare fixed delay settings and cap saved history and replay work. Define a stall or resync policy for corrections outside the window.",
+        test: "Replay the same jitter trace at zero, two and four ticks of delay. Log button-to-action time, longest rewind and what happens beyond the saved history."
+      },
+      {
+        id: "join-state",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Rebuild the world for a late joiner",
+        keywords: "NGO Boss Room Bitesize NetworkVariable hydration join in progress RPC",
+        when: "a late joiner sees a closed door that everyone else opened.",
+        idea: "A one-off open event is gone by the time the new client arrives. The current door state must survive it.",
+        prompt: "Inspect the Unity network stack. With server-authoritative NGO, apply current NetworkVariable values on network spawn, subscribe to later changes and unsubscribe on despawn. Resolve references after their targets spawn. Keep transient effects separate.",
+        test: "Open a gate, collect a key and join from a second client. Compare state before sending another event. Reconnect and check that rewards and sounds do not repeat."
+      },
+      {
+        id: "handoff",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Pass control without two drivers",
+        keywords: "NGO Boss Room ownership transfer authority handoff latency",
+        when: "a ball rubber-bands when two clients try to claim it.",
+        idea: "A handoff needs one accepted owner and a clear last tick for the previous writer. Visual anticipation can cover the wait.",
+        prompt: "Use the project's Unity authority model. In client-server NGO, validate claims on the server, transfer ownership only if needed and carry pose and velocity across a numbered handoff. Reject stale input and reclaim on disconnect.",
+        test: "Have two clients request the same vehicle under latency. Delay one old input past the swap, then disconnect the winner. Verify one writer and continuous motion."
+      },
+      {
+        id: "network-parent",
+        category: "Multiplayer & Netcode",
+        timing: "early",
+        title: "Carry a prop across clients",
+        keywords: "Bitesize ClientDriven NGO NetworkObject parenting WorldPositionStays pickup",
+        when: "a carried crate snaps to the origin for remote observers.",
+        idea: "The parent relationship and local grip offset must agree. Parenting alone need not transfer authority.",
+        prompt: "For Unity client-server NGO, let clients request pickups. Validate on the server and use TrySetParent on spawned NetworkObjects. Apply the grip in the intended space, check failures and pair TryRemoveParent with consistent worldPositionStays handling.",
+        test: "Pick up while turning, join a third client, then drop under a scaled parent. Compare world pose and scale on all peers. Reject a request for an unavailable prop."
+      },
+      {
+        id: "async-owner",
+        category: "Unity Guardrails",
+        timing: "early",
+        title: "Cancel work when a view closes",
+        keywords: "UniTask R3 async destroy cancellation MissingReferenceException unload",
+        when: "a delayed load writes to a panel after it has been recycled.",
+        idea: "Destruction ends a component lifetime. Pooling can end the current use much earlier.",
+        prompt: "In Unity C#, pass a lifetime token through cancellable awaits and check the current binding before touching the view. Use a per-enable scope for pooled objects. Dispose R3 subscriptions with the same scope if present. Handle expected cancellation separately.",
+        test: "Start a slow load, close and reopen for a different item, then unload the scene. Confirm no stale writes, duplicate subscriptions or missing references."
+      },
+      {
+        id: "hud-text",
+        category: "Unity Guardrails",
+        timing: "polish",
+        title: "Update a score without temporary strings",
+        keywords: "ZString TextMeshPro TMP SetText GC allocation HUD",
+        when: "the score counter creates garbage even when the score is unchanged.",
+        idea: "Skip unchanged values. A numeric formatting overload or reusable character buffer can avoid constructing a temporary string.",
+        prompt: "Profile the Unity HUD in a player build. Cache the displayed value and use a compatible TMP SetText overload or a reusable buffer. If ZString is installed, test its direct TMP path. Preserve precision and locale formatting.",
+        test: "Warm up the label, then record GC.Alloc over 600 static frames and 600 changing frames. Check the largest score and a locale with different separators."
+      },
+      {
+        id: "loop-order",
+        category: "Unity Guardrails",
+        timing: "early",
+        title: "Resume after the pose is ready",
+        keywords: "UniTask PlayerLoopTiming FixedUpdate Update LateUpdate continuation",
+        when: "an awaited follow effect reads the previous pose for one frame.",
+        idea: "A phase name does not guarantee that a particular writer has run. UniTask's Update timing can precede MonoBehaviour.Update.",
+        prompt: "Trace physics tick, frame and writer order in Unity. Resume after the required producer with a verified player loop phase or an explicit signal. Use a next-frame wait only for work that must cross a frame boundary.",
+        test: "Log pose version at write and read while alternating 30 and 120 fps. Include frames with zero or multiple physics steps. Check that the effect sees the intended version."
+      },
+      {
+        id: "await-once",
+        category: "Unity Guardrails",
+        timing: "early",
+        title: "Observe an async result once",
+        keywords: "UniTask double await unobserved exception Forget fault handling",
+        when: "a second consumer fails or a background error disappears.",
+        idea: "A pooled UniTask can be single-use. Give one owner the await and distribute the result or use a documented multi-consumer source.",
+        prompt: "Audit Unity async entry points. Await each single-use operation once, share its result and route background faults to an explicit handler. If using UniTask, check the installed Forget overload and keep cancellation distinct from failure.",
+        test: "Attach two consumers to one request. Run success, cancellation and injected failure. Verify both receive the outcome and exactly one actionable fault is logged."
+      },
+      {
+        id: "tween-owner",
+        category: "Unity Guardrails",
+        timing: "early",
+        title: "Retire tweens before reusing a target",
+        keywords: "PrimeTween struct handle closure GC zombie callback pool",
+        when: "a recycled tile finishes an animation started by its previous owner.",
+        idea: "A value-type handle can control a running tween. Captured callbacks can still allocate and retain an old target.",
+        prompt: "Check the Unity tween library. With PrimeTween, store the Tween struct, check isAlive and stop the old tween before reuse. Prefer a target-aware callback without captured locals. Guard delayed writes against a changed binding.",
+        test: "Recycle the same tile halfway through 100 animations, then destroy it. Count stale callbacks and profile allocation call stacks after warm-up."
+      },
+      {
+        id: "sequence-exit",
+        category: "Unity Guardrails",
+        timing: "polish",
+        title: "Choose how a sequence ends",
+        keywords: "PrimeTween Sequence Stop Complete interruption skip",
+        when: "skipping a transition leaves a panel half visible or fires an action twice.",
+        idea: "Stopping preserves the current value. Completing jumps to the end. Choose the policy for each interruption.",
+        prompt: "For Unity transitions, keep a handle to the whole sequence. If using PrimeTween, Stop on replacement and Complete on an intentional skip to the final pose. Check callback behaviour in this version and make input restoration idempotent.",
+        test: "Interrupt the same fade at 25%, 50% and 90% with replace and skip. Verify the starting value of the replacement, the skipped end pose and one input unlock."
+      },
+      {
+        id: "camera-zones",
+        category: "Visuals & Camera",
+        timing: "polish",
+        title: "Let the player move inside the frame",
+        keywords: "Cinemachine dead zone soft zone micro jitter Position Composer",
+        when: "every idle shuffle nudges the whole background.",
+        idea: "A dead zone absorbs small movements. The surrounding soft zone lets damping catch up before the player reaches the edge.",
+        prompt: "Measure idle drift on the Unity tracking target. Set the dead zone just beyond it and tune the soft response and outer limits on the current rig or Cinemachine composer. Keep look-ahead stable at rest.",
+        test: "Stand still, shuffle and sprint towards each edge. Check background motion at rest and the space left ahead during the sprint."
+      },
+      {
+        id: "camera-bounds",
+        category: "Visuals & Camera",
+        timing: "early",
+        title: "Keep the view inside the room",
+        keywords: "Cinemachine Confiner 2D bounds camera corners",
+        when: "a camera centre stays inside the level but its corners reveal empty space.",
+        idea: "The legal centre region shrinks by the size of the visible half-frame. Narrow passages may have no valid centre.",
+        prompt: "Constrain the Unity viewport against the room shape at each supported aspect and zoom. Check Cinemachine Confiner 2D cache invalidation for lens or shape changes. Define a zoom or letterbox fallback for rooms smaller than the view.",
+        test: "Walk into each corner, reverse through a narrow doorway and change aspect mid-turn. Check all four viewport corners and watch for a centre snap."
+      },
+      {
+        id: "group-frame",
+        category: "Visuals & Camera",
+        timing: "polish",
+        title: "Frame two moving targets",
+        keywords: "Cinemachine Target Group Group Framing co-op boss zoom",
+        when: "one fighter falls out of view as the other retreats.",
+        idea: "Fit the bounds of both subjects with padding. Weights steer attention while radii account for the space each subject needs.",
+        prompt: "Use the Unity camera rig or Cinemachine Target Group and Group Framing if available. Track subject radii, cap zoom, ease membership changes and define a fallback when both players cannot fit.",
+        test: "Separate the targets, swap sides, remove one and restore it. At two aspect ratios check edge padding, maximum zoom and recovery."
+      },
+      {
+        id: "camera-wall",
+        category: "Visuals & Camera",
+        timing: "polish",
+        title: "Pull the camera clear of a wall",
+        keywords: "Cinemachine third person collision pullback damping oscillation",
+        when: "a shoulder camera pumps in and out beside a pillar.",
+        idea: "Move in quickly for safe clearance. Return more slowly after the obstruction clears so a grazing edge does not cause repeated pops.",
+        prompt: "Audit Unity camera collision layers and ignore the tracked body. Use the existing third-person collision solver or a volume sweep that protects the near plane. Tune separate entry and return damping without stacking two solvers.",
+        test: "Back into a wall, orbit a pillar twice and step clear. Count clipping frames and distance reversals while the player holds still."
+      },
+      {
+        id: "camera-clock",
+        category: "Visuals & Camera",
+        timing: "early",
+        title: "Follow a physics target smoothly",
+        keywords: "Cinemachine Smart Update FixedUpdate Rigidbody interpolation camera jitter",
+        when: "a car moves smoothly in physics but judders in the chase view.",
+        idea: "Fixed ticks and display frames sample different times. The camera needs the same presented pose that the player sees.",
+        prompt: "Trace the Unity Rigidbody, interpolation and camera update phase. Compare interpolation with following the presented transform after motion. Check Smart Update if Cinemachine is installed. Avoid a second transform writer and measure interpolation latency.",
+        test: "Record a constant-speed pass at 50 Hz physics with 60 and 120 fps rendering. Plot screen-space steps and compare response after a sudden stop."
+      },
+      {
+        id: "weapon-pass",
+        category: "Visuals & Camera",
+        timing: "early",
+        title: "Give a weapon its own lens",
+        keywords: "UniversalRenderingExamples URP FPS weapon FOV depth camera stacking",
+        when: "a wide world lens stretches the arms or a wall cuts through the barrel.",
+        idea: "A separate viewmodel pass can use a narrower lens and independent depth. The gameplay ray still belongs to the world.",
+        prompt: "Check the Unity pipeline and renderer support. Isolate first-person meshes by layer, exclude them from the world pass and render once with a separate FOV and deliberate depth clear. Keep muzzle obstruction and hit tests in world space.",
+        test: "Aim at a wall while changing world FOV. Use Frame Debugger to check draw order and verify that a visible barrel cannot shoot through cover."
+      },
+      {
+        id: "sky-stack",
+        category: "Visuals & Camera",
+        timing: "early",
+        title: "Move a miniature skyline",
+        keywords: "3D skybox URP camera stacking parallax horizon",
+        when: "a distant skyline slides with the player or appears in front of the level.",
+        idea: "A miniature scene needs the same rotation and projection as the main view, with scaled translation to suggest distance.",
+        prompt: "For a Unity renderer supporting stacks, draw the miniature background first. Overlay the world with separate culling masks, preserved colour and fresh depth. Match lens changes and scale the offset from a shared origin. Check extra draw cost.",
+        test: "Strafe past a tower, rotate in place and zoom. Compare horizon alignment, parallax and foreground coverage. Inspect the frame for duplicate sky or post effects."
+      },
+      {
+        id: "stencil-window",
+        category: "Visuals & Camera",
+        timing: "polish",
+        title: "Mask a portal with stencil",
+        keywords: "bgfx URP stencil outline portal depth render pass",
+        when: "a portal shows scenery outside its frame or through nearby cover.",
+        idea: "A mask pass writes a reserved stencil bit where the aperture is visible. A later test limits the reveal to those pixels.",
+        prompt: "Inspect reserved bits in the Unity pipeline. Write a masked reference with depth testing and colour writes off, then test it for the portal pass. For an outline, draw an expanded silhouette outside the marked interior. Scope clears to avoid stale masks.",
+        test: "Move cover across the opening, overlap two portals and disable one. Inspect the stencil and colour passes for bleed, missing outlines and leftover pixels."
+      },
+      {
+        id: "glass-order",
+        category: "Visuals & Camera",
+        timing: "polish",
+        title: "Sort overlapping transparent layers",
+        keywords: "bgfx order independent transparency weighted blended OIT alpha sorting",
+        when: "two panes swap colour as the camera moves past them.",
+        idea: "Alpha blending depends on draw order. Sorting whole meshes can fail at intersections. Weighted blended transparency approximates a stable mix.",
+        prompt: "Inspect Unity transparent queues, depth writes and sort pivots. Split intersecting geometry where practical. If supported, compare a weighted accumulation and revealage pass against sorted alpha and budget the extra buffers.",
+        test: "Orbit two intersecting tinted panes against a bright wall. Reverse submission order and compare the overlap, GPU time and target memory."
+      },
+      {
+        id: "plural-lines",
+        category: "World, Audio & UX",
+        timing: "early",
+        title: "Translate counts as whole lines",
+        keywords: "Yarn Spinner localisation localization string table pluralisation variables",
+        when: "a translated quest reads like separate fragments or uses the wrong plural.",
+        idea: "A stable line ID lets translators reorder placeholders and choose the plural forms their language needs.",
+        prompt: "Use the Unity dialogue system's string table. Keep line IDs stable across edits and pass a numeric variable to locale-aware plural rules such as Yarn Spinner plural markup. Validate placeholders and supply a fallback line.",
+        test: "Switch English and Polish with counts 1, 2, 5 and 22. Verify each noun form with a translator and reorder the source file without losing translations."
+      },
+      {
+        id: "dialogue-skip",
+        category: "World, Audio & UX",
+        timing: "early",
+        title: "Skip a line without skipping a quest",
+        keywords: "Yarn Spinner dialogue state variable storage presenter typewriter voice",
+        when: "a fast reader misses a quest trigger or earns the reward twice.",
+        idea: "The story owns the decision. The presenter can reveal text, stop a voice and dismiss a portrait without granting rewards.",
+        prompt: "Trace the Unity dialogue runner and save data. Put quest changes at an explicit story command or choice with a saved one-time guard. Keep typewriter and voice callbacks in the presenter. Separate reveal from advance.",
+        test: "Play normally, skip during the first word and reload after the choice. Compare quest flags, inventory and the next available line in all runs."
+      },
+      {
+        id: "missing-media",
+        category: "World, Audio & UX",
+        timing: "early",
+        title: "Keep talking when media is missing",
+        keywords: "Yarn Spinner Unity line provider voice clip portrait fallback locale",
+        when: "a missing voice file blocks the next line or the previous face stays on screen.",
+        idea: "Text can remain usable when optional media fails. Clear old assets before requesting replacements.",
+        prompt: "Resolve Unity dialogue media by line ID and locale. Clear the previous portrait, show a neutral fallback and allow manual advance with text alone. Handle timeouts and ignore late loads belonging to an older line.",
+        test: "Remove one voice and another portrait, then delay a third clip until after a skip. Confirm readable text, the right speaker and no stale playback."
       }
     ];
 
     // In each list the first group comes first in results. Shared picks appear once.
     const genrePicks = {
-      Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through ground-snap platform-velocity local-gravity one-way'],
-      Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through platform-velocity tunnelling tank-tracks hair-motion joint-impact'],
-      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion natural-eye-blinks area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
-      Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing surface-grip mass-centre spring-response suspension anti-roll wheel-probe bike-lean collider-fit'],
-      Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing stand-clearance hinge-door'],
-      Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions'],
-      Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density ground-snap step-up stand-clearance tunnelling trigger-filter layer-matrix'],
-      Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light buoyancy wave-drag terrain-contact'],
-      Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed push-crates crate-stack surface-grip conveyor rope-bridge gear-ratio trigger-filter'],
-      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion natural-eye-blinks resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
-      Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light surface-grip'],
-      Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing physics-playground moving-frame tunnelling crate-stack mass-centre mass-ratio conveyor hinge-door spring-response gear-ratio suspension anti-roll weight-transfer wheel-probe bike-lean tank-tracks buoyancy wave-drag cloth-bend soft-pressure break-props active-ragdolls body-sleep collider-fit layer-matrix origin-shift input-replay'],
-      Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration'],
-      Roguelike: ['seed retry bank death-recap enemy-intent', 'suspend ai-director loot-pity variable-ratio compare damage-preview oneshot-protection pickup-magnet last-enemy weak-point music-intensity'],
-      Sandbox: ['systemic-interactions physics-reactivity procedural-materials seed', 'saves undo surfaces scatter anti-tiling craft-storage quick-stack unstuck world-state break-props object-pooling visibility unload texture-streaming migration outline surface-depth texel-density environment-light physics-playground local-gravity crate-stack mass-ratio rope-bridge buoyancy soft-pressure terrain-contact body-sleep collider-fit origin-shift fixed-timestep'],
-      Fighting: ['animation-windows interrupt hit-confirmation practice tick-interest-rollback', 'retry hitstop-flash trauma-shake anticipation foot-sliding input-replay perfect-dodge rally momentum posture style trailing-hp blend root contacts follow-through perceived-latency joint-impact']
+      Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through ground-snap platform-velocity local-gravity one-way nav-link camera-zones camera-bounds'],
+      Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through platform-velocity tunnelling tank-tracks hair-motion joint-impact soft-ik additive-pose socket-pose nav-link network-parent loop-order group-frame camera-wall'],
+      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion natural-eye-blinks area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins aim-chain area-cost join-state async-owner await-once plural-lines dialogue-skip missing-media'],
+      Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing surface-grip mass-centre spring-response suspension anti-roll wheel-probe bike-lean collider-fit send-lanes handoff hud-text loop-order camera-clock'],
+      Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing stand-clearance hinge-door agent-size sound-wall sound-path room-tail binaural camera-wall weapon-pass glass-order'],
+      Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions area-cost obstacle-carve agent-size packet-budget desync-tick'],
+      Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density ground-snap step-up stand-clearance tunnelling trigger-filter layer-matrix aim-chain additive-pose socket-pose sound-wall binaural send-lanes packet-budget weapon-pass'],
+      Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light buoyancy wave-drag terrain-contact nav-stream terrain-shape biome-seeds join-state network-parent async-owner'],
+      Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed push-crates crate-stack surface-grip conveyor rope-bridge gear-ratio trigger-filter await-once tween-owner sequence-exit camera-bounds stencil-window'],
+      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion natural-eye-blinks resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift sound-path sequence-exit camera-zones sky-stack stencil-window plural-lines dialogue-skip missing-media'],
+      Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light surface-grip soft-ik clip-error rollback-step input-delay handoff camera-clock'],
+      Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing physics-playground moving-frame tunnelling crate-stack mass-centre mass-ratio conveyor hinge-door spring-response gear-ratio suspension anti-roll weight-transfer wheel-probe bike-lean tank-tracks buoyancy wave-drag cloth-bend soft-pressure break-props active-ragdolls body-sleep collider-fit layer-matrix origin-shift input-replay obstacle-carve grid-batch room-tail glass-order'],
+      Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration hud-text tween-owner'],
+      Roguelike: ['seed retry bank death-recap enemy-intent', 'suspend ai-director loot-pity variable-ratio compare damage-preview oneshot-protection pickup-magnet last-enemy weak-point music-intensity biome-seeds'],
+      Sandbox: ['systemic-interactions physics-reactivity procedural-materials seed', 'saves undo surfaces scatter anti-tiling craft-storage quick-stack unstuck world-state break-props object-pooling visibility unload texture-streaming migration outline surface-depth texel-density environment-light physics-playground local-gravity crate-stack mass-ratio rope-bridge buoyancy soft-pressure terrain-contact body-sleep collider-fit origin-shift fixed-timestep nav-stream terrain-shape grid-batch sky-stack'],
+      Fighting: ['animation-windows interrupt hit-confirmation practice tick-interest-rollback', 'retry hitstop-flash trauma-shake anticipation foot-sliding input-replay perfect-dodge rally momentum posture style trailing-hp blend root contacts follow-through perceived-latency joint-impact clip-error desync-tick rollback-step input-delay group-frame']
     };
     const genres = Object.keys(genrePicks);
     const universal = new Set('controls benchmark quality readable safe-settings buildup anti-aliasing pacing shapes feedback debug-overlay lifecycle-audit gc-allocations accessibility-toggles frame-budget overdraw dynamic-resolution shader-cache rendering-paths web-cache reconnect captions remap slope-limit seam-contacts'.split(' '));
@@ -5368,9 +5841,521 @@ body.playing {max-width:none;padding:0;overflow:hidden}
           box(23,62,150,7,'#494461');box(23,62,150*t,7,mint);break;
         case 'liveness-deadlock':
           menu('Ready check',['Player 1     Ready',late?'Player 2     Left':'Player 2     Waiting',late?'Start now  →':'Waiting…'],late?2:1);break;
-        default: throw Error('Missing preview: '+id);
+        default: {
+          const preview=conceptPreviews.get(id);
+          if(!preview) throw Error('Missing preview: '+id);
+          c.save();
+          box(0,0,196,108,'#302951');
+          c.translate(2,9); c.scale(.5,.5);
+          preview.render({t:t*3,v:preview.value,on:true,action:0,age:Infinity,draw:{
+            rect:box,dot,line,hero:(x,y,scale=1)=>actor(x,y,1.6*scale),
+            label(text,x,y,color=ice,size=11) {
+              c.fillStyle=color; c.font='bold '+size+'px monospace';
+              c.textBaseline='middle'; c.fillText(text,x,y);
+            }
+          }});
+          c.restore();
+        }
       }
     }
+
+    // These models use illustrative numbers. Reuse their renderers for the small catalogue previews.
+    function registerConceptLabs(lab) {
+      const mint='#67efc3', gold='#ffcf75', blue='#81cbff', red='#ff8984', ink='#171931', fog='#625b87';
+      const {sin,cos,abs,min,max,floor,round,PI}=Math;
+      const clamp=(x,a,b)=>max(a,min(b,x));
+      function frame({rect},x,y,w,h,color=blue) {
+        rect(x,y,w,2,color); rect(x,y+h,w,2,color);
+        rect(x,y,2,h,color); rect(x+w,y,2,h+2,color);
+      }
+      function row({rect,label},name,y,fraction,color,text='') {
+        label(name,16,y);
+        rect(122,y-6,172,12,ink); rect(122,y-6,172*clamp(fraction,0,1),12,color);
+        label(String(text),306,y,color);
+      }
+      function route({line},points,color,width=4) {
+        points.slice(1).forEach(([x,y],i)=>line(...points[i],x,y,color,width));
+      }
+      function blocks({rect},n,x,y,size,getColor) {
+        for(let i=0;i<n;i++) rect(x+i*size,y,size-3,size-3,getColor(i));
+      }
+
+      lab('soft-ik','Tap to flip the bend hint. Watch the elbow near full reach.',['Soft reach',22,2,42,2,'px'],({draw,t,v,on,action})=>{
+        const {line,dot,label}=draw, target=155+39*sin(t*2), soft=on?v:0;
+        const reach=target<=160-soft?target:soft?160-soft*Math.exp(-(target-160+soft)/soft):160;
+        const side=action%2?1:-1, x=86+reach/2, y=90+side*Math.sqrt(max(0,6400-reach*reach/4));
+        line(86,90,246,90,fog); line(x,y,x,90+side*75,gold);
+        route(draw,[[86,90],[x,y],[86+reach,90]],mint,8);
+        dot(86,90,8,blue); dot(x,y,7,gold); dot(86+reach,90,7,mint); dot(86+target,90,4,red);
+        label('Hint',x+10,90+side*75,gold); label('Target',284,90,red);
+        return 'Bend '+round(abs(y-90))+'px · gap '+round(target-reach)+'px';
+      });
+      lab('aim-chain','Tap to switch sides. Follow the chest, neck and head.',['Chest share',35,10,60,5,'%'],({draw,t,v,on,action})=>{
+        const {line,dot,label}=draw, angle=(action%2?-1:1)*(1.1+.5*sin(t));
+        let x=192,y=151,a=0;
+        const chest=on?v/100:0;
+        [chest,on ? .25:0,min(.75/abs(angle),on ? .75-chest:1)].forEach((share,i)=>{
+          a+=angle*share;
+          const nx=x+sin(a)*(i?25:51), ny=y-cos(a)*(i?25:51);
+          line(x,y,nx,ny,[blue,gold,mint][i],i?9:17); dot(nx,ny,7,mint); x=nx;y=ny;
+        });
+        line(x,y,x+sin(a)*35,y-cos(a)*35,mint); dot(192+sin(angle)*130,143-cos(angle)*130,6,red);
+        label('Spine',16,28,blue); label('Neck',16,47,gold); label('Head',16,66,mint);
+        return round(abs(a)*180/PI)+'° turn · '+round(abs(angle-a)*180/PI)+'° left';
+      });
+      lab('additive-pose','Tap to fire. Compare the two strides during recoil.',['Layer weight',65,10,100,5,'%'],({draw,t,v,on,age})=>{
+        const {line,dot,label}=draw, kick=Math.exp(-5*min(age,t%1.6))*v/100;
+        for(const x of [93,282]){
+          const k=x===93?0:kick, stride=sin(8*t)*29*(on?1:1-k);
+          for(const side of [-1,1])line(x,105,x+side*stride,144,blue,9);
+          line(x,105,x-k*18,65,mint,16); dot(x-k*18,49,14,gold);
+          line(x-k*18,73,x+48-k*22,73-36*k,gold,8); line(x-62,150,x+63,150,fog);
+        }
+        label('Run',80,18);label(on?'Upper body':'Full pose',248,18);
+        return 'Recoil '+round(kick*100)+'% · stride '+(on?'preserved':'blended');
+      });
+      lab('clip-error','Tap to switch contact intervals. Watch the toe against the cross.',['Key spacing',4,1,10,1,' frames'],({draw,t,v,on,action})=>{
+        const {dot,line,label}=draw, step=on?v:12, f=(t*12)%48, phase=action%2*PI;
+        const sample=i=>38*sin(i*PI/12+phase), a=floor(f/step)*step;
+        const error=sample(a)+(sample(a+step)-sample(a))*(f-a)/step-sample(f);
+        line(100,133,292,133,fog);line(192,118,192,149,red);line(181,133,203,133,red);
+        line(151+sample(f),34,172+error,117,blue,10);line(172+error,117,192+error,133,mint,9);dot(192+error,133,5,gold);
+        label('Contact reference',14,161,red);
+        return 'Toe error '+abs(error).toFixed(1)+'px · key every '+step+' frames';
+      });
+      lab('socket-pose','Tap to reverse the swing. Compare the gold grip to the wrist.',['Swing rate',90,30,180,10,'°/s'],({draw,t,v,on,action})=>{
+        const {line,dot,label}=draw, a=s=>sin(s*v*PI/180)*(action%2?-1:1), hand=s=>[174+80*sin(a(s)),128-80*cos(a(s))];
+        const wrist=hand(t), [x,y]=hand(t-(on?0:1/30));
+        line(174,128,...wrist,blue,12);dot(...wrist,10,mint);line(x,y,x+54,y-25,gold,6);dot(x,y,5,gold);
+        label('Wrist',20,154,mint); label('Grip',93,154,gold);
+        return (on?'Final pose':'Previous pose')+' · gap '+Math.hypot(wrist[0]-x,wrist[1]-y).toFixed(1)+'px';
+      });
+
+      lab('nav-link','Tap to stun the jumper. Compare where it recovers.',['Stun point',60,10,90,5,'%'],({draw,t,v,on,age})=>{
+        const {rect,hero,label}=draw, u=v/100, p=age<1.5?u:(t%3)/3, recover=age>.35&&age<1.5&&on;
+        const f=recover?round(u):p;
+        rect(0,132,105,48,fog);rect(275,132,109,48,fog);
+        for(let i=0;i<=20;i++)draw.dot(95+194*i/20,132-88*sin(PI*i/20),2,gold);
+        hero(95+194*f,132-88*sin(PI*f),1.6);
+        label('Entry',25,151);label('Exit',310,151);
+        draw.dot(95+194*u,132-88*sin(PI*u),6,on?red:blue);
+        return recover?(u<.5?'Entry · replan':'Exit · replan'):age<1.5?'Interrupted over gap':(on?'Endpoint recovery':'No recovery')+' · '+v+'%';
+      });
+      lab('area-cost','Tap to close the road. Compare the two route costs.',['Mud cost',2,1,3,.25,'×'],({draw,v,on,action,t})=>{
+        const {line,label,hero}=draw, closed=action%2, cost=8*(on?v:1), road=!closed&&cost>12;
+        route(draw,[[61,126],[61,61],[321,61],[321,126]],closed?red:road?mint:fog,9);
+        line(61,126,321,126,road?fog:gold,12); label(closed?'Road closed':'Road · 12',144,85);
+        label('Mud · '+cost,145,154,gold);
+        const p=t%4/4,d=390*p;
+        hero(61+(road?clamp(d-65,0,260):260*p),126-(road?min(65,d,390-d):0),1.3);
+        row(draw,'Mud cost',16,cost/24,gold,cost);
+        return (road?'Road':'Mud')+' · route cost '+(road?12:cost);
+      });
+      lab('obstacle-carve','Tap to move the crate again. Watch the route after it stops.',['Settle time',1,.25,2,.25,'s'],({draw,t,v,on,age})=>{
+        const {rect,label,hero}=draw, time=min(age,t%5), x=80+110*min(1,time/2);
+        const carved=!on||time>=2+v;
+        rect(x-19,70,38,40,gold); frame(draw,x-19,70,38,40,ink);
+        route(draw,[[25,120],[x-45,120],[x,carved?36:119],[x+45,120],[360,120]],carved?mint:blue);
+        hero(25,118);row(draw,'Stationary',153,on?max(0,time-2)/v:1,mint,on?v+'s':'always');
+        label(time<2?'Moving':'Parked',160,17);
+        return carved?(time<2?'Moving carve · repeated edits':'Carved detour'):'Local avoidance';
+      });
+      lab('agent-size','Tap to change body size. Compare a shared bake with fitted routes.',['Door width',44,24,88,4,'px'],({draw,t,v,on,action})=>{
+        const {rect,dot,label}=draw,r=action%2?10:30, blocked=2*r>v, detour=on&&blocked;
+        rect(180,108+v/2,24,72-v/2,fog);
+        const y=108, top=y-v/2;
+        rect(180,top-13,24,13,fog);
+        const x=44+296*(t%4/4), py=detour?max(31,y-min(x-44,340-x)):y;
+        route(draw,detour?[[44,y],[121,31],[263,31],[340,y]]:[[44,y],[340,y]],detour?gold:mint);
+        dot(!on&&blocked?min(x,180-r):x,py,r,!on&&blocked?red:blue);
+        label('Gap '+v,252,164);
+        return 'Body '+2*r+'px · '+(detour?'detour':blocked?'wedged':'clear');
+      });
+      lab('nav-stream','Tap to reverse travel. Watch the queue at the seam.',['Loads per tick',2,1,6,1,''],({draw,t,v,on,action})=>{
+        const {rect,label,hero}=draw, tick=floor(t*1.6)%7, loads=on?v:6, ready=min(18,loads*(tick+1));
+        for(let i=0;i<18;i++){
+          const x=39+52*(action%2?5-floor(i/3):floor(i/3)),y=34+30*(i%3);
+          rect(x,y,48,26,i<ready?blue:ink);
+        }
+        const x=min(ready/3,tick+1)*52;
+        hero(action%2?350-x:36+x,85,1.2);
+        label('Queue '+(18-ready),16,15);row(draw,'Peak work',149,loads/6,loads>3?red:mint,loads+' loads');
+        return ready+' / 18 ready · '+(ready<min(18,(tick+1)*3)?'hold at seam':'route ready');
+      });
+      lab('terrain-shape','Tap to cycle warp, ridges and terraces. Compare the original hills.',['Warp',22,0,50,2,'px'],({draw,v,on,action})=>{
+        const {rect,label}=draw, stage=action%3;
+        for(let x=0;x<384;x+=2){
+          const u=x+(on?v*sin(x*.035):0), n=.68*sin(u*.04)+.32*sin(.092*u);
+          let h=on&&stage>0?112-85*abs(n):65+42*n;
+          if(on&&stage===2)h=round(h/14)*14;
+          rect(x,164-h,2,h,fog);rect(x,164-h,2,4,on?mint:gold);
+        }
+        label(on?['Warp','Warp + ridges','Warp + ridges + terraces'][stage]:'Base field',16,18);
+        return (on?v:0)+'px warp · '+(on?stage+1:0)+' stages';
+      });
+      lab('grid-batch','Tap to double the grid. Count calls for the same samples.',['Samples per call',16,4,32,4,''],({draw,t,v,on,action})=>{
+        const {rect,label}=draw, count=action%2?128:64, size=on?v:1, calls=Math.ceil(count/size), active=floor(t*3)%calls;
+        for(let i=0;i<count;i++)rect(20+i%16*14,27+14*floor(i/16),12,12,floor(i/size)===active?gold:sin(i*.3)>0?blue:fog);
+        label('Grid',270,51);label(count+' samples',270,76);label(size+' per call',270,101,mint);
+        row(draw,'Calls',156,calls/count,gold,calls);
+        return calls+' calls for '+count+' samples';
+      });
+      lab('biome-seeds','Tap for a new world. Change rain without reshaping the hills.',['Rain offset',3,1,11,1,''],({draw,v,on,action})=>{
+        const {rect,label}=draw, field=(x,y,s)=>sin(x*.64+s*1.7)+cos(y*.82+x*.3+s*2.3);
+        let same=0;
+        for(let i=0;i<140;i++){
+          const x=i%14,y=floor(i/14),h=field(x,y,action)>0,r=field(x,y,action+(on?v:0))>0;
+          if(h===r)same++;
+          rect(18+11*x,36+11*y,10,10,h?gold:fog); rect(210+11*x,36+11*y,10,10,r?blue:fog);
+        }
+        label('High ground',18,19,gold);label('Rain',210,19,blue);
+        return 'World '+action+' · '+round(100*same/140)+'% matching cells';
+      });
+
+      // Sound is shown as paths, band levels and impulse timing. No audio device is required.
+      lab('sound-wall','Tap to swap timber and concrete. Compare the three bands.',['Blocked area',80,10,100,5,'%'],({draw,v,on,action})=>{
+        const {rect,label,dot}=draw, hard=action%2;
+        label(hard?'Concrete':'Timber',15,20,gold);
+        dot(36,94,10,mint);rect(65,149-v*1.2,21,v*1.2,hard?fog:gold);
+        const levels=(hard?[.12,.04,.01]:[.8,.45,.12]).map(b=>1-v/100*(1-(on?b:0)));
+        levels.forEach((gain,i)=>{
+          const y=51+i*37;
+          label(['Low','Mid','High'][i],110,y); rect(154,y-7,157,14,ink); rect(154,y-7,157*gain,14,[gold,mint,blue][i]);
+          label(round(gain*100)+'%',321,y);
+        });
+        return 'Model · low '+round(levels[0]*100)+'% · high '+round(levels[2]*100)+'%';
+      });
+      lab('sound-path','Tap to close the doorway. Trace the route to the listener.',['Door offset',66,24,90,3,'px'],({draw,v,on,action,t})=>{
+        const {line,hero,dot,label}=draw, closed=action%2, y=130-v, open=on&&!closed;
+        line(190,0,190,y-16,fog,17);line(190,y+16,190,180,fog,17);
+        if(closed)line(190,y-16,190,y+16,red,13);
+        line(51,130,181,130,red); dot(51,130,10,gold);hero(329,140,1.4);
+        if(open){
+          route(draw,[[51,130],[190,y],[329,130]],mint);
+          const p=t%2;
+          dot(51+139*p,y+v*abs(p-1),5,gold);
+        }
+        label(closed?'Closed':'Door',216,y);label('Source',22,156);label('Listener',293,156);
+        return open?'Via door · '+round(2*Math.hypot(139,v))+'px':closed?'No open route':'Direct ray blocked';
+      });
+      lab('room-tail','Tap to add emitters. Compare live paths with a baked tail.',['Tail length',600,200,1200,100,'ms'],({draw,v,on,action,t})=>{
+        const {line,rect,label}=draw,n=action%2?8:1;
+        for(const [x,h] of [[31,84],[53,50],[74,38]])line(x,117,x,117-h,gold,4);
+        for(let i=0;i<82;i++){
+          const h=(24+10*sin(i*9))*Math.exp(-i*48/v);
+          rect(90+i*3,117-h,2,h,on?blue:mint);
+        }
+        line(31,119,338,119,fog);line(31+t%1.5*205,32,31+t%1.5*205,121,mint);
+        label('Early',24,18,gold);label(on?'Baked tail':'Live tail',196,18);
+        blocks(draw,n,86,13,11,()=>gold);
+        row(draw,'Live tails',151,on?0:n/8,gold,on?0:n);
+        return n+' sources · '+v+'ms model · '+(on?'baked':'live');
+      });
+      lab('binaural','Tap to swap front and rear. Compare headphone and speaker cues.',['Azimuth',45,0,90,5,'°'],({draw,v,on,action})=>{
+        const {dot,line,label}=draw, a=v*PI/180, side=sin(a), rear=action%2;
+        const x=86+65*side,y=89+(rear?1:-1)*65*cos(a);
+        dot(86,89,26,ink);dot(60,89,7,blue);dot(112,89,7,mint);line(86,74,86,54,gold);
+        line(60,89,x,y,blue);line(112,89,x,y,mint);dot(x,y,8,gold);
+        const delay=on?round(side*600):0;
+        for(let i=0;i<2;i++){
+          const b=63+52*i;
+          label(i?'R':'L',183,b);line(207,b,350,b,fog);
+          for(let j=0;j<51;j++){
+            const h=18*sin(j*(on&&rear ? .45:.86))*(1-j/51)*(i?1:1-side*.78);
+            const px=209+j+(i?0:delay/8);
+            line(px,b,px,b+h,i?mint:blue,1);
+          }
+        }
+        label(on?'Headphone model':'Speaker pan',194,22,gold);
+        return (rear?'Rear':'Front')+' · model ear delay '+delay+' µs';
+      });
+
+      lab('send-lanes','Tap to lose a bulk packet. Watch where fresh movement goes.',['Bulk queue',7,2,12,1,' packets'],({draw,v,on,action,t})=>{
+        const {label,rect}=draw, retry=action%2?3:0, wait=on?0:v+retry;
+        label('Inventory',18,33); label('Motion',18,99,mint);
+        blocks(draw,v,108,23,17,i=>i===0&&retry?red:gold);
+        rect(108+wait*16,90,14,16,mint);
+        const x=108+(t*65)%256;
+        draw.line(x,18,x,119,blue);
+        row(draw,'Move waits',147,wait/15,red,wait+' slots');
+        return (on?'Priority lane':'Shared FIFO')+' · '+wait+' slots'+(retry?' · retry':'');
+      });
+      lab('packet-budget','Tap to drop packet two. Each update is 240 bytes.',['Payload budget',960,480,1440,120,' B'],({draw,v,on,action})=>{
+        const {rect,label}=draw, capacity=floor(v/240), packets=Math.ceil(12/capacity), drop=action%2;
+        const count=on?packets:Math.ceil(2880/v);
+        for(let i=0;i<count;i++){
+          const y=24+i*21, bytes=on?240*min(capacity,12-i*capacity):min(v,2880-i*v);
+          label((on?'Batch ':'Part ')+(i+1),14,y);
+          rect(81,y-7,v/5,14,ink);rect(81,y-7,bytes/5,14,drop&&i===1?red:on?mint:gold);
+          if(on)for(let b=240;b<bytes;b+=240)rect(81+b/5,y-7,2,14,ink);
+        }
+        const usable=drop?(on?12-capacity:0):12;
+        label(usable+' of 12 updates usable',80,160,usable?mint:red);
+        return count+(on?' batches':' fragments')+' · '+usable+' usable';
+      });
+      lab('desync-tick','Tap to toggle one health error. Compare confirmed ticks.',['Changed tick',6,2,12,1,''],({draw,v,on,action,t})=>{
+        const {label,rect}=draw, fault=!(action%2);
+        for(let i=0;i<14;i++){
+          const x=48+i*22, bad=fault&&i+1>=v;
+          label(String(i+1),x,23,i+1===v?gold:blue);
+          for(let j=0;j<2;j++){
+          const h=12+(i*13+(bad&&j?9:0))%23;
+            rect(x,69+j*48-h,16,h,bad&&j&&on?red:mint);
+          }
+        }
+        label('A',17,53);label('B',17,101);
+        const x=48+floor(t*4%14)*22;
+        draw.line(x,31,x,121,gold);
+        label(!on?'Checks off':fault?'First mismatch at '+v:'Confirmed states agree',52,151);
+        return !on?'Unchecked replay':fault?'Health differs at tick '+v:'No mismatch';
+      });
+      lab('rollback-step','Tap to change the confirmed hit to a miss. Count sound events.',['Replays',3,1,6,1,''],({draw,v,on,action})=>{
+        const {label,dot,line,hero}=draw, hit=!(action%2);
+        label('Pass',18,17); label('Hit tick',160,17,gold);label('Sound',298,17);
+        for(let i=0;i<=v;i++){
+          const y=36+i*20;
+          label(String(i+1),26,y);line(72,y,270,y,fog);hero(190,y+7,.65);
+          if(i<v||hit)dot(210,y,5,gold);
+          if(on?i===v&&hit:i<v||hit)dot(316,y,6,on?mint:red);
+        }
+        const sounds=(on?0:v)+Number(hit);
+        return (on?'Confirmed only':'Every pass')+' · '+sounds+(sounds===1?' sound':' sounds');
+      });
+      lab('input-delay','Tap to add a jitter spike. Compare delay against replay depth.',['Delay',2,0,5,1,' ticks'],({draw,v,on,action})=>{
+        const {rect,label}=draw,d=on?v:0, trace=[2,4,1,3,action%2?10:5,2,3,1,4,3];
+        trace.forEach((a,i)=>{
+          const x=30+i*33;
+          rect(x,136-11*min(a,d),22,11*min(a,d),blue);
+          if(a>d)rect(x,136-11*a,22,(a-d)*11,a-d>6?red:gold);
+        });
+        label('Buffered',23,13,blue);label('Replayed',140,13,gold); label('Over 6',276,13,red);
+        draw.line(22,136,365,136,fog); label('Delay '+d+' ticks',23,157);
+        return d+' ticks added · peak rewind '+(max(...trace)-d);
+      });
+      lab('join-state','Tap to change the gate before joining. Slide across the event.',['Join tick',7,1,10,1,''],({draw,v,on,action})=>{
+        const {rect,line,label,hero}=draw, event=action%2?8:4, open=on||v<=event;
+        for(const [x,name,raised] of [[96,'Host',true],[286,'New client',open]]){
+          label(name,x-30,20);hero(x-36,109,1.4);
+          rect(x,37,12,raised?21:72,raised?mint:red);line(x-60,110,x+62,110,fog);
+        }
+        line(32,145,352,145,fog);rect(22+event*30,134,5,22,gold);rect(27+v*30,137,5,16,blue);
+        label('Open '+event,52,165,gold);label('Join '+v,238,165,blue);
+        return (on?'Snapshot':'Event only')+' · '+(open?'in sync':'missed opening');
+      });
+      lab('handoff','Tap to reverse the pass. Watch an old input arrive after transfer.',['Input lag',4,1,8,1,' ticks'],({draw,v,on,action,t})=>{
+        const {line,hero,label,dot}=draw, tick=floor(t*4)%16, reverse=action%2;
+        const x=i=>reverse?341-i*20:41+i*20, stale=tick>=5&&tick<5+v;
+        line(41,111,341,111,fog);hero(41,110,1.8,blue);hero(341,110,1.8,mint);
+        dot(x(!on&&stale?4:tick),91-36*sin(tick/15*PI),9,gold);
+        line(x(5),31,x(5),130,mint);label('Transfer',x(5)-28,17);
+        line(x(5),144,x(5+v),144,on?blue:red,8);
+        label(on?'Old input rejected':'Old writer still active',97,164,on?mint:red);
+        return 'Tick '+tick+' · '+(!on&&stale?'two writers':'one writer');
+      });
+      lab('network-parent','Tap to drop the prop. Move the grip away from the parent.',['Local offset',24,10,48,2,'px'],({draw,t,v,on,action})=>{
+        const {hero,rect,label,line}=draw, carry=!(action%2);
+        for(let i=0;i<2;i++){
+          const base=79+i*191,x=base+28*sin(t*2), obj=carry?(i&&!on?base:x+v):base+v;
+          label(i?'Client':'Server',base-22,21); hero(x,130,2);line(x,105,x+v,99,gold,3);
+          rect(obj-8,carry?91:114,16,16,!on&&i?red:mint);line(base-64,131,base+89,131,fog);
+        }
+        return (carry?'Held':'Dropped')+' · '+(on?'shared parent space':'client misses parent');
+      });
+
+      lab('async-owner','Tap to recycle the panel sooner. Check which binding receives the result.',['Load time',8,1,10,1,' ticks'],({draw,v,on,action})=>{
+        const {line,label,rect}=draw, end=action%2?3:6, stale=v>end;
+        label('Panel A',16,35);label('Panel B',16,77);
+        rect(122,30,17.2*end,11,blue);rect(122+17.2*end,72,17.2*(10-end),11,mint);
+        line(122+17.2*end,16,122+17.2*end,132,gold);
+        const result=stale?(on?'Cancelled':'Wrong panel'):'Panel A updated';
+        row(draw,'Load',119,(on?min(v,end):v)/10,stale?on?gold:red:mint,v);
+        label((on?'Scoped · ':'Unscoped · ')+result,86,155);
+        return result;
+      });
+      lab('hud-text','Tap to change score frequency. Count temporary strings in 24 frames.',['Score interval',4,1,8,1,' frames'],({draw,v,on,action,t})=>{
+        const {label,rect}=draw, interval=v+action%2, tick=floor(t*6)%24;
+        label('Score '+floor(tick/interval),135,26,gold,17);
+        for(let i=0;i<24;i++){
+          const x=24+14*i;
+          rect(x,81,11,16,on&&i%interval?fog:mint);rect(x,118,11,16,on?ink:red);
+        }
+        label('Score writes',24,66);label('Temporary strings',24,108);
+        draw.line(28+tick*14,72,28+tick*14,143,gold);
+        return Math.ceil(24/interval)+' changes · '+(on?0:24)+' model strings';
+      });
+      lab('loop-order','Tap to add a physics tick. Slide the pose write across the frame.',['Write phase',2,1,3,1,''],({draw,v,on,action})=>{
+        const {label,rect,line}=draw, read=on?v*2+1:3, ticks=action%2+1;
+        ['Fixed','Update','Late'].forEach((name,i)=>{
+          rect(34+i*111,36,100,93,ink);label(name,54+i*111,22);
+        });
+        for(let i=0;i<ticks;i++)rect(40+22*i,48,17,20,blue);
+        const x=k=>31+55*(k-1);
+        line(x(v*2),70,x(v*2),130,gold,6);line(x(read),86,x(read),135,mint,6);
+        label('Write',x(v*2)-16,58,gold);label('Read',x(read)-15,148,mint);
+        return ticks+' physics · '+(read>v*2?'current pose':'stale pose');
+      });
+      lab('await-once','Tap to cycle success, fault and cancellation. Follow the result to each view.',['Consumers',3,2,6,1,''],({draw,v,on,action})=>{
+        const {label,dot,line}=draw, outcome=['Result','Fault','Cancelled'][action%3];
+        label(outcome,15,89,gold);dot(97,89,9,gold);
+        if(on){line(97,89,192,89,mint);dot(192,89,9,mint);label('Owner',175,62);}
+        for(let i=0;i<v;i++){
+          const y=24+i*132/(v-1),ok=on||!i;
+          line(on?192:97,89,286,y,ok?blue:red);dot(286,y,7,ok?mint:red);label(ok?'Shared':'Reused',300,y);
+        }
+        return (on?1:v)+' awaits · '+outcome+' · '+(on?0:v-1)+' unsafe reuses';
+      });
+      lab('tween-owner','Tap to rebind earlier. Compare which callbacks survive reuse.',['Tween duration',8,2,10,1,' ticks'],({draw,v,on,action})=>{
+        const {label,line,rect,dot}=draw, end=action%2?3:6, stale=v>end;
+        label('Old tile',15,43,blue);label('New tile',15,94,mint);
+        rect(97,35,end*24,15,blue);rect(97+end*24,86,(11-end)*24,15,mint);
+        line(97+end*24,18,97+end*24,130,gold);
+        const x=97+24*(on?min(v,end):v);
+        line(97,64,x,64,on?mint:red,4);dot(x,64,7,gold);
+        label(on?'Stop handle on reuse':'Captured target remains',84,150);
+        return stale?(on?'Stopped · no stale write':'Old callback hits new tile'):'Completed before reuse';
+      });
+      lab('sequence-exit','Tap to alternate replacement and skip. Compare the final opacity.',['Interrupt at',40,10,90,5,'%'],({draw,v,on,action})=>{
+        const {rect,label}=draw, skip=action%2, end=on&&!skip?v:100;
+        for(const [x,a,name] of [[39,v,'Interrupted'],[221,end,'Result']]){
+          rect(x,47,121,74,ink);rect(x,47,121,74,'rgba(103,239,195,'+a/100+')');label(name,x,29);label(a+'%',x+43,140);
+        }
+        label(on?(skip?'Skip · complete':'Replace · stop'):'Always complete',118,165,gold);
+        return (skip?'Skip':'Replace')+' · end '+end+'%';
+      });
+
+      lab('camera-zones','Tap to sprint. Track the player against the window and the scenery.',['Dead zone',23,3,48,1,'px'],({draw,t,v,on,action})=>{
+        const {rect,hero,line,label}=draw, p=(action%2?105:26)*sin(t*2), shift=on?Math.sign(p)*max(0,abs(p)-v)*.72:p;
+        for(let i=-4;i<=6;i++)rect(48+i*71-shift,65+i%3*12,32,84,fog);
+        rect(0,142,384,38,ink);
+        frame(draw,192-v,39,2*v,99,on?mint:red);frame(draw,112,31,160,113,blue);
+        hero(192+p-shift,140,1.8);line(192,20,192-shift,20,gold,4);
+        label(on?'Dead + soft zones':'Hard lock',12,161);
+        return 'Camera travel '+round(shift)+'px · target offset '+round(p-shift)+'px';
+      });
+      lab('camera-bounds','Tap to change the view width. Move the camera towards the corner.',['Requested centre',290,190,350,5,'px'],({draw,v,on,action})=>{
+        const {rect,hero,label}=draw, w=action%2?174:120;
+        rect(31,27,304,127,fog);rect(35,31,296,119,ink);
+        const x=on?min(v,329-w/2):v, y=on?max(70,147-v*.3):147-v*.3;
+        frame(draw,x-w/2,y-38,w,76,on?mint:red);hero(min(v,318),max(59,159-v*.3),1.3);
+        label('Room',45,134);label('View '+w+'px',15,15);
+        return (on?'Confined':'Free')+' · right spill '+max(0,x+w/2-331)+'px';
+      });
+      lab('group-frame','Tap to remove a fighter. Fit the group without losing padding.',['Separation',290,80,360,10,'px'],({draw,v,on,action})=>{
+        const {hero,label,line}=draw, both=!(action%2), scale=on&&both?min(1,224/v):1;
+        const span=both?v*scale:0;
+        frame(draw,56,31,272,114,on?mint:red);
+        line(0,121,384,121,fog);
+        for(let i=-5;i<=5;i++)draw.dot(192+i*48*scale,121,3,gold);
+        hero(192-span/2,120,2*scale);if(both)hero(192+span/2,120,2*scale,gold);
+        label('Frame',60,16);label(round(scale*100)+'% scale',235,16);
+        return (both?'Two targets':'Solo')+' · '+(span>254?'cropped':'inside frame');
+      });
+      lab('camera-wall','Tap to move the pillar. Compare the camera as the edge clears.',['Return time',1,.2,2,.2,'s'],({draw,t,v,on,action})=>{
+        const {rect,line,label,hero}=draw, p=t%4, wall=action%2?185:126, blocked=p<1.5;
+        const x=blocked?wall+28:on?max(49,wall+28-(wall-21)*(p-1.5)/v):49;
+        rect(wall,blocked?47:12,15,blocked?106:42,fog);
+        hero(325,120,2);line(x,100,317,100,gold);
+        rect(x-13,90,25,20,on?mint:red);line(x+13,89,x+63,62,blue);line(x+13,110,x+63,137,blue);
+        label(blocked?'Blocked':'Clear',277,21);
+        row(draw,'Return time',162,on?v/2:0,mint,on?v+'s':'snap');
+        return 'Camera distance '+round(325-x)+'px';
+      });
+      lab('camera-clock','Tap to change display rate. Watch the camera sample a moving body.',['Physics rate',30,10,60,5,' Hz'],({draw,t,v,on,action})=>{
+        const {line,hero,label}=draw, fps=action%2?120:60, now=floor(t*fps)/fps, tick=floor(now*v)/v;
+        const pos=s=>187+128*sin(s*2), shown=pos(now-1/v), camera=on?shown:pos(tick);
+        line(28,114,354,114,fog);hero(shown,113,2);frame(draw,camera-24,57,48,64,on?mint:red);
+        for(let i=0;i<32;i++){
+          const s=now-i/fps;
+          draw.dot(344-i*10,145+(pos(floor(s*v)/v)-pos(s-1/v))*.7,2,blue);
+        }
+        label(fps+' fps · '+v+' Hz',15,19);label(on?'Presented pose':'Fixed sample',217,19);
+        return 'Screen error '+abs(shown-camera).toFixed(1)+'px';
+      });
+      lab('weapon-pass','Tap to approach the wall. Compare the visible barrel and the blocked shot.',['Weapon FOV',64,45,90,1,'°'],({draw,v,on,action})=>{
+        const {rect,line,label}=draw, near=Boolean(action%2), size=on?35/Math.tan(v*PI/360):29;
+        const wall=()=>{rect(115,35,156,110,fog);for(let y=45;y<145;y+=24)line(115,y,271,y,ink);};
+        const gun=()=>{line(279,180,214,156-size,ink,size*.69);line(279,180,214,156-size,mint,size*.45);};
+        if(near&&!on){gun();wall();}else {if(near)wall();gun();}
+        line(180,88,204,88,gold);line(192,76,192,100,gold);
+        label(near?'Shot blocked':'Clear',16,18,near?red:mint);
+        return (on?v:100)+'° weapon · '+(on?'own depth':'world depth');
+      });
+      lab('sky-stack','Tap to reverse the strafe. Compare tower drift with the nearby fence.',['Sky translation',10,0,50,5,'%'],({draw,t,v,on,action})=>{
+        const {line,rect,label}=draw, x=(action%2?-1:1)*103*sin(t);
+        const far=on?v/100:1;
+        rect(0,92,384,88,fog);
+        for(let i=-2;i<9;i++){
+          const a=i*64-x*far,h=39+16*sin(i*8);
+          rect(a,98-h,33,h,blue);rect(a+13,83-h,6,18,blue);
+        }
+        for(let i=-4;i<16;i++)rect(i*35-x,110,9,65,ink);
+        line(0,131,384,131,gold,6);label('Tower drift '+round(abs(x*far))+'px',13,16);
+        return (on?'Stacked':'Same camera')+' · foreground '+round(abs(x))+'px';
+      });
+      lab('stencil-window','Tap to slide a pillar across the portal. Watch the aperture edges.',['Mask width',110,50,200,10,'px'],({draw,v,on,action,t})=>{
+        const {rect,hero,label}=draw,x=192-v/2, pillar=action%2?177:86;
+        rect(0,24,384,137,fog);
+        const cover=()=>rect(pillar,23,38,139,ink);
+        if(!on)cover();
+        const a=on?x:40,w=on?v:304;
+        rect(a,41,w,100,blue);
+        for(let i=0;i<w;i+=4){
+          const h=19+13*sin((a+i)*.07+t);rect(a+i,141-h,min(4,w-i),h,mint);
+        }
+        hero(192,114,1.5,ink);frame(draw,x,41,v,100,gold);if(on)cover();
+        label(on?'Depth-tested mask':'Unmasked pass',16,13);
+        return w+'px reveal · '+(on?'cover preserved':'bleeds through cover');
+      });
+      lab('glass-order','Tap to reverse draw order. Compare the overlap on the bright wall.',['Opacity',60,15,90,5,'%'],({draw,v,on,action})=>{
+        const {rect,label}=draw,a=v/100,reverse=action%2;
+        rect(42,30,300,116,'#fff4df');
+        const pane=i=>rect(64+i*84,43+i*19,172,71,'rgba('+(i?'12,101,211':'234,67,66')+','+a+')');
+        pane(reverse);pane(1-reverse);
+        if(on){
+          rect(148,62,88,52,'#fff4df');
+          rect(148,62,88,52,'rgba(123,84,139,'+(1-(1-a)**2)+')');
+        }
+        label(reverse?'Blue first':'Red first',46,16);label(on?'Equal weights':'Sorted alpha',226,16);
+        return (on?'Weighted mix':'Last pane dominates')+' · '+v+'% opacity';
+      });
+
+      lab('plural-lines','Tap to switch languages. Check the noun at 1, 2, 5 and 22.',['Count',22,1,25,1,''],({draw,v,on,action})=>{
+        const {rect,label}=draw, pl=action%2;
+        const few=v%10>=2&&v%10<=4&&(v<12||v>14);
+        const word=pl?(on?v===1?'klucz':few?'klucze':'kluczy':'klucz'):(on&&v!==1?'keys':'key');
+        rect(32,39,320,104,ink); label(pl?'pl · quest.keys':'en · quest.keys',48,60,blue);
+        label(v+' '+word,48,95,gold,21);
+        label(on?'Locale rule':'Fixed noun',48,126,on?mint:red);
+        for(let i=0;i<v;i++){
+          const x=196+i%5*29, y=57+floor(i/5)*17;
+          draw.dot(x,y,4,gold);draw.line(x,y,x+13,y,gold,2);draw.line(x+11,y,x+11,y+4,gold,2);
+        }
+        return (pl?'Polish':'English')+' · '+v+' '+word;
+      });
+      lab('dialogue-skip','Tap to skip the line. Compare who grants the key.',['Letters per second',9,2,20,1,''],({draw,t,v,on,action})=>{
+        const {rect,label,hero}=draw,line='Take this key to the tower.', n=min(line.length,floor(t*v)),skip=action%2;
+        const granted=on||(!skip&&n===line.length);
+        rect(24,36,336,109,ink);hero(57,105,2);
+        label(skip?'Line skipped':line.slice(0,n),95,78);label(granted?'Key granted':'No key',95,109,granted?mint:red);
+        frame(draw,297,94,40,30,granted?mint:red);
+        if(granted){draw.dot(307,109,6,gold);draw.line(307,109,329,109,gold,3);draw.line(326,109,326,116,gold,3);}
+        label(on?'Grant at story command':'Grant after typewriter',31,18);
+        row(draw,'Reveal',161,n/line.length,blue,n+'/'+line.length);
+        return (skip?'Skipped':'Reading')+' · '+(granted?'1 key':'0 keys');
+      });
+      lab('missing-media','Tap to cycle missing voice, portrait or both. Adjust the timeout.',['Timeout',2,.5,4,.5,'s'],({draw,v,on,t,action})=>{
+        const {rect,label,hero}=draw, voice=action%3===1, face=action%3===0, elapsed=t%5, expired=elapsed>=v;
+        rect(18,28,348,108,ink);
+        if(face)hero(61,104,2);else if(on)draw.dot(61,79,19,fog);else hero(61,104,2,red);
+        label('Guide',103,53,gold);label('The bridge is safe.',103,78);
+        label(voice?'Voice ready':on&&expired?'Text only':'Waiting for audio',103,103,blue);
+        row(draw,'Timeout',157,elapsed/v,on?mint:red,v+'s');
+        return (face?'Portrait':on?'Fallback':'Stale face')+' · '+(on||voice?'can advance':'blocked');
+      });
+    }
+
+    const conceptPreviews=new Map();
+    registerConceptLabs((id,tip,field,render)=>conceptPreviews.set(id,{value:field[1],render}));
 
     function attachPreview(item,id,title) {
       const canvas=item.querySelector('summary canvas');

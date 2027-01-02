@@ -37,9 +37,21 @@ try {
   assert.equal(await page.locator('.pick').count(),catalogueSize);
   assert.equal(await page.locator('#guideLink,#findPrompt,#liveOnly,.pick button').count(),0);
   assert.equal(await page.isDisabled('#exportBundle'),true);
-  await page.click('#inspectBundle');
+  const openBundle=async()=>{
+    assert.equal(await page.getAttribute('#adeChoice','aria-expanded'),'false');
+    await page.click('#adeChoice');
+    await page.click('#inspectBundle');
+    assert.equal(await page.isVisible('#collection'),true);
+  };
+  await page.locator('#adeChoice').press('Enter');
+  assert.equal(await page.getAttribute(':focus','data-ade'),'copy');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'inspectBundle');
+  await page.keyboard.press('Enter');
   assert.match(await page.textContent('#preview'),/Try in game/);
   await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'adeChoice');
+  assert.equal(await page.locator('#adeChoice').evaluate(el=>getComputedStyle(el).outlineColor),'rgb(103, 239, 195)');
   await page.emulateMedia({colorScheme:'light'});
   await checkTheme('light');
   await page.waitForFunction(()=>parseInt(document.querySelector('#fps').textContent)>0);
@@ -142,7 +154,7 @@ try {
   assert.match(await page.textContent('#applied'),/12 ms/);
   assert.match(await page.textContent('#applied'),/6000.1.1f1/);
   await page.keyboard.press('Escape');
-  await page.click('#inspectBundle');
+  await openBundle();
   await page.click('#clear');
   await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
   await page.click('#mechanic summary');
@@ -161,7 +173,7 @@ try {
     assert.equal(href,prefix+encodeURIComponent(payload));
     const target=id==='t3'?'_blank':'_self';
     assert.equal(await page.getAttribute('#sendPrompt','target'),target);
-    await page.click('#inspectBundle');
+    await openBundle();
     assert.equal(await page.getAttribute('#openAgent','target'),target);
     await page.keyboard.press('Escape');
     await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
@@ -217,6 +229,11 @@ try {
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:844});
     await page.emulateMedia({colorScheme:width>400?'light':'dark'});
+    if(width===390){
+      await page.click('#browse');
+      assert.equal(await page.getAttribute('#browse','aria-expanded'),'true');
+    }
+    await page.waitForSelector('#library',{state:'visible'});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
     await page.evaluate(()=>document.querySelector('#library').scrollTop=1e6);
     await page.waitForFunction(()=>document.querySelectorAll('#stack button').length===document.querySelectorAll('#groups .groupTitle').length);
@@ -232,7 +249,7 @@ try {
     }
     assert.equal(await page.locator('#stack button').count(),1);
   }
-  await page.click('#inspectBundle');await page.click('#clear');
+  await openBundle();await page.click('#clear');
   // Go through each actual modal and exercise the browser renderer and controls.
   const audit=await page.evaluate(async()=>{
     const next=()=>new Promise(requestAnimationFrame),failures=[];

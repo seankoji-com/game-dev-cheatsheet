@@ -38,8 +38,10 @@ try {
   assert.equal(await page.locator('#guideLink,#findPrompt,#liveOnly,.pick button').count(),0);
   assert.equal(await page.isDisabled('#exportBundle'),true);
   const openBundle=async()=>{
+    assert.equal(await page.getAttribute('#adeChoice','aria-expanded'),'false');
     await page.click('#adeChoice');
     await page.click('#inspectBundle');
+    assert.equal(await page.isVisible('#collection'),true);
   };
   await page.locator('#adeChoice').press('Enter');
   assert.equal(await page.getAttribute(':focus','data-ade'),'copy');
@@ -227,7 +229,11 @@ try {
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:844});
     await page.emulateMedia({colorScheme:width>400?'light':'dark'});
-    if(width===390)await page.click('#browse');
+    if(width===390){
+      await page.click('#browse');
+      assert.equal(await page.getAttribute('#browse','aria-expanded'),'true');
+    }
+    await page.waitForSelector('#library',{state:'visible'});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
     await page.evaluate(()=>document.querySelector('#library').scrollTop=1e6);
     await page.waitForFunction(()=>document.querySelectorAll('#stack button').length===document.querySelectorAll('#groups .groupTitle').length);

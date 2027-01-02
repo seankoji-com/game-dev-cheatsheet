@@ -2,7 +2,7 @@
 
 [Open the playground](https://game-dev-cheatsheet.seankoji.com/)
 
-Try all 203 Unity prompts in the browser. Tap a row or press Enter for a preview, then choose **Try in game**. You can also drag the whole row onto the game. On a touchscreen, hold briefly before dragging. Scroll the list to stack category headings and select a heading to jump back to its first prompt.
+Try all 246 Unity prompts in the browser. Tap a row or press Enter for a preview, then choose **Try in game**. You can also drag the whole row onto the game. On a touchscreen, hold briefly before dragging. Scroll the list to stack category headings and select a heading to jump back to its first prompt.
 
 ## Try a technique
 

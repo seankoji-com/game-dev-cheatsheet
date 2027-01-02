@@ -69,7 +69,7 @@ assert.match(review,/Review only.*Do not modify code.*existing, not applicable o
 assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
 assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
-assert.equal(guide.buildBundleText(true).match(/^### /gm).length,203);
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,246);
 for (const id of ['reflections','anti-aliasing']) guide.state.bundle.add(id);
 for (const assess of [true,false]) {
   assert.doesNotMatch(guide.buildBundleText(assess), /skyline|diagonal rail|stale history/i);
@@ -480,9 +480,16 @@ assert.equal(rows.length, catalogue.size, 'The complete catalogue must render of
 assert.deepEqual(new Set(rows.map(r=>r[1])),catalogue);
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
+// Scenario previews use the same registered renderer as the interactive canvas.
+const interactive = new Script(html.slice(html.indexOf('const cards = new Map(CARDS'),html.indexOf('const tuningKey ='))+
+  '\n({scenes,renderScene})').runInNewContext({CARDS:guide.CARDS});
 for(const c of guide.CARDS){
   assert.ok(c.title && c.prompt.length>=50 && c.test.length>=30 && c.when.length>=20,c.id);
-  assert.ok(script.includes(`case '${c.id}':`), `Missing scene for ${c.id}`);
+  if(interactive.scenes.has(c.id) && !script.includes(`case '${c.id}':`)){
+    context.canvas={width:768,height:360};
+    const result=interactive.renderScene(context,c.id,{t:1.65,age:Infinity,action:0,point:{x:192,y:90},history:[]},true);
+    assert.ok(result && !/NaN|undefined|Infinity/.test(result),c.id);
+  }else assert.ok(script.includes(`case '${c.id}':`), `Missing scene for ${c.id}`);
 }
 for(const key of ['test','when'])assert.equal(new Set(guide.CARDS.map(c=>c[key])).size,catalogue.size);
 assert.equal(guide.CARDS.filter(c=>c.demoId).length,43);

@@ -60,6 +60,52 @@ for(const [id,scene] of scenes){
   if(!compare||!tune)failures.push({id,compare,tune,outcomes:outcomes.size});
 }
 assert.deepEqual(failures,[]);
+// Compare outcomes as well as pixels for failure paths in the Unity experiments.
+function outcome(id, value, action=0, on=true, age=.6) {
+  const field=controls[id][0], saved=field[1];
+  field[1]=value;
+  try {
+    return renderScene(canvas,id,{t:2,action,age:action?age:Infinity},on);
+  } finally {
+    field[1]=saved;
+  }
+}
+assert.match(outcome('nav-link',25,1),/Entry/);
+assert.match(outcome('nav-link',75,1),/Exit/);
+assert.match(outcome('nav-link',75,1,false),/Interrupted/);
+assert.match(outcome('area-cost',2),/Road/);
+assert.match(outcome('area-cost',2,1),/Mud/);
+assert.match(outcome('agent-size',44),/detour/);
+assert.match(outcome('agent-size',44,0,false),/wedged/);
+assert.match(outcome('agent-size',44,1),/clear/);
+assert.match(outcome('socket-pose',90),/gap 0.0px/);
+assert.doesNotMatch(outcome('socket-pose',90,0,false),/gap 0.0px/);
+assert.match(outcome('sound-path',66,1),/No open route/);
+assert.match(outcome('sound-wall',100),/low 80% · high 12%/);
+assert.match(outcome('packet-budget',960,1),/8 usable/);
+assert.match(outcome('packet-budget',960,1,false),/0 usable/);
+assert.match(outcome('rollback-step',3),/1 sound$/);
+assert.match(outcome('rollback-step',3,1),/0 sounds/);
+assert.match(outcome('join-state',7,0,false),/missed/);
+assert.match(outcome('join-state',7),/in sync/);
+assert.match(outcome('join-state',2,0,false),/in sync/);
+assert.match(outcome('network-parent',24,0,false),/client misses parent/);
+assert.equal(outcome('network-parent',24,1,false),'Dropped · shared world position');
+assert.equal(outcome('network-parent',24,1),outcome('network-parent',24,1,false));
+assert.equal(outcome('async-owner',8),'Cancelled');
+assert.equal(outcome('async-owner',8,0,false),'Wrong panel');
+assert.match(outcome('sequence-exit',40),/end 40%/);
+assert.match(outcome('sequence-exit',40,1),/end 100%/);
+assert.match(outcome('camera-bounds',350),/spill 0px/);
+assert.match(outcome('camera-bounds',350,0,false),/spill 79px/);
+assert.match(outcome('weapon-pass',65,1),/own depth/);
+assert.match(outcome('dialogue-skip',2,1),/1 key/);
+assert.match(outcome('dialogue-skip',2,1,false),/0 keys/);
+assert.match(outcome('missing-media',2,2),/Fallback · can advance/);
+assert.match(outcome('missing-media',2,2,false),/Stale face · blocked/);
+for(const [n,word] of [[1,'klucz'],[2,'klucze'],[5,'kluczy'],[12,'kluczy'],[22,'klucze']])
+  assert.equal(outcome('plural-lines',n,1),'Polish · '+n+' '+word);
+
 // Drive the real fixed-step platformer through a fall, a late jump, movement
 // and a landing. Each selected effect has a distinct physical or drawing cue.
 const runner=new Script(

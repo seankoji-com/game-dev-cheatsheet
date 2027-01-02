@@ -142,6 +142,38 @@ async function traverse(touch,baseline){
   assert.equal(saved,'["coyote-buffer"]');
   assert.equal(await page.locator('[data-effect][aria-pressed=true]').count(),stack.size);
   assert.ok(await page.locator('[data-skill=shader-cache]').textContent().then(t=>t.includes('Separate lab')));
+  await ticks(1);
+  const layout=await page.evaluate(()=>{
+    const rack=document.querySelector('#rack'),canvas=document.querySelector('#level');
+    const chip=rack.querySelector('.tune').getBoundingClientRect(),box=rack.getBoundingClientRect();
+    // Sample the mint roof along the left edge, below the HUD.
+    const strip=canvas.getContext('2d').getImageData(5,Math.floor(canvas.height/2),1,Math.floor(canvas.height/2)).data;
+    return {
+      chipFits:rack.scrollHeight===rack.clientHeight&&chip.top>=box.top&&chip.bottom<=box.bottom,
+      aligned:canvas.getBoundingClientRect().bottom===box.top&&document.querySelector('#courseNote').getBoundingClientRect().bottom===box.top,
+      roof:strip.some((green,i)=>i%4===1&&green>210&&strip[i-1]<150&&strip[i+1]>165)
+    };
+  });
+  assert.deepEqual(layout,{chipFits:true,aligned:true,roof:true});
+  await screen('start');
+  for(const id of ['debug-overlay','remap','outline','dynamic-camera']){
+    assert.equal(await page.locator('#withoutSkill option[value="'+id+'"]').count(),0);
+    await click('[data-effect="'+id+'"]');
+    assert.equal(await page.inputValue('#withoutSkill'),'coyote-buffer');
+    await click('[data-effect="'+id+'"]');
+  }
+  if(!touch&&!baseline){
+    for(const [held,other] of [['ArrowRight','d'],['d','ArrowRight']]){
+      await page.keyboard.down(held);
+      await page.keyboard.press(other);
+      await ticks(200);
+      assert.match(await note(),/2\/30 coins/);
+      await page.keyboard.up(held);
+      await ticks(100);
+      assert.match(await note(),/2\/30 coins/);
+      await click('#restart');
+    }
+  }
   if(baseline)await click('#allSkills');
   const client=await page.context().newCDPSession(page),points=new Map();
   async function input(key,down){

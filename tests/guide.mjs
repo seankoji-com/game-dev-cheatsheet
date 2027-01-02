@@ -29,7 +29,7 @@ assert.equal(picks.length, 16);
 for(const [name, groups] of picks) {
   const ids = [...groups.join(' ').split(' '), ...picker.universal];
   ids.forEach(id=>covered.add(id));
-  picker.setGenres(new URLSearchParams({genre:name}));
+  picker.setGenres([name]);
   const results = Array.from(picker.genreCards(), c=>c.id);
   assert.equal(results.length, ids.length, name);
   assert.deepEqual(new Set(results), new Set(ids));
@@ -38,7 +38,7 @@ for(const [name, groups] of picks) {
   assert.deepEqual(new Set(results.slice(0,first.length)), new Set(first));
 }
 assert.deepEqual(covered, catalogue);
-picker.setGenres(new URLSearchParams('genre=Platformer&genre=Racing&genre=Racing&genre=constructor'));
+picker.setGenres(['Racing','Platformer','Racing','constructor']);
 assert.equal(picker.genreParams().toString(), 'genre=Platformer&genre=Racing');
 const mixed = picker.genreCards().map(c=>c.id);
 assert.equal(mixed.length,new Set(mixed).size);
@@ -48,7 +48,7 @@ assert.equal(picker.buildBundleText(true).match(/^### /gm).length,mixed.length);
 picker.state.bundle.add('journal');
 assert.equal(picker.buildBundleText(true).match(/^### /gm).length,1);
 assert.match(picker.buildBundleText(true),/A journal that links clues/);
-picker.setGenres(new URLSearchParams('genre=unknown'));
+picker.setGenres(['unknown']);
 assert.equal(picker.genreCards(),picker.CARDS);
 assert.equal(picker.genreParams().toString(),'');
 // The illustration can name a prop without making it part of the player's game.

@@ -32,7 +32,8 @@ p,#count { color:var(--muted) }
 #tip { margin:10px 0 18px }
 #demo { width:min(780px,96vw) }
 .selected { background:#173937; border-color:var(--mint); box-shadow:inset 4px 0 var(--mint) }
-.selected .meta::after { content:' ✓ In bundle'; color:var(--mint); margin-left:8px }
+.selected .meta::after { content:'✓ In bundle'; display:inline-block; white-space:nowrap; color:var(--mint); margin-left:8px }
+#modeTitle { flex:1; min-width:0; overflow-wrap:anywhere }
 article { position:relative }
 [data-bundle] { position:absolute; right:14px; top:36px; width:144px; min-height:44px; padding:8px }
 [data-bundle][aria-pressed=false] { background:#21263e; color:var(--mint) }
@@ -2224,8 +2225,7 @@ article { scroll-margin-top:12px }
     const genres = Object.keys(genrePicks);
     const universal = new Set('controls benchmark quality readable safe-settings buildup anti-aliasing pacing shapes feedback debug-overlay lifecycle-audit gc-allocations accessibility-toggles frame-budget overdraw dynamic-resolution shader-cache rendering-paths web-cache reconnect captions remap'.split(' '));
     const genreKey = 'unity-cheatsheet.genres.v1';
-    function setGenres(params) {
-      const requested = params.getAll('genre');
+    function setGenres(requested) {
       state.genres = genres.filter(name=>requested.includes(name));
     }
     function genreParams() {
@@ -4956,7 +4956,7 @@ article { scroll-margin-top:12px }
       if(!location.hash) {
         try { saved=localStorage.getItem(genreKey)||''; } catch {}
       }
-      setGenres(location.hash && !card?params:new URLSearchParams(saved));
+      setGenres((location.hash && !card?params:new URLSearchParams(saved)).getAll('genre'));
       showGenres();
       $('search').value=params.get('search')||'';
       for(const key of ['category','timing','recipe']) {
@@ -5135,7 +5135,7 @@ article { scroll-margin-top:12px }
       });
     }
     function changeGenres(next,expanded=false,focus) {
-      state.genres=next;
+      setGenres(next);
       try { localStorage.setItem(genreKey,genreParams().toString()); } catch {}
       showGenres(expanded);
       render();

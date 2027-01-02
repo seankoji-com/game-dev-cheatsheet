@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 163 Unity concepts with interactive game demos and copyable C# prompts.">
+<meta name="description" content="Explore Unity game development with interactive demos and copyable C# prompts for movement, physics, animation and more.">
+<link rel="canonical" href="https://game-dev-cheatsheet.seankoji.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_AU">
+<meta property="og:url" content="https://game-dev-cheatsheet.seankoji.com/">
+<meta property="og:title" content="Game Dev Cheatsheet · Unity &amp; C#">
+<meta property="og:description" content="Try interactive Unity demos and copy C# prompts for movement, physics, animation and more.">
+<meta property="og:image" content="https://game-dev-cheatsheet.seankoji.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Game Dev Cheatsheet for Unity and C# with a mint pixel robot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101221">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E">
 <title>Game Dev Cheatsheet · Unity &amp; C#</title>
 <style>
@@ -153,16 +167,132 @@ footer { margin-top:30px; font-size:14px; color:var(--muted) }
 article { scroll-margin-top:12px }
 #recipe { max-width:100% }
 </style>
+<script type="module">
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline setup failed', error));
+  }
+  if (location.origin === 'https://game-dev-cheatsheet.seankoji.com') {
+    const id = 'G-8G3MZ3TVQ0';
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', id, { page_location: location.origin + location.pathname });
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(tag);
+  }
+</script>
+<style>
+body.playing {max-width:none;padding:0;overflow:hidden}
+.playing > :not(#playground,dialog) {display:none}
+#playground {height:100dvh;display:flex;flex-direction:column}
+#playground[hidden] {display:none}
+#playground header {position:sticky;top:0;background:#101221;z-index:2;padding:14px 24px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#playground h1 {margin-right:auto;font-size:22px;letter-spacing:-.6px}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,34%,600px);min-height:0;flex:1}
+#game {position:relative;display:flex;flex-direction:column;min-height:0;isolation:isolate;background:linear-gradient(#252455,#a66394 40%,#ffb28b 65%,#101221 75%)}
+#game.target {outline:4px dashed var(--mint);outline-offset:-7px}
+#level {position:absolute;inset:0;height:100%;z-index:-1}
+.hud,.controls,.find,.pick,#rack,.tune {display:flex;gap:10px;align-items:center}
+.hud,.controls {padding:16px 22px}
+.hud b {margin-right:auto}
+#gameStatus {color:#fff;font-size:14px}
+#game button,.tune {background:#111429ed;border-color:#48496a}
+#rack {margin-top:auto;overflow:auto;padding:4px 22px;flex-shrink:0;color:var(--muted);font-size:14px}
+.tune {border:1px solid;border-radius:12px;gap:0;flex:none;overflow:hidden}
+.tune button {border:none;text-align:left;border-radius:0}
+.tune button:last-child {font-size:20px;padding:6px 12px}
+.tune span {display:block;font:12px monospace;color:var(--mint)}
+.controls {font-size:14px;color:var(--muted)}
+.controls button,#compareGame {touch-action:none;user-select:none;color:white}
+#compareGame {margin-left:auto}
+#library {min-height:0;overflow:auto;border-left:1px solid var(--line);scrollbar-color:#494e72 #101221}
+.find,#groups h2 {position:sticky;z-index:1;background:#101221}
+.find {top:0;height:74px;padding:16px 20px}
+.find input {width:100%;min-width:0}
+#groups h2 {top:74px;background:#22263e;font-size:15px;letter-spacing:0;padding:10px 20px}
+#groups h2 span {float:right;color:var(--muted);font:14px monospace}
+.pick {border-bottom:1px solid var(--line);padding:14px 18px;cursor:grab}
+.pick:hover {background:#191c31}
+.pick:before {content:'⠿';color:#888fab}
+.pick button:first-child {flex:1;text-align:left;background:none;border:none;padding:0;font-size:16px}
+.pick button:last-child {font-size:19px;padding:4px;width:40px}
+.pick span {display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+.pick em {color:var(--mint);font-style:normal}
+#groups>p {padding:14px 20px}
+#mechanic p {padding:14px 0}
+#mechanic input {width:100%;accent-color:var(--mint)}
+@media(max-width:1050px){
+ .controls span,#playground small {display:none}
+}
+@media(max-width:760px){
+ #playground header,.hud,.controls,#rack,.find {padding:6px 10px;gap:6px}
+ #playground h1 {font-size:14px;line-height:1.1;gap:5px}
+ #playground header button {white-space:nowrap;padding:5px}
+ #playground header {gap:4px}
+ #playground img {display:none}
+ #playground button {font-size:12px;padding:6px 9px}
+ .workspace {grid-template-columns:100%;grid-template-rows:52% 48%}
+ .find {height:56px}
+ #groups h2 {top:56px}
+ .pick {padding:10px}
+ #gameStatus,.hud b,#rack {font-size:12px}
+ #rack {min-height:48px}
+ .tune span {font-size:11px}
+ .controls button {min-width:44px}
+ #library {border-top:1px solid var(--line)}
+}
+@media(max-width:370px){
+ #playground h1 {display:none}
+ #playground header {justify-content:space-between}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #game {min-height:265px}
+ body.playing {overflow:auto}
+ .workspace {grid-template-columns:62% 38%;grid-template-rows:100%}
+ #playground header,.hud,.controls {padding:2px 6px}
+ #playground button {min-height:32px;padding:4px 7px;font-size:12px}
+ #gameStatus,.hud b {font-size:12px}
+ #rack {padding:0 6px}
+}
+</style>
 </head>
 <body>
+<div id="playground" hidden>
+  <header>
+    <h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2367efc3' d='M2 2h2v2h8V2h2v4h2v7H0V6h2z'/%3E%3Cpath fill='%23101221' d='M3 7h10v4H3z'/%3E%3Cpath fill='white' d='M5 8h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E" width="36" height="36" alt="">Game Dev Cheatsheet <small>Unity / C#</small></h1>
+    <button id="guideLink">Guide</button>
+    <button id="inspectBundle">Bundle</button>
+    <button id="exportBundle" class="primary">Copy bundle</button>
+  </header>
+  <div class="workspace">
+    <div id="game">
+      <div class="hud"><b>Platformer</b><span id="gameStatus" role="status"></span><button id="restart">↻ Restart</button><button id="pauseGame">Pause</button></div>
+      <canvas id="level" tabindex="0" aria-label="Platformer. Move with arrow keys, jump with space. Reach the flag."></canvas>
+      <div id="rack"></div>
+      <div class="controls">
+        <button data-key="ArrowLeft" aria-label="Move left">←</button>
+        <button data-key="ArrowRight" aria-label="Move right">→</button>
+        <button data-key="Space">Jump</button>
+        <span>Arrows to move · Space to jump</span>
+        <button id="compareGame">Hold to compare</button>
+      </div>
+    </div>
+    <div id="library">
+      <div class="find"><input type="search" id="findPrompt" aria-label="Search prompts" placeholder="Search prompts…"><button id="liveOnly" aria-pressed="false">Live</button></div>
+      <div id="groups"></div>
+    </div>
+  </div>
+</div>
 <header>
   <h1><canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>Game Dev Cheatsheet <small>Unity / C#</small></h1>
-  <div class="actions"><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
+  <div class="actions"><button id="backToGame">Playground</button><button id="assess" class="primary">Assess my game</button><button id="settings">Unity settings</button><button id="bundle">Bundle (0)</button></div>
 </header>
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Explore 202 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
+    <p>Explore 203 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -454,12 +584,13 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         title: "Breaking up repetition",
         timing: 'polish',
-        keywords: "procedural clutter scattering density spacing randomness instancing",
+        keywords: "procedural clutter scattering density spacing randomness instancing foliage wind phase offset",
         demoId: 'scatter',
-        when: "repeated props form a distracting grid.",
-        idea: "Density controls how many objects you try to place. Spacing keeps them apart. Randomness breaks the rhythm. Leave deliberate patterns and readable paths alone.",
-        test: "Raise density and then spacing. Can you break up repeated rows without blocking the route?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use the project’s existing assets to test repeatable procedural placement. Expose density, minimum spacing and variation. Respect navigation, sightlines and authored placement. Compare rendering cost before and after."
+        when: "repeated props form a grid or every plant sways in sync.",
+        idea: "Density controls how many objects you try to place. Spacing keeps them apart. Randomness breaks up rows. Keep deliberate patterns and paths clear. For a patch of flowers, vary facing and bloom stage. Let one gust move the whole patch, but start each stem at a slightly different point in its sway cycle.",
+        demoTip: "Raise density, then minimum spacing. Adjust randomness to break up rows while keeping the path clear.",
+        test: "Raise density, then spacing. Can you still see the path? Watch a gust pass. Do all the stems reverse at once?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Test repeatable placement with existing assets. Expose density, minimum spacing and variation. Preserve paths, sightlines and authored placements. For wind, give each plant a stable phase offset from its seed. Keep roots fixed. Compare rendering cost before and after."
       },
       {
         id: 'outline',
@@ -526,12 +657,13 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         title: "Telling a story with decals",
         timing: 'polish',
-        keywords: "contextual decals wear layering repeated surfaces storytelling",
+        keywords: "contextual decals wear layering repeated surfaces storytelling water stains planks",
         demoId: 'decals',
         when: "identical surfaces give no clues about how a place is used.",
-        idea: "A decal adds a local mark without changing the base texture. Wear near a handle suggests repeated use. Place marks where something happened and leave quiet areas clean. Skip layers that add noise.",
-        test: "Toggle the layers. Can you tell which panel sees the most use without covering the identifying marks?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Choose a repeated surface in the existing scene. Layer a few contextual decals that suggest how it is used. Check projection, overlap and draw cost. Leave unrelated surfaces alone."
+        idea: "A decal adds a local mark without changing the base texture. Wear near a handle suggests repeated use. On a dock, vary the nicks on each plank but let one water stain cross several boards. The outline should line up across the gaps. Remove marks that obscure useful details.",
+        demoTip: "Toggle wear and runoff. Which panel sees the most use? Can you still read its number?",
+        test: "Follow a stain across a deck. Does the outline line up from plank to plank? Look through the gaps for stray marks below.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Choose a repeated surface and add a few decals where use would leave marks. For a water stain across planks, keep the projection shallow enough to miss the supports below. Check overlap and draw cost. Leave unrelated surfaces alone."
       },
       {
         id: 'pbr-imperfections',
@@ -656,12 +788,12 @@ article { scroll-margin-top:12px }
         timing: 'polish',
         demoId: 'reflections',
         title: "Reflections",
-        keywords: "reflection probes planar reflections SSR screen space",
+        keywords: "reflection probes planar reflections SSR screen space water ripples specular highlights",
         when: "a moving character vanishes from a puddle when the camera turns.",
-        idea: "A probe stores a view from one point. A baked probe misses moving objects. A planar reflection renders a mirrored view for a flat surface. Screen space reflections (SSR) reuse visible pixels, so a reflection can disappear when its source leaves the screen.",
+        idea: "A baked probe captures one viewpoint and misses moving objects. A planar reflection renders a mirrored view for a flat surface. Screen space reflections (SSR) reuse visible pixels, so a reflection can vanish when its source leaves the screen. On water, small ripples tilt the surface normals, breaking a broad sun reflection into moving glints.",
         demoTip: "Raise the light past the top edge. Which view keeps its reflection? Which shows only the skyline throughout?",
-        test: "Move a bright object out of the camera view while its reflection should remain visible. Compare where the reflection fades or disappears with each supported method.",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baked probe, planar reflection and SSR where supported on one reflective surface. Move a bright object out of frame, inspect edge loss and measure GPU time. Keep a probe fallback."
+        test: "Move a bright object out of frame. Does its reflection vanish? On water, freeze the camera and toggle the ripples. Do the glints follow the waves?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Compare a baked probe, planar reflection and SSR where supported. Move a bright object off screen and check edge loss. Keep a probe fallback. For water, toggle normal map ripples separately. Replay the same camera path at fixed exposure and compare screenshots and GPU frame time."
       },
       {
         id: 'shadow-quality',
@@ -704,11 +836,11 @@ article { scroll-margin-top:12px }
         category: 'Visuals & Camera',
         timing: 'polish',
         title: "Shaping light",
-        keywords: "cookies gobos colour temperature IES photometric profile",
-        when: "a lamp casts a plain circle instead of a recognisable pattern.",
-        idea: "A cookie projects a mask like a theatrical gobo. Colour temperature changes the tint. An IES profile describes how strongly a real fixture emits light in each direction.",
-        test: "Aim a lamp at a blank wall. Rotate the pattern, then change the tint. Can you still read the edge of the beam?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Try a cookie on one existing light. Compare its beam with a supported IES profile if available. Tune colour temperature at fixed exposure and verify the fallback without a profile."
+        keywords: "cookies gobos colour temperature IES photometric profile off-screen shadows branches",
+        when: "a lamp casts a plain circle or sunlight falls evenly across a whole wall.",
+        idea: "A cookie projects a mask like a theatrical gobo. A branch just outside the frame can cast a moving shadow across a wall. For a fixed pattern, try a leaf cookie. Colour temperature changes the tint. An IES profile describes how strongly a fixture emits light in each direction.",
+        test: "Rotate the pattern and change the tint. For a real branch, pan until it leaves the frame. Does its shadow disappear while it should still reach the wall?",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Rotate a leaf cookie and tune colour temperature at fixed exposure. Compare the pattern with a shadow from an off-screen branch. Keep the camera path unchanged. Check shadow popping and GPU time. For a lamp, compare the beam with a supported IES profile if available and verify the fallback without it."
       },
       {
         id: 'temporal-stability',
@@ -976,14 +1108,14 @@ article { scroll-margin-top:12px }
       {
         id: 'foot-sliding',
         category: 'World, Audio & UX',
-        keywords: "Root motion vs code-driven speed, foot sliding, Animator, NavMeshAgent",
+        keywords: "Root motion vs code-driven speed, foot sliding, Animator, NavMeshAgent, run cycle, foot IK, keyframes, arm swing, loop seam",
         title: "Feet that grip the ground",
         when: "a running character skates across the floor.",
         timing: "polish",
         blurb: "Match stride speed to distance travelled.",
-        idea: "Watch a boot against a floor tile. If the body slows on a slope while the legs keep sprinting, the boot slides backwards.",
-        test: "Walk, sprint and stop against a wall. Does the planted foot stay on the same tile?",
-        prompt: "Choose one owner for Unity movement. For code-driven motion, scale locomotion playback by actual planar Rigidbody or NavMeshAgent speed relative to clip speed, with an idle threshold. For root motion, apply Animator deltas once and synchronise navigation without double movement."
+        idea: "Watch a boot against a floor tile. If the body slows on a slope while the legs keep sprinting, the boot slides backwards. Mark landing, toe-off and flight. Only the part of the boot touching the ground should stay fixed.",
+        test: "Walk, sprint and stop against a wall. Does the planted foot stay on the same tile? Scrub across the loop seam. Does a knee snap or an arm hitch?",
+        prompt: "Before keyframing a run, describe how the pelvis turns and the opposite arm swings forward. Mark each foot’s landing and toe-off and the frames when both feet are airborne. Set pose targets for this rig. Try 90° of knee flexion during recovery and loosely curled fingers. Turn the chest against the pelvis and keep the gaze steady. At 30 fps, try letting the elbow trail the shoulder by two frames and the wrist trail the elbow by two more. Adjust to the stride. Blend foot IK in at contact, let the heel rise as the foot rolls onto the toes and release by toe-off. Leave both feet free in flight.\n\nChoose one owner for Unity movement. For code-driven motion, scale locomotion playback by actual planar Rigidbody or NavMeshAgent speed relative to clip speed, with an idle threshold. For root motion, apply Animator deltas once and synchronise navigation without double movement.\n\nPlay the loop twice over a floor grid. Check for drift during contact, sudden joint jumps and changes in pose or speed at the seam. Correct the affected keys or timing and replay the same test."
       },
       {
         id: 'sightlines-tutorials',
@@ -1994,6 +2126,17 @@ article { scroll-margin-top:12px }
         demoId: "blend"
       },
       {
+        id: "natural-eye-blinks",
+        category: "Animation",
+        timing: "polish",
+        title: "Natural eye blinks",
+        keywords: "eyelids facial animation blend shapes blendshapes clipping stare",
+        when: "a character stares through dialogue or the eyeball pokes through a closing lid.",
+        idea: "Close quickly, pause shut and reopen more slowly. A brief hold gives the camera time to catch the eyes fully closed.",
+        prompt: "In my Unity project, check which Animator clips, scripts and bones move the eyelids. Give one system control of each blink. Expose close, hold and reopen times. Try 80 ms down, 50 ms shut and 180 ms to ease open. If the lid clips the eye, add a corrective blend shape that peaks halfway and fades to zero at both ends.",
+        test: "At 24, 30 and 60 fps, start blinks at several offsets within a frame. Step through each recording. Look for at least one fully shut frame and check the halfway pose from the side for clipping."
+      },
+      {
         id: "root",
         category: "Animation",
         timing: "early",
@@ -2649,14 +2792,14 @@ article { scroll-margin-top:12px }
     const genrePicks = {
       Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through ground-snap platform-velocity local-gravity one-way'],
       Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through platform-velocity tunnelling tank-tracks hair-motion joint-impact'],
-      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
+      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion natural-eye-blinks area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
       Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing surface-grip mass-centre spring-response suspension anti-roll wheel-probe bike-lean collider-fit'],
       Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing stand-clearance hinge-door'],
       Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions'],
       Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density ground-snap step-up stand-clearance tunnelling trigger-filter layer-matrix'],
       Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light buoyancy wave-drag terrain-contact'],
       Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed push-crates crate-stack surface-grip conveyor rope-bridge gear-ratio trigger-filter'],
-      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
+      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion natural-eye-blinks resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
       Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light surface-grip'],
       Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing physics-playground moving-frame tunnelling crate-stack mass-centre mass-ratio conveyor hinge-door spring-response gear-ratio suspension anti-roll weight-transfer wheel-probe bike-lean tank-tracks buoyancy wave-drag cloth-bend soft-pressure break-props active-ragdolls body-sleep collider-fit layer-matrix origin-shift input-replay'],
       Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration'],
@@ -2736,7 +2879,8 @@ article { scroll-margin-top:12px }
         ? 'Assess my Unity game. Review only. Do not modify code, assets, settings or files. Inspect the project and cite evidence for each topic. Classify as existing, not applicable or gap. Flag missing evidence instead of guessing. Rank gaps by impact and effort. Recommend a staged plan with dependencies, conflicts, performance budgets and acceptance tests. Stop after the report.'
         : 'Please apply the following Unity improvements.'+scope+' Inspect the project first. Identify dependencies and conflicts. Confirm target-device frame time, allocation and memory budgets before changing code. Implement in minimal batches. Run each playtest and compare against baseline and budgets before continuing. Stop on regressions and report anything unverified.';
       const body = cards.map((c,i)=>`### ${i+1}. ${c.title} (${c.category})\n${assess?'Relevant when '+c.when:c.prompt}\nPlaytest: ${c.test}`).join('\n\n');
-      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body;
+      return header+brief+'\nUse only confirmed settings. Inspect missing details and ask if unresolved.\n\n'+body+
+        (assess?'':state.tuningText?.()||'');
     }
 
     function frameStats(gaps) {
@@ -5107,6 +5251,21 @@ article { scroll-margin-top:12px }
         case '40-second-rule':
           flag(140,46);box(134,42,19,37,'#463254');box(129,38,29,10,ink);
           box(140,51,5,11,gold);actor(18+82*t);for(let j=0;j<4;j++)dot(106+j*9,76-j*3,2,gold);break;
+        case 'natural-eye-blinks':
+          for(let i=0;i<3;i++){
+            const x=36+i*62;
+            const lid=new Path2D();
+            lid.moveTo(x-24,61);
+            lid.quadraticCurveTo(x,29+24*i,x+24,61);
+            lid.quadraticCurveTo(x,77,x-24,61);
+            c.save();
+            c.clip(lid);
+            box(x-24,44,48,26,ice);
+            dot(x,57,12,mint);dot(x,57,7,ink);dot(x-3,54,2,ice);
+            c.restore();
+            c.strokeStyle=gold;c.lineWidth=3;c.stroke(lid);
+          }
+          tag('Open, halfway, shut');break;
         case 'foot-sliding':
           platform(0,81);actor(62+70*t,75);for(let i=0;i<6;i++)box(10+i*35,82,2,12,ice);line(62+70*t,68,80+35*Math.floor(t*2),81,mint,4);tag('Planted foot');break;
         case 'sightlines-tutorials':
@@ -5386,7 +5545,7 @@ article { scroll-margin-top:12px }
         el.textContent=label;el.onclick=fn;controls.append(el);return el;
       }
       let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let tick,values,bodies,links,drag,travel,speed,height,velocity,shot,result,accumulator;
+      let tick,values,bodies,links,drag,height,velocity,shot,result,accumulator;
       const dt=1/60;
       const pause=button('',()=>setPause(!paused));
       function setPause(flag){paused=flag;pause.textContent=flag?'▶ Play':'Ⅱ Pause'}
@@ -5397,7 +5556,7 @@ article { scroll-margin-top:12px }
         reset();
       });
       function reset(){
-        tick=accumulator=travel=speed=velocity=0;
+        tick=accumulator=velocity=0;
         height=key==='soft'||key==='debug'?24:0;
         values=selects.map(el=>Number.isNaN(Number(el.value))?el.value:Number(el.value));
         bodies=[];links=[];drag=null;shot=null;result='Ready';
@@ -5406,7 +5565,7 @@ article { scroll-margin-top:12px }
         draw();
       }
       selects.forEach((el,i)=>el.onchange=()=>{
-        if(key!=='play')return reset();
+        if(key!=='play'&&key!=='debug')return reset();
         values[i]=Number.isNaN(Number(el.value))?el.value:Number(el.value);
         if(i===4){shot=null;result='Ready'}
         draw();
@@ -5423,6 +5582,7 @@ article { scroll-margin-top:12px }
         });
         button('Fire',()=>{shot=20;result='In flight';draw()});
         button('Copy Unity prompt',e=>copy(e.currentTarget,
+          getUnityContextHeader([CARDS.find(card=>card.demoId==='phys-play')])+
           'Prototype this isolated 2D Unity C# experiment. Use 100 pixels per metre, a 60 Hz physics tick and '+
           Object.keys(settings).map((name,i)=>name+' '+values[i]).join(', ')+
           '. Gravity is downward in px/s². Fire a radius 3 px shot at 40 px/tick towards a 4 px wall at x=310. '+
@@ -5477,13 +5637,18 @@ article { scroll-margin-top:12px }
         }
         if(key==='tower'){
           for(const p of bodies){p.v+=220*dt;p.y+=p.v*dt}
-          for(let pass=0;pass<b;pass++)bodies.forEach((p,i)=>{
-            const lower=bodies[i-1],gap=p.y+22-(lower?lower.y:140);
-            if(gap<=0)return;
+          // Resolve from the top down so each pass ends at the fixed floor.
+          for(let pass=0;pass<b;pass++)for(let i=bodies.length-1;i>=0;i--){
+            const p=bodies[i],lower=bodies[i-1],gap=p.y+22-(lower?lower.y:140);
+            if(gap<=0)continue;
             const share=lower?p.m/(p.m+lower.m):0;
-            const relative=Math.max(0,p.v-(lower?.v??0));
-            p.y-=gap*(1-share);p.v-=relative*(1-share);
-            if(lower){lower.y+=gap*share;lower.v+=relative*share}
+            p.y-=gap*(1-share);
+            if(lower)lower.y+=gap*share;
+          }
+          // Propagate support upwards even when a low pass count leaves overlap.
+          bodies.forEach((p,i)=>{
+            const lower=bodies[i-1];
+            if(p.y+22>=(lower?.y??140))p.v=Math.min(p.v,lower?.v??0);
           });
         }
         if(key==='car'){
@@ -5497,11 +5662,6 @@ article { scroll-margin-top:12px }
           height+=velocity*dt;
           if(key==='debug'&&height>=128){height=128;velocity=Math.abs(velocity)<14?0:-velocity*0.55}
           if(key==='soft'&&height>135){height=135;velocity=0}
-        }
-        if(key==='pendulum'){
-          const omega=Math.sqrt(320/b),time=tick*dt;
-          if(time>=Math.PI/(2*omega)&&!travel)speed=2*a/(a+2)*b*omega*Math.exp(-d*time);
-          travel+=speed*dt;speed=Math.max(0,speed-90*dt);
         }
         if(key!=='play'&&tick>300)reset();
       }
@@ -5523,7 +5683,7 @@ article { scroll-margin-top:12px }
           }
           case 'lift': {
             const time=Math.min(t,3),air=Math.min(1.4,Math.max(0,time-1));
-            const x=54+a*(Math.min(time,1)+(b==='Keep'?air:0));
+            const x=54+a*(b==='Keep'?time:Math.min(time,1));
             box(14+a*time,110,80,10,blue);dot(54+a,110,3);
             const lands=b==='Keep'||a*1.4<=40;
             rider(x,110-130*air*(1.4-air)+(lands?0:Math.min(30,Math.max(0,time-2.4)*180)),0);
@@ -5531,13 +5691,14 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'bullet': {
-            const n=Math.floor(tick/4),hitTick=Math.ceil((230-3-20)/a);
+            const hitTick=Math.ceil((230-3-20)/a);
             const hit=d==='Sweep'||20+hitTick*a<=230+b+3;
             box(230,24,b,116,blue);
-            for(let i=0;i<=Math.min(n,hitTick);i++)dot(20+i*a,78,2,ice);
-            const x=n>=hitTick&&hit?227:Math.min(374,20+n*a);
-            dot(x,78,3,n<hitTick?gold:hit?mint:red);
-            message=n<hitTick?'In flight':hit?'Hit · contact at 227 px':'Miss · crossed between samples';
+            const samples=Math.min(tick,hit?hitTick:hitTick+1);
+            for(let i=0;i<samples;i++)dot(20+i*a,78,2,ice);
+            const x=tick>=hitTick&&hit?227:Math.min(374,20+tick*a);
+            dot(x,78,3,tick<hitTick?gold:hit?mint:red);
+            message=tick<hitTick?'In flight':hit?'Hit · contact at 227 px':'Miss · crossed between samples';
             break;
           }
           case 'tower':
@@ -5564,7 +5725,8 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'boat': {
-            const water=x=>b+(d==='On'?10*Math.sin(x/50+3*t):0);
+            const rise=b-85;
+            const water=x=>85-rise+(d==='On'?10*Math.sin(x/50+3*t):0);
             for(let x=0;x<384;x+=2)box(x,water(x),2,140-water(x),'#265079');
             const left=water(132),right=water(252);
             const y=Math.min(126,(left+right)/2+28*(a-.5)-20*Math.exp(-2*t)*Math.cos(t*5)+Math.max(0,a-1)*70*t);
@@ -5574,12 +5736,18 @@ article { scroll-margin-top:12px }
             break;
           }
           case 'pendulum': {
-            const phase=Math.sqrt(320/b)*t;
-            const after=phase-Math.PI/2;
-            const angle=after<0?-Math.cos(phase)*Math.exp(-d*t):Math.min(0,(a-2)/(a+2))*Math.sin(Math.min(Math.PI,after))*Math.exp(-d*t);
+            const omega=Math.sqrt(320/b),impact=Math.PI/(2*omega);
+            const after=Math.max(0,t-impact);
+            // Elastic impact with a 2-unit crate. A heavier bob follows through.
+            const angle=(t<impact?-Math.cos(omega*t):(a-2)/(a+2)*Math.sin(omega*after))*Math.exp(-d*t);
+            const initial=2*a/(a+2)*b*omega*Math.exp(-d*impact);
+            // 200 px/s² stops even the fastest crate within the visible floor.
+            const deceleration=200,sliding=Math.min(after,initial/deceleration);
+            const speed=t<impact?0:Math.max(0,initial-deceleration*after);
+            const travel=initial*sliding-deceleration*sliding*sliding/2;
             const x=135+b*Math.sin(angle),y=128+b*(Math.cos(angle)-1);
             line(135,128-b,x,y,ice);dot(x,y,12);
-            block(147+Math.min(210,travel),116,24);
+            block(147+travel,116,24);
             message='Crate travel '+travel.toFixed(1)+' px · speed '+speed.toFixed(1)+' px/s';
             break;
           }
@@ -5769,10 +5937,10 @@ article { scroll-margin-top:12px }
       const params=new URLSearchParams(location.hash.slice(1));
       const card=CARDS.find(c=>c.id===(params.get('card')||location.hash.slice(1)));
       let saved='';
-      if(!location.hash) {
+      if(!location.hash || location.hash==='#guide') {
         try { saved=localStorage.getItem(genreKey)||''; } catch {}
       }
-      setGenres((location.hash && !card?params:new URLSearchParams(saved)).getAll('genre'));
+      setGenres((location.hash && location.hash!=='#guide' && !card?params:new URLSearchParams(saved)).getAll('genre'));
       showGenres();
       $('search').value=params.get('search')||'';
       for(const key of ['category','timing','recipe']) {
@@ -5817,6 +5985,7 @@ article { scroll-margin-top:12px }
     }
 
     function updateBundle() {
+      document.dispatchEvent(new Event('bundlechange'));
       $('bundle').textContent='Bundle ('+state.bundle.size+')';
       $('bundle').classList.toggle('active',!!state.bundle.size);
       document.querySelectorAll('[data-bundle]').forEach(button=>{
@@ -6039,8 +6208,396 @@ article { scroll-margin-top:12px }
     $('search').oninput=$('category').onchange=$('timing').onchange=render;
     DemoManager.hero($('logo').getContext('2d'),8,14);
     cover();
-    window.onhashchange=restoreLink;
-    restoreLink();
+
   </script>
+<script>
+(() => {
+  const game = $('game'), canvas = $('level'), ctx = canvas.getContext('2d');
+  const cards = new Map(CARDS.map(c => [c.id,c]));
+  // Each slider has one source of truth for the simulation, chips and export.
+  const controls = {
+    'coyote-buffer': [['Coyote time',120,0,250,10,'ms'],['Jump buffer',100,0,250,10,'ms']],
+    'asymmetric-gravity': [['Fall gravity',1.6,1,2.5,.1,'×'],['Release gravity',2,1,4,.1,'×']],
+    'accel-friction': [['Time to full speed',180,50,400,10,'ms']],
+    'dynamic-camera': [['Look ahead',36,10,60,2,'px']],
+    'squash-stretch': [['Landing squash',30,5,50,5,'%']],
+    'trauma-shake': [['Landing shake',5,1,12,1,'px']],
+    outline: [['Outline width',3,1,6,1,'px']],
+    atmosphere: [['Mist opacity',30,5,70,5,'%']],
+    'hitstop-flash': [['Impact pause',70,20,140,10,'ms']]
+  };
+  const tuningKey = 'unity-cheatsheet.tuning.v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(tuningKey));
+    for(const [id,fields] of Object.entries(controls)) fields.forEach((field,i)=>{
+      const n = saved?.[id]?.[i];
+      if(Number.isFinite(n) && n>=field[2] && n<=field[3]) field[1]=n;
+    });
+  } catch { /* Use defaults without storage. */ }
+  const values = id => controls[id]?.map(([name,n,,,,unit])=>name+' '+n+unit).join(' · ');
+  const buttons = new Map();
+  const dragType='application/x-unity-concept';
+  function toggle(id,add=!state.bundle.has(id)){
+    if(!cards.has(id)) return;
+    if(add) state.bundle.add(id);
+    else state.bundle.delete(id);
+    saveBundle();
+    if(add) $('rack').scrollLeft=$('rack').scrollWidth;
+  }
+  function button(label,action){
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.onclick=action;
+    return b;
+  }
+  const dialog=document.createElement('dialog');
+  dialog.id='mechanic';
+  dialog.setAttribute('aria-labelledby','mechanicTitle');
+  document.body.append(dialog);
+  function inspect(c){
+    const title=document.createElement('h2'), info=document.createElement('p');
+    title.id='mechanicTitle';
+    title.textContent=c.title;
+    info.textContent=c.idea;
+    dialog.replaceChildren(title,info);
+    controls[c.id]?.forEach(field=>{
+      const [name,n,min,max,step,unit]=field;
+      const label=document.createElement('label'), input=document.createElement('input');
+      const caption=document.createTextNode(name+' '+n+unit);
+      Object.assign(input,{type:'range',min,max,step,value:n});
+      input.oninput=()=>{
+        field[1]=input.valueAsNumber;
+        caption.textContent=name+' '+field[1]+unit;
+        try {
+          const data=Object.entries(controls).map(([id,fields])=>[id,fields.map(f=>f[1])]);
+          localStorage.setItem(tuningKey,JSON.stringify(Object.fromEntries(data)));
+        } catch { /* Session-only tuning. */ }
+        sync();
+      };
+      label.append(caption,input);
+      dialog.append(label);
+    });
+    const prompt=document.createElement('p');
+    prompt.textContent=c.prompt;
+    const actions=document.createElement('div');
+    actions.className='actions';
+    actions.append(button(state.bundle.has(c.id)?'Remove':'Add to bundle',()=>{
+      toggle(c.id);
+      dialog.close();
+    }));
+    if(c.demoId) actions.append(button('Play demo',()=>{dialog.close();showDemo(c.demoId)}));
+    actions.append(button('Done',()=>dialog.close()));
+    dialog.append(prompt,actions);
+    dialog.showModal();
+  }
+  function sync(){
+    $('rack').replaceChildren();
+    for(const id of state.bundle){
+      const c=cards.get(id);
+      const chip=document.createElement('div');
+      chip.className='tune';
+      const edit=button(c.title,()=>inspect(c)), note=document.createElement('span');
+      note.textContent=values(id)||'Bundle only';
+      edit.append(note);
+      const remove=button('×',()=>toggle(id,false));
+      remove.setAttribute('aria-label','Remove '+c.title);
+      chip.append(edit,remove);
+      $('rack').append(chip);
+    }
+    if(!state.bundle.size) $('rack').textContent='Drag prompts here or tap + to add';
+    for(const [id,b] of buttons){
+      const on=state.bundle.has(id);
+      b.textContent=on?'✓':'+';
+      b.setAttribute('aria-pressed',on);
+      b.setAttribute('aria-label',(on?'Remove ':'Add ')+cards.get(id).title);
+    }
+    $('exportBundle').disabled=!state.bundle.size;
+    $('exportBundle').textContent='Copy bundle ('+state.bundle.size+')';
+  }
+  function library(){
+    const query=$('findPrompt').value.toLowerCase().trim();
+    const live=$('liveOnly').getAttribute('aria-pressed')==='true';
+    buttons.clear();
+    $('groups').replaceChildren();
+    const sorted=[...CARDS].sort((a,b)=>Number(!!controls[b.id])-Number(!!controls[a.id]));
+    for(const category of new Set(['Movement & Physics',...sorted.map(c=>c.category)])){
+      const list=sorted.filter(c=>c.category===category && (!live||controls[c.id]) &&
+        [c.title,c.category,c.keywords,c.blurb,c.idea,c.prompt].join(' ').toLowerCase().includes(query));
+      if(!list.length) continue;
+      const group=document.createElement('section'), heading=document.createElement('h2');
+      heading.textContent=category;
+      const count=document.createElement('span');
+      count.textContent=list.length;
+      heading.append(count);
+      group.append(heading);
+      for(const c of list){
+        const row=document.createElement('div');
+        row.className='pick';
+        row.draggable=true;
+        row.ondragstart=e=>e.dataTransfer.setData(dragType,c.id);
+        const open=button(c.title,()=>inspect(c));
+        const desc=document.createElement('span'), badge=document.createElement('em');
+        badge.textContent=controls[c.id]?'Live':'';
+        desc.append(badge,(controls[c.id]?' · ':'Bundle only · ')+(c.blurb||c.when.replace(/^./,letter=>letter.toUpperCase())));
+        open.append(desc);
+        const add=button('+',e=>{
+          toggle(c.id);
+          if(e.detail) canvas.focus({preventScroll:true});
+        });
+        buttons.set(c.id,add);
+        row.append(open,add);
+        group.append(row);
+      }
+      $('groups').append(group);
+    }
+    if(!buttons.size){
+      const empty=document.createElement('p');
+      empty.textContent=live?'No matches. Try another search or turn off Live.':'No matches. Try another search.';
+      $('groups').append(empty);
+    }
+    $('library').scrollTop=0;
+    sync();
+  }
+  game.ondragover=e=>{
+    if(!e.dataTransfer.types.includes(dragType)) return;
+    e.preventDefault();
+    game.classList.add('target');
+  };
+  game.ondragleave=e=>{if(!game.contains(e.relatedTarget)) game.classList.remove('target')};
+  game.ondrop=e=>{
+    e.preventDefault();
+    game.classList.remove('target');
+    toggle(e.dataTransfer.getData(dragType),true);
+    canvas.focus();
+  };
+  $('liveOnly').onclick=e=>{
+    const b=e.currentTarget;
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    library();
+  };
+  $('findPrompt').oninput=library;
+  document.addEventListener('bundlechange',sync);
+  $('inspectBundle').onclick=()=>previewPrompt(false);
+  $('exportBundle').onclick=async()=>{
+    const text=buildBundleText();
+    try {
+      await navigator.clipboard.writeText(text);
+      $('gameStatus').textContent='Copied ✓';
+      setTimeout(status,1600);
+    } catch { previewPrompt(false) }
+  };
+  state.tuningText=()=>{
+    const lines=[...state.bundle].filter(id=>controls[id]).map(id=>cards.get(id).title+' — '+values(id));
+    if(!lines.length) return '';
+    return '\n\nPlayground settings (adapt pixel units to the project):\n'+lines.join('\n')+
+      '\nPlaytest these changes together and compare with the original controller.';
+  };
+
+  // World units are independent of the canvas resolution and refresh rate.
+  const platforms=[[0,205,174],[266,170,194]];
+  const keys=new Set();
+  let x,y,vx,vy,ground,grace,queued,impact,freeze,camera,won,paused=false,compare=false;
+  function value(id,index=0){
+    return !compare && state.bundle.has(id) ? controls[id][index][1] : 0;
+  }
+  function status(){
+    $('gameStatus').textContent=paused?'Paused':won?'Flag reached!':compare?'Original':'';
+  }
+  function reset(){
+    x=85;y=205;vx=vy=grace=queued=impact=freeze=camera=0;
+    ground=true;
+    won=paused=false;
+    $('pauseGame').textContent='Pause';
+    status();
+  }
+  $('restart').onclick=()=>{reset();canvas.focus()};
+  $('pauseGame').onclick=()=>{
+    paused=!paused;
+    $('pauseGame').textContent=paused?'Resume':'Pause';
+    status();
+    canvas.focus();
+  };
+  function press(key){
+    if(key==='compare'){compare=true;status();return}
+    if(key==='Space'&&!keys.has(key)&&!paused) queued=value('coyote-buffer',1)/1000+.001;
+    keys.add(key);
+  }
+  function release(key){
+    keys.delete(key);
+    if(key==='compare'){compare=false;status()}
+  }
+  function clearKeys(){keys.clear();queued=0;release('compare')}
+  window.addEventListener('blur',clearKeys);
+  document.addEventListener('focusin',e=>{if(e.target.closest('dialog')) clearKeys()});
+  for(const b of game.querySelectorAll('[data-key],#compareGame')){
+    const key=b.dataset.key||'compare';
+    b.onpointerdown=e=>{
+      e.preventDefault();
+      canvas.focus({preventScroll:true});
+      b.setPointerCapture(e.pointerId);
+      press(key);
+    };
+    b.onlostpointercapture=()=>release(key);
+    b.onkeydown=e=>{if(['Space','Enter'].includes(e.code)){e.preventDefault();press(key)}};
+    b.onkeyup=e=>{if(['Space','Enter'].includes(e.code)) release(key)};
+    b.onblur=()=>{if(!b.matches(':active')) release(key)};
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||$('playground').hidden||document.querySelector('dialog[open]')||
+      e.target.closest('input,button,textarea,select')||!['ArrowLeft','ArrowRight','Space'].includes(e.code)) return;
+    e.preventDefault();
+    if(!e.repeat) press(e.code);
+  });
+  window.addEventListener('keyup',e=>release(e.code));
+  function step(dt){
+    if(freeze>0){freeze-=dt;return}
+    const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+    const delta=175*dt/(value('accel-friction')/1000||dt);
+    vx+=Math.max(-delta,Math.min(delta,dir*175-vx));
+    // Fade out look-ahead near either edge so the hero stays in frame.
+    const look=dir*Math.min(x-12,448-x,value('dynamic-camera'));
+    camera+=(look-camera)*dt*5;
+    if(ground) grace=value('coyote-buffer')/1000;
+    if(queued>0 && (ground||grace>0)){
+      vy=-345;
+      ground=false;
+      grace=queued=0;
+    }
+    grace-=dt;
+    queued-=dt;
+    x=Math.max(12,Math.min(448,x+vx*dt));
+    const old=y;
+    vy+=700*dt*((vy>0?value('asymmetric-gravity'):!keys.has('Space')?value('asymmetric-gravity',1):1)||1);
+    y+=vy*dt;
+    ground=false;
+    impact=Math.max(0,impact-dt);
+    for(const [left,top,width] of platforms){
+      if(x+9<left||x-9>left+width||old>top||y<top) continue;
+      if(vy>80){impact=.2;freeze=value('hitstop-flash')/1000}
+      ground=true;
+      y=top;
+      vy=0;
+    }
+    if(y>320) reset();
+    if(!won&&ground&&x>=390){won=true;status()}
+  }
+
+  function rect(color,x,y,w,h){
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  }
+  function landscape(){
+    const sky=ctx.createLinearGradient(0,-60,0,212);
+    sky.addColorStop(0,'#212054');
+    sky.addColorStop(.56,'#895590');
+    sky.addColorStop(1,'#ffac85');
+    rect(sky,-200,-600,860,900);
+    for(let i=0;i<100;i++) rect('#fff6deaa',i*97%580-60,i*i*13%198-80,i%3+1,.7);
+    ctx.fillStyle='#fff1bc';
+    ctx.beginPath();
+    ctx.arc(327,96,34,0,Math.PI*2);
+    ctx.fill();
+    for(let k=0;k<2;k++){
+      ctx.fillStyle=['#855788','#5e457b'][k];
+      ctx.beginPath();
+      ctx.moveTo(-100,300);
+      for(let i=-3;i<15;i++) ctx.lineTo(i*48+k*23,95+39*k+Math.abs(i*61%83));
+      ctx.lineTo(650,300);
+      ctx.fill();
+    }
+    const mist=ctx.createLinearGradient(0,-60,0,170);
+    mist.addColorStop(0,'transparent');
+    mist.addColorStop(1,'rgba(255,210,210,'+value('atmosphere')/100+')');
+    rect(mist,-200,-60,860,360);
+    for(let i=-6;i<37;i++){
+      const base=137+25*Math.sin(i*.46)+Math.abs(i*17%28);
+      rect('#352e62',i*16-3,base+48,6,180);
+      ctx.fillStyle='#352e62';
+      for(let j=0;j<3;j++){
+        const w=12+j*6, top=base+j*18;
+        ctx.beginPath();
+        ctx.moveTo(i*16,top);
+        ctx.lineTo(i*16-w,top+37);
+        ctx.lineTo(i*16+w,top+37);
+        ctx.fill();
+      }
+    }
+    rect('#101221',-200,285,860,600);
+    for(const [left,top,width] of platforms){
+      const start=left||-150, size=width+150;
+      rect('#101221',start,top,size,400);
+      rect('#71e3ba',start,top,size,5);
+      for(let i=0;i<size-5;i+=6){
+        rect('#305364',start+i,top+5,6,4+i*7%13);
+        rect('#302950',start+i,top+24+i*19%49,4,4);
+      }
+    }
+    rect('#fff',390,110,3,60);
+    for(let i=0;i<24;i++) rect('#ff685f',393,110+i,21+Math.abs(i-12),1);
+    for(let i=0;i<3;i++){
+      const cx=228+i*27, cy=84+i*i*5;
+      ctx.fillStyle='#ffca45';
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,5,8,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='#fff6ba';
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+  }
+  function paint(){
+    const scale=Math.min(canvas.width/460,canvas.height/300);
+    const shake=value('trauma-shake')*impact*5;
+    const offset=Math.min(canvas.height*.56,canvas.height-125*devicePixelRatio);
+    const pan=Math.max(x-448,Math.min(x-12,camera));
+    ctx.setTransform(scale,0,0,scale,canvas.width/2-(230+pan+shake*Math.sin(impact*160))*scale,offset-175*scale);
+    landscape();
+    ctx.translate(x,y);
+    const squash=value('squash-stretch')*impact/20;
+    ctx.scale(1+squash,1-squash);
+    const border=value('outline');
+    if(border) rect('#17112e',-13-border,-22-border,26+border*2,22+border*2);
+    const mint=freeze>0?'white':'#67efc3';
+    rect(mint,-13,-22,26,18);
+    for(const dx of [-10,5]){
+      rect(mint,dx,-27,5,6);
+      rect(mint,dx,-4,5,4);
+    }
+    rect('#101221',-9,-18,18,9);
+    rect('white',-5,-16,3,4);
+    rect('white',3,-16,3,4);
+  }
+  new ResizeObserver(()=>{
+    canvas.width=Math.round(canvas.clientWidth*devicePixelRatio);
+    canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
+    if(canvas.width&&canvas.height) paint();
+  }).observe(canvas);
+  let last=0,remaining=0;
+  function frame(now){
+    if(!$('playground').hidden && !document.querySelector('dialog[open]')){
+      if(!paused) remaining+=Math.min(.05,(now-last)/1000);
+      while(remaining>=1/120){step(1/120);remaining-=1/120}
+      paint();
+    }
+    last=now;
+    requestAnimationFrame(frame);
+  }
+  function route(){
+    clearKeys();
+    const playing=!location.hash;
+    document.body.classList.toggle('playing',playing);
+    $('playground').hidden=!playing;
+    if(playing) window.scrollTo(0,0);
+    restoreLink();
+  }
+  $('guideLink').onclick=()=>{location.hash='guide'};
+  $('backToGame').onclick=()=>{location.hash=''};
+  window.onhashchange=route;
+  reset();
+  library();
+  route();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

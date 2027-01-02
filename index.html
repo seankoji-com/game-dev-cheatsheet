@@ -192,7 +192,7 @@ article { scroll-margin-top:12px }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Explore 202 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
+    <p>Explore 203 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -2026,6 +2026,17 @@ article { scroll-margin-top:12px }
         demoId: "blend"
       },
       {
+        id: "natural-eye-blinks",
+        category: "Animation",
+        timing: "polish",
+        title: "Natural eye blinks",
+        keywords: "eyelids facial animation blend shapes blendshapes clipping stare",
+        when: "a character stares through dialogue or the eyeball pokes through a closing lid.",
+        idea: "Close quickly, pause shut and reopen more slowly. A brief hold gives the camera time to catch the eyes fully closed.",
+        prompt: "In my Unity project, check which Animator clips, scripts and bones move the eyelids. Give one system control of each blink. Expose close, hold and reopen times. Try 80 ms down, 50 ms shut and 180 ms to ease open. If the lid clips the eye, add a corrective blend shape that peaks halfway and fades to zero at both ends.",
+        test: "At 24, 30 and 60 fps, start blinks at several offsets within a frame. Step through each recording. Look for at least one fully shut frame and check the halfway pose from the side for clipping."
+      },
+      {
         id: "root",
         category: "Animation",
         timing: "early",
@@ -2681,14 +2692,14 @@ article { scroll-margin-top:12px }
     const genrePicks = {
       Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through ground-snap platform-velocity local-gravity one-way'],
       Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through platform-velocity tunnelling tank-tracks hair-motion joint-impact'],
-      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
+      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion natural-eye-blinks area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
       Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing surface-grip mass-centre spring-response suspension anti-roll wheel-probe bike-lean collider-fit'],
       Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing stand-clearance hinge-door'],
       Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions'],
       Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density ground-snap step-up stand-clearance tunnelling trigger-filter layer-matrix'],
       Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light buoyancy wave-drag terrain-contact'],
       Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed push-crates crate-stack surface-grip conveyor rope-bridge gear-ratio trigger-filter'],
-      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
+      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion natural-eye-blinks resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
       Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light surface-grip'],
       Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing physics-playground moving-frame tunnelling crate-stack mass-centre mass-ratio conveyor hinge-door spring-response gear-ratio suspension anti-roll weight-transfer wheel-probe bike-lean tank-tracks buoyancy wave-drag cloth-bend soft-pressure break-props active-ragdolls body-sleep collider-fit layer-matrix origin-shift input-replay'],
       Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration'],
@@ -5139,6 +5150,21 @@ article { scroll-margin-top:12px }
         case '40-second-rule':
           flag(140,46);box(134,42,19,37,'#463254');box(129,38,29,10,ink);
           box(140,51,5,11,gold);actor(18+82*t);for(let j=0;j<4;j++)dot(106+j*9,76-j*3,2,gold);break;
+        case 'natural-eye-blinks':
+          for(let i=0;i<3;i++){
+            const x=36+i*62;
+            c.beginPath();
+            c.moveTo(x-24,61);
+            c.quadraticCurveTo(x,29+24*i,x+24,61);
+            c.quadraticCurveTo(x,77,x-24,61);
+            c.save();
+            c.clip();
+            box(x-24,44,48,26,ice);
+            dot(x,57,12,mint);dot(x,57,7,ink);dot(x-3,54,2,ice);
+            c.restore();
+            c.strokeStyle=gold;c.lineWidth=3;c.stroke();
+          }
+          tag('Open, halfway, shut');break;
         case 'foot-sliding':
           platform(0,81);actor(62+70*t,75);for(let i=0;i<6;i++)box(10+i*35,82,2,12,ice);line(62+70*t,68,80+35*Math.floor(t*2),81,mint,4);tag('Planted foot');break;
         case 'sightlines-tutorials':

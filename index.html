@@ -248,12 +248,22 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 #library {position:relative;overscroll-behavior:contain}
 #stackSlot {position:sticky;top:0;height:0;z-index:1}
 #stack {overflow:auto;scrollbar-width:thin;box-shadow:0 5px 15px #0b0b252e}
-#groups .groupTitle,#stack .groupTitle {display:block;font-size:15px;height:40px;min-height:0;padding:0 16px;text-align:left;width:100%;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 7%,var(--panel));border-bottom:1px solid var(--line);color:var(--ink)}
-.groupTitle span {float:right;color:var(--muted);font:14px monospace}
-.groupTitle:focus-visible {outline-offset:-3px}
-#groups .groupTitle:hover,#stack .groupTitle:hover {color:var(--mint)}
+/* Keep the same space in the list when a header moves into the sticky stack. */
+.groupSlot,.groupHead {height:40px}
+.groupHead {display:flex;align-items:center;background:color-mix(in srgb,var(--ink) 7%,var(--panel));border-bottom:1px solid var(--line)}
+#library .groupTitle {display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;height:100%;min-height:0;padding:0 12px 0 16px;font-size:15px;border:0;border-radius:0;background:transparent;white-space:nowrap}
+.groupTitle b {overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
+.groupTitle span {flex:none;color:var(--muted);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+#library .groupToggle {flex:none;width:64px;min-height:0;height:32px;padding:0;margin-right:8px;color:var(--mint);font-size:13px}
+.groupHead button:focus-visible {outline-offset:-3px}
+.groupTitle:hover {color:var(--mint)}
 @media(max-width:760px),(max-height:580px){
- #groups .groupTitle,#stack .groupTitle {font-size:13px;height:32px;padding-inline:12px}
+ .groupSlot,.groupHead {height:32px}
+}
+@media(max-width:1100px),(max-height:580px){
+ #library .groupTitle {font-size:13px;padding-inline:10px 8px}
+ .groupTitle span {font-size:12px}
+ #library .groupToggle {width:54px;max-height:100%;margin-right:4px;font-size:12px}
 }
 
 @media(max-width:1050px){
@@ -10071,26 +10081,21 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     while(n<headings.length&&offsets[n]<=pane.scrollTop+Math.min(n*height,limit)+.5)n++;
     if(n===stack.children.length)return;
     const wasFocused=stack.contains(document.activeElement);
-    while(stack.children.length>n)stack.lastChild.remove();
-    while(stack.children.length<n){
-      const i=stack.children.length,b=headings[i].cloneNode(true);
-      b.onclick=()=>jumpTo(i);
-      stack.append(b);
-    }
-    headings.forEach((h,i)=>h.style.visibility=i<n?'hidden':'');
+    while(stack.children.length>n)headings[stack.children.length-1].slot.append(stack.lastChild);
+    while(stack.children.length<n)stack.append(headings[stack.children.length].bar);
     stack.scrollTop=stack.scrollHeight;
-    if(wasFocused&&!stack.contains(document.activeElement))stack.lastChild?.focus({preventScroll:true});
+    if(wasFocused&&!stack.contains(document.activeElement))stack.lastChild?.querySelector('.groupTitle').focus({preventScroll:true});
   }
   function measureGroups(){
     if(pane.hidden)return;
-    height=headings[0]?.offsetHeight||1;
+    height=headings[0]?.slot.offsetHeight||1;
     limit=Math.max(height,Math.floor(pane.clientHeight*.36/height)*height);
     stack.style.maxHeight=limit+'px';
     // Only add the space needed to line up a short final group under the stack.
-    const last=headings.at(-1)?.parentElement;
+    const last=headings.at(-1)?.slot.parentElement;
     const covered=Math.min(limit,headings.length*height);
     $('groups').style.paddingBottom=last?Math.max(0,pane.clientHeight-covered+height-last.offsetHeight)+'px':'';
-    offsets=headings.map(h=>h.offsetTop);
+    offsets=headings.map(h=>h.slot.offsetTop);
     pinHeaders();
   }
   function jumpTo(i){
@@ -10099,6 +10104,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   }
   pane.onscroll=pinHeaders;
   new ResizeObserver(measureGroups).observe(pane);
+  // Selection marks and state labels can rewrap rows without resizing the pane.
+  const sectionSizes=new ResizeObserver(measureGroups);
   pane.addEventListener('focusin',e=>{
     const row=e.target.closest('.pick');
     if(!row)return;
@@ -10292,20 +10299,25 @@ body.playing {max-width:none;padding:0;overflow:hidden}
   });
   // Saved prompts and temporary course switches share one running world.
   // Always replace the set: previous ticks retain the selection used for replay.
+  function selectCourseSkills(ids,add){
+    if(dialog.open)dialog.close();
+    const next=new Set(active);
+    for(const id of ids){
+      if(add){state.bundle.add(id);next.add(id)}
+      else {state.bundle.delete(id);next.delete(id)}
+    }
+    setSkills(next,true);
+    saveBundle();
+    if(add)revealChip(ids[0]);
+  }
   function selectSkill(id,add){
     if(!cards.has(id))return;
-    const compatible=courseSections.has(id);
+    if(courseSections.has(id))return selectCourseSkills([id],add);
     if(dialog.open)dialog.close();
     if(add)state.bundle.add(id);
     else state.bundle.delete(id);
-    if(compatible){
-      const next=new Set(active);
-      if(add)next.add(id);else next.delete(id);
-      setSkills(next,true);
-    }
     saveBundle();
-    if(!compatible&&add)activate(id);
-    if(add)revealChip(id);
+    if(add){activate(id);revealChip(id)}
   }
   function revealChip(id){
     const chip=$('rack').querySelector('[data-chip="'+id+'"]');
@@ -10479,6 +10491,19 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     let count=0;
     for(const id of active)if(skillState(id)==='On')count++;
     $('fieldButton').textContent='Field · '+count;
+    // Suppressed skills are still selected and must be removable with All off.
+    for(const {category,ids,badge,toggle} of headings){
+      if(!ids.length)continue;
+      let on=0,selected=0;
+      for(const id of ids){
+        if(active.has(id))selected++;
+        if(skillState(id)==='On')on++;
+      }
+      badge.textContent=on+'/'+ids.length+' active';
+      badge.title=selected+' selected · '+on+' active · course skills only';
+      toggle.textContent=selected===ids.length?'All off':'All on';
+      toggle.setAttribute('aria-label',toggle.textContent+' · '+category+' course skills');
+    }
     for(const [id,row] of buttons){
       const state=skillState(id);
       const pressed=state==='Off'?'false':state==='On'||state==='Lab'?'true':'mixed';
@@ -12078,6 +12103,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
     const allowed=direct?CARDS:catalogue.filter(c=>(!categoryFilter||categoryFilter==='All'||categoryFilter===c.category)&&
       (!timing||c.timing===timing)&&(!recipe||recipe.includes(c.id))&&(params.get('demos')!=='1'||c.demoId));
     headings=[];
+    sectionSizes.disconnect();
     buttons.clear();
     $('groups').replaceChildren();
     const section=c=>preset?courseSections.get(c.id)||'Separate labs':c.category;
@@ -12086,13 +12112,23 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       const list=sorted.filter(c=>section(c)===category&&(related.has(c.id)||
         [c.id,aliases[c.id],c.title,c.category,c.keywords,c.blurb,c.idea,c.test,c.when,c.prompt].join(' ').toLowerCase().includes(query)));
       if(!list.length)continue;
-      const i=headings.length,group=document.createElement('section'),heading=button(category,()=>jumpTo(i));
-      heading.className='groupTitle';
-      headings.push(heading);
-      const count=document.createElement('span');
-      count.textContent=list.length;
-      heading.append(count);
-      group.append(heading);
+      const i=headings.length,group=document.createElement('section');
+      const ids=list.map(c=>c.id).filter(id=>courseSections.has(id));
+      const slot=document.createElement('div'),bar=document.createElement('div');
+      slot.className='groupSlot';
+      bar.className='groupHead';
+      const title=button('',()=>jumpTo(i)),label=document.createElement('b'),badge=document.createElement('span');
+      title.className='groupTitle';
+      title.title=label.textContent=category;
+      title.append(label,badge);
+      bar.append(title);
+      const toggle=button('',()=>selectCourseSkills(ids,!ids.every(id=>active.has(id))));
+      toggle.className='groupToggle';
+      if(ids.length)bar.append(toggle);
+      else badge.textContent=list.length+(list.length===1?' lab':' labs');
+      headings.push({slot,bar,category,ids,badge,toggle});
+      slot.append(bar);
+      group.append(slot);
       for(const c of list){
         const row=button('',e=>{
           if(e.detail&&performance.now()<suppressedClick)return;
@@ -12120,6 +12156,7 @@ body.playing {max-width:none;padding:0;overflow:hidden}
         buttons.set(c.id,row);group.append(effectRow(c,row));
       }
       $('groups').append(group);
+      sectionSizes.observe(group);
     }
     stack.replaceChildren();
     pane.scrollTop=0;

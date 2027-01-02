@@ -2,9 +2,9 @@
 
 [Open the interactive guide](https://game-dev-cheatsheet.seankoji.com/)
 
-See the [Jolt physics roadmap](ROADMAP.md) for proposed cards, demos and a physics playground.
+Explore 202 illustrated Unity concepts with 43 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
 
-Explore 163 illustrated Unity concepts with 30 interactive demos and C# prompts you can adapt to your project. Each concept includes a quick playtest to check what changed.
+Open the [Physics playground](https://game-dev-cheatsheet.seankoji.com/#card=physics-playground) to drag balls, link them and fire a shot at a thin wall. Switch detection modes and step through the impact. Copy the settings into a Unity prompt or search for **Jolt physics** to find the related cards. The browser experiments use simplified models inspired by [Jolt Physics samples](https://github.com/jrouwe/JoltPhysics/tree/master/Samples/Tests). Measure the results in your own Unity build.
 
 Choose a genre under **What are you making?** to see its core mechanics first. **More genres** opens the full list of 16. Use **Change genres** to combine picks, such as Action and RPG. Tips marked **Universal** appear after the genre picks and cover topics like frame budgets and accessibility. Choose **All genres** to see the full catalogue again.
 

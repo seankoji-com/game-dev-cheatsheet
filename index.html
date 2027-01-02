@@ -192,7 +192,7 @@ article { scroll-margin-top:12px }
 <section id="feature">
   <div class="intro">
     <h2>Prompts for a better Unity game</h2>
-    <p>Explore 163 concepts and 30 demos. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
+    <p>Explore 202 concepts and 43 demos. <a href="#card=physics-playground">Try the physics playground</a>. Copy a prompt or bundle several ideas. Assess my game creates a read-only review prompt for your bundle. With an empty bundle it covers your selected genres or the whole guide.</p>
   </div>
   <canvas id="cover" width="180" height="100" aria-hidden="true"></canvas>
 </section>
@@ -607,15 +607,15 @@ article { scroll-margin-top:12px }
       {
         id: 'physics-reactivity',
         category: 'Visuals & Camera',
-        keywords: "dynamic decals persistent marks surface response",
+        keywords: "dynamic decals persistent marks surface response Jolt physics Mass and rotational inertia",
 
         title: "Objects that react",
         when: "players brush past plants or props and nothing moves.",
         timing: 'early',
         blurb: 'Show contact through movement or marks left behind.',
-        idea: "A branch can spring back after contact. A dynamic decal can leave a mark long after the player moves on. Decide which traces tell players something useful and let the rest fade.",
-        test: "Repeat the interaction, then revisit the area. Do the right marks persist without accumulating endlessly?",
-        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use an existing interaction to test a temporary response and a dynamic decal. Decide which marks should persist, define their lifetime and limit overlap and memory use."
+        idea: "A branch can spring back after contact. A dynamic decal can leave a mark long after the player moves on. Decide which traces tell players something useful and let the rest fade. Mass controls linear response and rotational inertia affects spin.",
+        test: "Repeat the interaction, then revisit the area. Do the right marks persist without accumulating endlessly? Apply equal impulses at the centre and edge of two crates.",
+        prompt: "Inspect my Unity project’s assets, art direction, gameplay camera, render pipeline and target performance budget first. Use an existing interaction to test a temporary response and a dynamic decal. Decide which marks should persist, define their lifetime and limit overlap and memory use. Compare equal impulses at the centre and corner with AddForceAtPosition."
       },
       {
         id: 'dynamic-camera',
@@ -967,28 +967,28 @@ article { scroll-margin-top:12px }
       {
         id: 'weight-transfer',
         category: 'Movement & Physics',
-        keywords: 'Weight Transfer & Drift Forgiveness',
+        keywords: 'Weight Transfer & Drift Forgiveness Jolt physics Progressive tyre slip',
 
         title: "Drifting through a turn",
         when: "a small steering error sends the car into an unrecoverable spin.",
         timing: 'early',
         blurb: 'Let drivers recover from a slide.',
-        idea: "When a car slides, a gentle steering assist can help the tyres regain grip. Leave enough slip for the driver to hold a drift.",
-        test: "Enter the same bend at two speeds. Can you recover without the car steering itself?",
-        prompt: "Tune drift control in my existing Unity vehicle system. Use its handling model to soften unintended spin-outs while preserving deliberate slides. Make assistance adjustable and compare entry, sustained turns and recovery with assistance on and off."
+        idea: "When a car slides, a gentle steering assist can help the tyres regain grip. Leave enough slip for the driver to hold a drift. Braking leaves less grip for turning.",
+        test: "Enter the same bend at two speeds. Can you recover without the car steering itself? Brake while cornering and compare forward and sideways grip.",
+        prompt: "Tune drift control in my existing Unity vehicle system. Use its handling model to soften unintended spin-outs while preserving deliberate slides. Make assistance adjustable and compare entry, sustained turns and recovery with assistance on and off. Plot progressive tyre slip and cap combined longitudinal and lateral force at available grip."
       },
       {
         id: 'active-ragdolls',
         category: 'Movement & Physics',
-        keywords: 'Active Ragdolls',
+        keywords: 'Active Ragdolls Jolt physics Ragdoll recovery',
 
         title: "Characters that stumble",
         when: "a shove barely affects a character or makes them collapse like a doll.",
         timing: 'early',
         blurb: 'Blend animated poses with physical reactions.',
-        idea: "A shove can knock a character off balance while they still try to stand. Let their joints follow the hit, then guide them back into their pose.",
-        test: "Bump a character on a slope. Do they regain their balance without snapping upright?",
-        prompt: "Adapt my Unity character rig so impacts can knock the character off balance. Use an active ragdoll to let physics move the affected joints, then blend smoothly back towards the animated pose. Make recovery adjustable and test for snapping on uneven ground."
+        idea: "A shove can knock a character off balance while they still try to stand. Let their joints follow the hit, then guide them back into their pose. Torso orientation determines the recovery pose.",
+        test: "Bump a character on a slope. Do they regain their balance without snapping upright? Fall face down and face up, then blend into the matching stand-up pose.",
+        prompt: "Adapt my Unity character rig so impacts can knock the character off balance. Use an active ragdoll to let physics move the affected joints, then blend smoothly back towards the animated pose. Make recovery adjustable and test for snapping on uneven ground. Align the root to the pelvis on clear ground and blend into a matching get-up clip."
       },
 
       // ---------------- CATEGORY 4: World, Audio & UX ----------------
@@ -1168,40 +1168,41 @@ article { scroll-margin-top:12px }
       {
         id: 'fixed-timestep',
         category: 'Unity Guardrails',
-        keywords: 'Fixed Physics Timestep vs Frame Rate',
+        keywords: 'Fixed Physics Timestep vs Frame Rate Jolt physics Ticks and substeps',
 
         title: "Physics ticks",
         when: "fast shots slip through walls when a frame takes too long.",
         timing: 'early',
         demoId: 'timestep',
         blurb: 'See how a slow frame can let a projectile skip a wall.',
-        idea: "A game checks where a shot is at separate moments. If a frame takes too long, the shot can cross a wall between checks. Smaller steps can catch the collision.",
-        test: "Slow the game briefly as a fast shot approaches a wall. Does the wall still stop it?",
-        prompt: "Check how my Unity game samples input and applies physics updates. Buffer inputs between physics ticks and apply forces in the existing simulation loop. Test at different frame rates and recommend interpolation or collision settings only where needed."
+        idea: "A game checks where a shot is at separate moments. If a frame takes too long, the shot can cross a wall between checks. Smaller steps can catch the collision. Substeps reduce travel per check while solver passes refine contacts.",
+        test: "Slow the game briefly as a fast shot approaches a wall. Does the wall still stop it? Compare missed contacts and CPU time across step sizes.",
+        prompt: "Check how my Unity game samples input and applies physics updates. Buffer inputs between physics ticks and apply forces in the existing simulation loop. Test at different frame rates and recommend interpolation or collision settings only where needed. Compare intervals at equal simulated time without double stepping."
       },
       {
         id: 'debug-overlay',
         category: 'Unity Guardrails',
-        keywords: "In-game debug overlay, cheat console, Time.timeScale",
+        keywords: "In-game debug overlay, cheat console, Time.timeScale Jolt physics overlays",
         title: "Jump to the bug",
         when: "reaching the boss takes longer than testing the fix.",
         timing: "early",
         blurb: "Skip to a state and inspect it in slow motion.",
-        idea: "Jump straight to phase two. Show the hitboxes and watch health change as the attack lands.",
-        test: "Pause with the panel, resume and close it. Can you control the game at its previous speed?",
-        prompt: "Build a Unity development overlay that lets me jump to relevant game states, inspect live values and adjust simulation speed. Keep the controls usable while paused, restore the original settings on close and exclude debug controls from release builds."
+        idea: "Jump straight to phase two. Show the hitboxes and watch health change as the attack lands. Normals show which surface blocked movement.",
+        test: "Pause with the panel, resume and close it. Can you control the game at its previous speed? Toggle contact points, normals, forces and constraints to explain a snag.",
+        prompt: "Build a Unity development overlay that lets me jump to relevant game states, inspect live values and adjust simulation speed. Keep the controls usable while paused, restore the original settings on close and exclude debug controls from release builds. Draw contact points, normals, impulses and joint anchors with single-step inspection.",
+        demoId: 'phys-debug'
       },
       {
         id: 'input-replay',
         category: 'Unity Guardrails',
-        keywords: "Deterministic RNG, seeded randomness, input replay",
+        keywords: "Deterministic RNG, seeded randomness, input replay Jolt physics snapshots",
         title: "Replay a flaky bug",
         when: "a rare combat miss disappears on the next attempt.",
         timing: "early",
         blurb: "Record the seed and the inputs that led to the miss.",
-        idea: "Start from the same snapshot. At double replay speed, run twice as many fixed ticks per second without doubling the physics step. A display frame can cover several ticks. Compare camera pose, positions and damage at matching ticks. Physics can still diverge with the same seed.",
-        test: "Replay twice at different render rates. Which simulation tick first differs, if any?",
-        prompt: "Isolate seeded gameplay RNG in Unity. Capture initial state, seed, fixed step and ordered input edges and values stamped with frame and simulation tick. Disable live input during replay, feed the same ticks and report the first state divergence. Avoid assuming deterministic physics."
+        idea: "Start from the same snapshot. At double replay speed, run twice as many fixed ticks per second without doubling the physics step. A display frame can cover several ticks. Compare camera pose, positions and damage at matching ticks. Physics can still diverge with the same seed. Replay can diverge after contact.",
+        test: "Replay twice at different render rates. Which simulation tick first differs, if any? Restore a failing scene and measure when replay diverges.",
+        prompt: "Isolate seeded gameplay RNG in Unity. Capture initial state, seed, fixed step and ordered input edges and values stamped with frame and simulation tick. Disable live input during replay, feed the same ticks and report the first state divergence. Avoid assuming deterministic physics. Capture pose, velocity, sleep and random state at tick boundaries and flag the first mismatch after restoring a physics snapshot."
       },
       {
         id: 'lifecycle-audit',
@@ -1744,13 +1745,13 @@ article { scroll-margin-top:12px }
       {
         id: "break-props",
         category: "World, Audio & UX",
-        keywords: "polish reactive environmental destruction",
+        keywords: "polish reactive environmental destruction Jolt physics Breakable compound shapes",
         timing: "polish",
         title: "Scenery that breaks on impact",
         when: "a heavy strike leaves fragile scenery untouched.",
-        idea: "A wooden fence can splinter open while a light tap only rattles it.",
-        test: "Strike several fences at once. Are the paths clear after debris disappears?",
-        prompt: "In Unity C#, use collision impulse thresholds to swap intact props for pooled fragments once. Update blocking colliders and navigation, cap debris count and retire sleeping pieces."
+        idea: "A wooden fence can splinter open while a light tap only rattles it. A detached part can leave an invisible wall.",
+        test: "Strike several fences at once. Are the paths clear after debris disappears? Knock off one part and check the remaining collision shape.",
+        prompt: "In Unity C#, use collision impulse thresholds to swap intact props for pooled fragments once. Update blocking colliders and navigation, cap debris count and retire sleeping pieces. Remove its original collider, inherit point velocity and update mass properties on both pieces."
       },
       {
         id: "trailing-hp",
@@ -1905,11 +1906,11 @@ article { scroll-margin-top:12px }
         category: "Performance & Rendering",
         timing: "early",
         title: "Where the frame goes",
-        keywords: "fps CPU GPU bottleneck profiler timeline gc alloc stutter",
+        keywords: "fps CPU GPU bottleneck profiler timeline gc alloc stutter Jolt physics Destruction stress tests",
         when: "a busy scene misses its frame target.",
-        idea: "CPU and GPU work can overlap. A wait marker can point to work elsewhere.",
-        prompt: "In my Unity project, capture a representative player build on target hardware. Separate active CPU work, GPU time, waits and allocation spikes. Vary resolution alone before choosing a fix.",
-        test: "Replay the same route at two resolutions. Which track changes and does the slowest stretch meet budget?",
+        idea: "CPU and GPU work can overlap. A wait marker can point to work elsewhere. Destruction can wake an entire pile in one frame.",
+        prompt: "In my Unity project, capture a representative player build on target hardware. Separate active CPU work, GPU time, waits and allocation spikes. Vary resolution alone before choosing a fix. Profile peak physics time against active debris count during simultaneous breakage.",
+        test: "Replay the same route at two resolutions. Which track changes and does the slowest stretch meet budget? Break several structures together and record peak frame time and debris count.",
         demoId: "frame-budget"
       },
       {
@@ -2232,30 +2233,471 @@ article { scroll-margin-top:12px }
         idea: "Rebinding helps reach. A toggle or sequence can remove simultaneous presses.",
         prompt: "In my Unity project, provide conflict-aware rebinding, single-hand alternatives to chords and hold toggles. Update hints, persist overrides and keep a reset route reachable.",
         test: "Complete menus and a core encounter one-handed. Try a conflict, reload and restore defaults without a second device."
+      },
+      {
+        id: "physics-playground",
+        category: "Movement & Physics",
+        title: "Physics playground",
+        timing: "early",
+        keywords: "Jolt physics sandbox joints friction bounce gravity CCD",
+        when: "you want to test an interaction before building a level.",
+        idea: "Drag a body, link a pair or fire a shot. Step through contact to see how gravity and bounce change the result.",
+        test: "Fire the same shot with each detection mode. Compare the first wall contact one tick at a time.",
+        prompt: "Build an isolated C# test scene in my Unity project. Include draggable bodies, distance joints, adjustable gravity and materials, a projectile and single-step contact inspection. Restore global settings on exit.",
+        demoId: "phys-play"
+      },
+      {
+        id: "ground-snap",
+        category: "Movement & Physics",
+        title: "Stay grounded going downstairs",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "runners bounce down stairs.",
+        idea: "A short downward sweep finds the next tread. Limit snapping to grounded descent and release immediately on jump or a real drop.",
+        test: "Run down steps without bouncing, then jump to check that ground snapping releases.",
+        prompt: "In my Unity project, investigate why runners bounce down stairs. Check the physics backend before changing C#. A short downward sweep finds the next tread. Limit snapping to grounded descent and release immediately on jump or a real drop. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-stairs"
+      },
+      {
+        id: "step-up",
+        category: "Movement & Physics",
+        title: "Step over small obstacles",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a kerb stops the player.",
+        idea: "A low hit could be a step. Sweep the capsule up, forward and down, checking headroom, step height and landing slope.",
+        test: "Clear a kerb and stop at a wall just above the step limit.",
+        prompt: "In my Unity project, investigate why a kerb stops the player. Check the physics backend before changing C#. A low hit could be a step. Sweep the capsule up, forward and down, checking headroom, step height and landing slope. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "platform-velocity",
+        category: "Movement & Physics",
+        title: "Ride moving platforms",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "jumping from a lift kills momentum.",
+        idea: "A spinning deck moves fastest at its rim. Inherit contact point velocity once on take-off and avoid double-counting parent motion.",
+        test: "Jump from a turning platform and check take-off velocity at the centre and rim.",
+        prompt: "In my Unity project, investigate why jumping from a lift kills momentum. Check the physics backend before changing C#. A spinning deck moves fastest at its rim. Inherit contact point velocity once on take-off and avoid double-counting parent motion. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-lift"
+      },
+      {
+        id: "slope-limit",
+        category: "Movement & Physics",
+        title: "Stand on gentle slopes",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "idle characters creep downhill.",
+        idea: "The contact normal determines steepness. Compare it to local up and suppress drift on walkable ground with hysteresis near the limit.",
+        test: "Release input on either side of the walkable slope limit.",
+        prompt: "In my Unity project, investigate why idle characters creep downhill. Check the physics backend before changing C#. The contact normal determines steepness. Compare it to local up and suppress drift on walkable ground with hysteresis near the limit. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "stand-clearance",
+        category: "Movement & Physics",
+        title: "Check headroom before standing",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "standing traps the camera inside a ceiling.",
+        idea: "The standing capsule needs clear space. Check the added volume before uncrouching, exclude self and keep feet planted.",
+        test: "Release crouch under a pipe, then walk clear and stand.",
+        prompt: "In my Unity project, investigate why standing traps the camera inside a ceiling. Check the physics backend before changing C#. The standing capsule needs clear space. Check the added volume before uncrouching, exclude self and keep feet planted. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "seam-contacts",
+        category: "Movement & Physics",
+        title: "Cross invisible seams",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "players trip on flat tiles.",
+        idea: "Internal edges can produce sideways normals. Draw seam contacts and compare welded geometry with a continuous floor collider.",
+        test: "Slide a capsule across joined floor tiles without catching on shared edges.",
+        prompt: "In my Unity project, investigate why players trip on flat tiles. Check the physics backend before changing C#. Internal edges can produce sideways normals. Draw seam contacts and compare welded geometry with a continuous floor collider. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "push-crates",
+        category: "Movement & Physics",
+        title: "Push objects naturally",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "props fly away when touched.",
+        idea: "A position-driven character can inject huge impulses. Cap horizontal pushes by mass and closing speed once per body per tick.",
+        test: "Walk into an empty crate and a loaded one. Check that neither launches.",
+        prompt: "In my Unity project, investigate why props fly away when touched. Check the physics backend before changing C#. A position-driven character can inject huge impulses. Cap horizontal pushes by mass and closing speed once per body per tick. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "local-gravity",
+        category: "Movement & Physics",
+        title: "Follow local gravity",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "jumps always point towards world up.",
+        idea: "Local down points to the planet centre. Replace default gravity with radial acceleration and project movement onto the tangent plane.",
+        test: "Walk around a small planet and jump at the equator and poles.",
+        prompt: "In my Unity project, investigate why jumps always point towards world up. Check the physics backend before changing C#. Local down points to the planet centre. Replace default gravity with radial acceleration and project movement onto the tangent plane. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-planet"
+      },
+      {
+        id: "moving-frame",
+        category: "Movement & Physics",
+        title: "Move inside a vehicle",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "players drift inside a turning ship.",
+        idea: "Deck coordinates stay stable aboard. Convert local movement to world velocity at the exit and include rotation about the vessel centre.",
+        test: "Walk down a turning ship's aisle, then step off onto a stationary dock.",
+        prompt: "In my Unity project, investigate why players drift inside a turning ship. Check the physics backend before changing C#. Deck coordinates stay stable aboard. Convert local movement to world velocity at the exit and include rotation about the vessel centre. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "one-way",
+        category: "Movement & Physics",
+        title: "Jump through one-way platforms",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "ledges block jumps from below.",
+        idea: "Previous foot height distinguishes jumping through from landing. Filter contacts per actor until feet clear the top and reset on respawn.",
+        test: "Pass through from below and land on top, including near an edge.",
+        prompt: "In my Unity project, investigate why ledges block jumps from below. Check the physics backend before changing C#. Previous foot height distinguishes jumping through from landing. Filter contacts per actor until feet clear the top and reset on respawn. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "tunnelling",
+        category: "Movement & Physics",
+        title: "Continuous collision detection",
+        timing: "early",
+        keywords: "Jolt physics CCD",
+        when: "bullets skip through thin walls.",
+        idea: "Discrete tests sample positions. Compare supported continuous collision detection modes with a sphere sweep and resolve the first valid hit once.",
+        test: "Fire increasingly fast projectiles at a thin wall and compare missed hits.",
+        prompt: "In my Unity project, investigate why bullets skip through thin walls. Check the physics backend before changing C#. Discrete tests sample positions. Compare supported continuous collision detection modes with a sphere sweep and resolve the first valid hit once. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-bullet"
+      },
+      {
+        id: "crate-stack",
+        category: "Movement & Physics",
+        title: "Stable stacks",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a pile jitters at rest.",
+        idea: "Each solver pass corrects some contact error. Check initial overlap and vary iterations on the stack while measuring residual speed.",
+        test: "Let a tower settle and measure residual jitter before sleep.",
+        prompt: "In my Unity project, investigate why a pile jitters at rest. Check the physics backend before changing C#. Each solver pass corrects some contact error. Check initial overlap and vary iterations on the stack while measuring residual speed. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-tower"
+      },
+      {
+        id: "surface-grip",
+        category: "Movement & Physics",
+        title: "Friction and bounce",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "ice and rubber feel identical.",
+        idea: "Friction resists sliding and restitution controls rebound. Set physics material combine rules on both colliders and compare a ramp and a drop.",
+        test: "Slide and drop the same ball on ice, wood and rubber.",
+        prompt: "In my Unity project, investigate why ice and rubber feel identical. Check the physics backend before changing C#. Friction resists sliding and restitution controls rebound. Set physics material combine rules on both colliders and compare a ramp and a drop. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-grip"
+      },
+      {
+        id: "mass-centre",
+        category: "Movement & Physics",
+        title: "Centre of mass",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a top-heavy prop refuses to tip.",
+        idea: "A body tips when its weight acts beyond its support edge. Draw the support footprint and vary the local centreOfMass offset.",
+        test: "Offset a barrel's centre of mass and compare how it rolls and settles.",
+        prompt: "In my Unity project, investigate why a top-heavy prop refuses to tip. Check the physics backend before changing C#. A body tips when its weight acts beyond its support edge. Draw the support footprint and vary the local centreOfMass offset. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "mass-ratio",
+        category: "Movement & Physics",
+        title: "Extreme mass ratios",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "heavy blocks sink into lighter ones.",
+        idea: "Contact correction moves a lighter support further. Vary mass ratio and solver passes separately while tracking penetration.",
+        test: "Put a heavy block on a light one and watch for sinking or vibration.",
+        prompt: "In my Unity project, investigate why heavy blocks sink into lighter ones. Check the physics backend before changing C#. Contact correction moves a lighter support further. Vary mass ratio and solver passes separately while tracking penetration. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "conveyor",
+        category: "Movement & Physics",
+        title: "Conveyor belts",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "crates slip off a moving belt.",
+        idea: "The surface moves relative to its frame. Apply limited tangential force from relative speed only while supported by the belt.",
+        test: "Reverse the belt while a crate straddles its edge.",
+        prompt: "In my Unity project, investigate why crates slip off a moving belt. Check the physics backend before changing C#. The surface moves relative to its frame. Apply limited tangential force from relative speed only while supported by the belt. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "hinge-door",
+        category: "Movement & Physics",
+        title: "Hinged doors",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a door swings through its frame.",
+        idea: "A misplaced pivot makes a door orbit. Align a HingeJoint with the jamb and tune limits and a damped return spring.",
+        test: "Push a door into its stop and check its motor and damping on return.",
+        prompt: "In my Unity project, investigate why a door swings through its frame. Check the physics backend before changing C#. A misplaced pivot makes a door orbit. Align a HingeJoint with the jamb and tune limits and a damped return spring. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "spring-response",
+        category: "Movement & Physics",
+        title: "Spring tuning",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "springs oscillate for too long.",
+        idea: "Frequency sets the pace of recovery. Derive stiffness and damping from effective mass, frequency and damping ratio at the project timestep.",
+        test: "Change frequency and damping separately and count overshoots.",
+        prompt: "In my Unity project, investigate why springs oscillate for too long. Check the physics backend before changing C#. Frequency sets the pace of recovery. Derive stiffness and damping from effective mass, frequency and damping ratio at the project timestep. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "rope-bridge",
+        category: "Movement & Physics",
+        title: "Ropes and bridges",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a hanging bridge stretches under load.",
+        idea: "Small constraint errors accumulate along a chain. Align joint anchors and measure sag and peak extension as link count changes.",
+        test: "Load a bridge at its midpoint and measure stretch after unloading.",
+        prompt: "In my Unity project, investigate why a hanging bridge stretches under load. Check the physics backend before changing C#. Small constraint errors accumulate along a chain. Align joint anchors and measure sag and peak extension as link count changes. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-pendulum"
+      },
+      {
+        id: "gear-ratio",
+        category: "Movement & Physics",
+        title: "Gears, pulleys and racks",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "linked mechanisms drift apart.",
+        idea: "Meshed gears reverse direction and racks convert rotation to travel. Derive signed travel for a custom ratio constraint and test reversal under load.",
+        test: "Reverse the drive and verify direction and travel ratios.",
+        prompt: "In my Unity project, investigate why linked mechanisms drift apart. Check the physics backend before changing C#. Meshed gears reverse direction and racks convert rotation to travel. Derive signed travel for a custom ratio constraint and test reversal under load. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "trigger-filter",
+        category: "Movement & Physics",
+        title: "Sensors and collision filters",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a prop trips a player sensor.",
+        idea: "A player may own several colliders. Filter by layer, count overlaps per owner and clear stale entries when disabled.",
+        test: "Pass a player and an excluded prop through a trigger. Check entry and exit counts.",
+        prompt: "In my Unity project, investigate why a prop trips a player sensor. Check the physics backend before changing C#. A player may own several colliders. Filter by layer, count overlaps per owner and clear stale entries when disabled. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "suspension",
+        category: "Movement & Physics",
+        title: "Suspension",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a car bounces after every bump.",
+        idea: "Compression loads the spring and the damper opposes motion. Apply bounded forces from wheel travel and relative speed at each supported wheel.",
+        test: "Drive over a bump and measure how quickly the chassis settles.",
+        prompt: "In my Unity project, investigate why a car bounces after every bump. Check the physics backend before changing C#. Compression loads the spring and the damper opposes motion. Apply bounded forces from wheel travel and relative speed at each supported wheel. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-car"
+      },
+      {
+        id: "anti-roll",
+        category: "Movement & Physics",
+        title: "Anti-roll bars",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a car leans too far into corners.",
+        idea: "An anti-roll bar resists unequal compression. Apply opposing forces from axle travel differences and limit force when a wheel lifts.",
+        test: "Repeat a sharp turn with different roll stiffness and watch the inside wheels.",
+        prompt: "In my Unity project, investigate why a car leans too far into corners. Check the physics backend before changing C#. An anti-roll bar resists unequal compression. Apply opposing forces from axle travel differences and limit force when a wheel lifts. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "wheel-probe",
+        category: "Movement & Physics",
+        title: "Wheel contact on rough ground",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a wheel loses contact at a kerb.",
+        idea: "One ray can miss a leading edge. Compare a ray and sphere cast with a custom multi-sample cylinder approximation and record query cost.",
+        test: "Cross a kerb using ray, sphere and cylinder probes. Record lost contact.",
+        prompt: "In my Unity project, investigate why a wheel loses contact at a kerb. Check the physics backend before changing C#. One ray can miss a leading edge. Compare a ray and sphere cast with a custom multi-sample cylinder approximation and record query cost. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "bike-lean",
+        category: "Movement & Physics",
+        title: "Motorbike lean",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a bike turns while upright.",
+        idea: "Lateral acceleration sets the lean needed for balance. Compute target roll from acceleration and gravity and blend to assistance near rest.",
+        test: "Turn at two speeds and check recovery when steering returns to neutral.",
+        prompt: "In my Unity project, investigate why a bike turns while upright. Check the physics backend before changing C#. Lateral acceleration sets the lean needed for balance. Compute target roll from acceleration and gravity and blend to assistance near rest. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "tank-tracks",
+        category: "Movement & Physics",
+        title: "Tracked steering",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a tank cannot pivot in place.",
+        idea: "Opposing tracks create a turning moment. Apply separate signed speeds at supported track samples and cap sideways resistance.",
+        test: "Drive the tracks at opposite speeds and check the pivot point.",
+        prompt: "In my Unity project, investigate why a tank cannot pivot in place. Check the physics backend before changing C#. Opposing tracks create a turning moment. Apply separate signed speeds at supported track samples and cap sideways resistance. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "buoyancy",
+        category: "Movement & Physics",
+        title: "Buoyancy",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "cargo has no effect on a boat.",
+        idea: "Displaced water supports the hull. Estimate submerged volume at several points and apply lift there up to the fully submerged limit.",
+        test: "Add cargo and observe the waterline as displaced volume increases.",
+        prompt: "In my Unity project, investigate why cargo has no effect on a boat. Check the physics backend before changing C#. Displaced water supports the hull. Estimate submerged volume at several points and apply lift there up to the fully submerged limit. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-boat"
+      },
+      {
+        id: "wave-drag",
+        category: "Movement & Physics",
+        title: "Waves and drag",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a boat stays level on waves.",
+        idea: "Different water heights produce torque. Sample bow and stern separately and apply drag relative to water velocity at submerged points.",
+        test: "Turn across a wave and compare one buoyancy sample with several along the hull.",
+        prompt: "In my Unity project, investigate why a boat stays level on waves. Check the physics backend before changing C#. Different water heights produce torque. Sample bow and stern separately and apply drag relative to water velocity at submerged points. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "cloth-bend",
+        category: "Movement & Physics",
+        title: "Cloth stretch and bend",
+        timing: "polish",
+        keywords: "Jolt physics",
+        when: "fabric stretches like rubber.",
+        idea: "Distance constraints limit stretch and bend constraints resist folding. Tune each separately on a pinned panel at fixed mesh resolution.",
+        test: "Pin two corners and compare sag under different loads.",
+        prompt: "In my Unity project, investigate why fabric stretches like rubber. Check the physics backend before changing C#. Distance constraints limit stretch and bend constraints resist folding. Tune each separately on a pinned panel at fixed mesh resolution. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "soft-pressure",
+        category: "Movement & Physics",
+        title: "Soft-body pressure",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "a soft prop collapses on impact.",
+        idea: "Internal pressure helps a closed surface recover volume. Prototype a custom spring mesh with a volume target and cap pressure near collapse.",
+        test: "Drop a soft cube and measure how much volume it recovers.",
+        prompt: "In my Unity project, investigate why a soft prop collapses on impact. Check the physics backend before changing C#. Internal pressure helps a closed surface recover volume. Prototype a custom spring mesh with a volume target and cap pressure near collapse. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-soft"
+      },
+      {
+        id: "hair-motion",
+        category: "Movement & Physics",
+        title: "Hair inertia and collisions",
+        timing: "polish",
+        keywords: "Jolt physics",
+        when: "hair clips through shoulders.",
+        idea: "Lag gives strands weight. Solve a damped guide chain after animation, project tips outside shoulder capsules and reset on teleport.",
+        test: "Turn the head quickly and check for clipping through shoulders.",
+        prompt: "In my Unity project, investigate why hair clips through shoulders. Check the physics backend before changing C#. Lag gives strands weight. Solve a damped guide chain after animation, project tips outside shoulder capsules and reset on teleport. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "cloth-pins",
+        category: "Movement & Physics",
+        title: "Clothing on animated characters",
+        timing: "polish",
+        keywords: "Jolt physics",
+        when: "a coat tears away during crouching.",
+        idea: "A sudden change in pinning makes a crease. Paint increasing movement limits from waist to hem and align proxies with the pose.",
+        test: "Move from standing to crouching and inspect the transition from pinned to free cloth.",
+        prompt: "In my Unity project, investigate why a coat tears away during crouching. Check the physics backend before changing C#. A sudden change in pinning makes a crease. Paint increasing movement limits from waist to hem and align proxies with the pose. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "terrain-contact",
+        category: "Movement & Physics",
+        title: "Deformable terrain",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "characters float above a dug trench.",
+        idea: "The visible mesh can change before collision catches up. Queue edited tiles and synchronise their collision data within a rebuild budget.",
+        test: "Dig a trench and roll a ball through it to check the updated collider.",
+        prompt: "In my Unity project, investigate why characters float above a dug trench. Check the physics backend before changing C#. The visible mesh can change before collision catches up. Queue edited tiles and synchronise their collision data within a rebuild budget. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "joint-impact",
+        category: "Movement & Physics",
+        title: "Impacts through joints",
+        timing: "polish",
+        keywords: "Jolt physics",
+        when: "a shoulder hit twists the whole torso.",
+        idea: "Joint limits redirect impulses. Compare angular limits and capped motor torque after a limb impact while tracking torso speed.",
+        test: "Strike a shoulder and check how joint limits and motors affect the torso.",
+        prompt: "In my Unity project, investigate why a shoulder hit twists the whole torso. Check the physics backend before changing C#. Joint limits redirect impulses. Compare angular limits and capped motor torque after a limb impact while tracking torso speed. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "body-sleep",
+        category: "Movement & Physics",
+        title: "Sleep and wake",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "idle props consume physics time.",
+        idea: "Tiny forces can wake a whole pile. Count awake bodies and trace repeated force calls before adjusting sleep thresholds.",
+        test: "Count active bodies before and after nudging one settled pile.",
+        prompt: "In my Unity project, investigate why idle props consume physics time. Check the physics backend before changing C#. Tiny forces can wake a whole pile. Count awake bodies and trace repeated force calls before adjusting sleep thresholds. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "collider-fit",
+        category: "Movement & Physics",
+        title: "Collider cost",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "players hit empty space around scenery.",
+        idea: "A box fills recesses and a convex hull bridges gaps. Profile primitive and compound shapes against a static mesh reference, respecting dynamic mesh restrictions.",
+        test: "Compare primitive, compound, convex and mesh shapes for fit and physics time.",
+        prompt: "In my Unity project, investigate why players hit empty space around scenery. Check the physics backend before changing C#. A box fills recesses and a convex hull bridges gaps. Profile primitive and compound shapes against a static mesh reference, respecting dynamic mesh restrictions. Expose the tuning values and compare with the current behaviour.",
+        demoId: "phys-fit"
+      },
+      {
+        id: "layer-matrix",
+        category: "Movement & Physics",
+        title: "Collision layers",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "irrelevant pairs generate contacts.",
+        idea: "Layer filters can reject pairs early. Audit required interactions and query masks before disabling pairs and retesting projectiles and triggers.",
+        test: "Exclude unnecessary object pairs and check that required interactions still fire.",
+        prompt: "In my Unity project, investigate why irrelevant pairs generate contacts. Check the physics backend before changing C#. Layer filters can reject pairs early. Audit required interactions and query masks before disabling pairs and retesting projectiles and triggers. Expose the tuning values and compare with the current behaviour."
+      },
+      {
+        id: "origin-shift",
+        category: "Movement & Physics",
+        title: "Large-world precision",
+        timing: "early",
+        keywords: "Jolt physics",
+        when: "distant contacts start shaking.",
+        idea: "Far from zero, positions lose precision. Shift bodies, anchors and camera together between ticks while preserving velocities and global coordinates.",
+        test: "Repeat a contact test far from the origin and after shifting the origin.",
+        prompt: "In my Unity project, investigate why distant contacts start shaking. Check the physics backend before changing C#. Far from zero, positions lose precision. Shift bodies, anchors and camera together between ticks while preserving velocities and global coordinates. Expose the tuning values and compare with the current behaviour."
       }
     ];
 
     // In each list the first group comes first in results. Shared picks appear once.
     const genrePicks = {
-      Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through'],
-      Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through'],
-      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth'],
-      Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing'],
-      Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing'],
+      Platformer: ['coyote-buffer asymmetric-gravity corner-correction accel-friction ledge-grab', 'retry surfaces dynamic-camera value-silhouette squash-stretch momentum-airstrafe sightlines-tutorials practice shortcut trail ability-gate pickup-magnet contacts follow-through ground-snap platform-velocity local-gravity one-way'],
+      Action: ['hitstop-flash hit-confirmation anticipation animation-windows perfect-dodge', 'retry targeting dynamic-camera trauma-shake oneshot-protection attack-tokens active-ragdolls practice rally momentum posture weak-point style threat-edge music-intensity break-props trailing-hp last-enemy death-recap blend root interrupt follow-through platform-velocity tunnelling tank-tracks hair-motion joint-impact'],
+      RPG: ['journal compare dialogue-history map-pins world-state', 'saves resume targeting loot-pity economy-sinks encumbrance quick-stack craft-storage pin-recipe damage-preview companion area-progress curiosity vista resume-line idle ability-gate repath utility voices outline pbr-imperfections surface-depth ground-snap cloth-bend hair-motion cloth-pins'],
+      Racing: ['best-ghost catch-up weight-transfer dynamic-camera near-miss', 'retry surfaces reflections temporal-stability physics-reactivity accel-friction fixed-timestep input-replay practice camera-turn photo-moment client-prediction snapshot-interpolation bevel highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing surface-grip mass-centre spring-response suspension anti-roll wheel-probe bike-lean collider-fit'],
+      Horror: ['audio-occlusion audio-pitch last-seen light-shaping atmosphere ai-director', 'occlusion surfaces fill-light transmission shadow-quality diegetic-ui encumbrance curiosity knowledge threat-edge music-intensity falloff voices repath camera-turn highlights pbr-imperfections baked-ao-hdr environment-light ray-tracing stand-clearance hinge-door'],
       Strategy: ['formation steering repath damage-preview enemy-intent', 'undo saves menus progressive-disclosure economy-sinks utility seed ping targeting server-authority tick-interest-rollback liveness-deadlock visibility submissions'],
-      Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density'],
-      Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light'],
-      Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed'],
-      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density'],
-      Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light'],
-      Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing'],
+      Shooter: ['bullet-magnetism active-reload hit-confirmation favour-shooter threat-edge', 'targeting trauma-shake decals dynamic-camera oneshot-protection momentum-airstrafe object-pooling ping downed weak-point last-enemy death-recap server-authority client-prediction snapshot-interpolation perceived-latency falloff bevel highlights pbr-imperfections surface-depth texel-density ground-snap step-up stand-clearance tunnelling trigger-filter layer-matrix'],
+      Survival: ['craft-storage pin-recipe quick-stack encumbrance bank', 'saves resume surfaces scatter anti-tiling procedural-materials systemic-interactions audio-occlusion hold-confirm unstuck downed map-pins world-state seed break-props unload pbr-imperfections baked-ao-hdr environment-light buoyancy wave-drag terrain-contact'],
+      Puzzle: ['undo knowledge progressive-disclosure', 'saves resume menus easing-tweening sightlines-tutorials systemic-interactions suspend curiosity seed push-crates crate-stack surface-grip conveyor rope-bridge gear-ratio trigger-filter'],
+      Adventure: ['curiosity sightlines-tutorials vista ability-gate', 'journal dialogue-history 40-second-rule map-pins area-progress trail world-state knowledge shortcut ledge-grab camera-turn companion resume-line photo-moment occlusion idle outline environment-light surface-depth texel-density step-up push-crates moving-frame hinge-door rope-bridge cloth-pins origin-shift'],
+      Sports: ['practice contacts input-replay foot-sliding', 'retry targeting dynamic-camera anticipation accel-friction fixed-timestep catch-up style blend root interrupt follow-through formation steering perceived-latency highlights environment-light surface-grip'],
+      Simulation: ['systemic-interactions utility fixed-timestep tuning-knobs', 'saves menus progressive-disclosure undo economy-sinks physics-reactivity formation steering repath seed visibility submissions asset-budget migration bevel texel-density environment-light ray-tracing physics-playground moving-frame tunnelling crate-stack mass-centre mass-ratio conveyor hinge-door spring-response gear-ratio suspension anti-roll weight-transfer wheel-probe bike-lean tank-tracks buoyancy wave-drag cloth-bend soft-pressure break-props active-ragdolls body-sleep collider-fit layer-matrix origin-shift input-replay'],
       Idle: ['economy-sinks variable-ratio resume progressive-disclosure', 'saves menus easing-tweening loot-pity suspend tuning-knobs thermal safe-touch migration'],
       Roguelike: ['seed retry bank death-recap enemy-intent', 'suspend ai-director loot-pity variable-ratio compare damage-preview oneshot-protection pickup-magnet last-enemy weak-point music-intensity'],
-      Sandbox: ['systemic-interactions physics-reactivity procedural-materials seed', 'saves undo surfaces scatter anti-tiling craft-storage quick-stack unstuck world-state break-props object-pooling visibility unload texture-streaming migration outline surface-depth texel-density environment-light'],
-      Fighting: ['animation-windows interrupt hit-confirmation practice tick-interest-rollback', 'retry hitstop-flash trauma-shake anticipation foot-sliding input-replay perfect-dodge rally momentum posture style trailing-hp blend root contacts follow-through perceived-latency']
+      Sandbox: ['systemic-interactions physics-reactivity procedural-materials seed', 'saves undo surfaces scatter anti-tiling craft-storage quick-stack unstuck world-state break-props object-pooling visibility unload texture-streaming migration outline surface-depth texel-density environment-light physics-playground local-gravity crate-stack mass-ratio rope-bridge buoyancy soft-pressure terrain-contact body-sleep collider-fit origin-shift fixed-timestep'],
+      Fighting: ['animation-windows interrupt hit-confirmation practice tick-interest-rollback', 'retry hitstop-flash trauma-shake anticipation foot-sliding input-replay perfect-dodge rally momentum posture style trailing-hp blend root contacts follow-through perceived-latency joint-impact']
     };
     const genres = Object.keys(genrePicks);
-    const universal = new Set('controls benchmark quality readable safe-settings buildup anti-aliasing pacing shapes feedback debug-overlay lifecycle-audit gc-allocations accessibility-toggles frame-budget overdraw dynamic-resolution shader-cache rendering-paths web-cache reconnect captions remap'.split(' '));
+    const universal = new Set('controls benchmark quality readable safe-settings buildup anti-aliasing pacing shapes feedback debug-overlay lifecycle-audit gc-allocations accessibility-toggles frame-budget overdraw dynamic-resolution shader-cache rendering-paths web-cache reconnect captions remap slope-limit seam-contacts'.split(' '));
     const genreKey = 'unity-cheatsheet.genres.v1';
     function setGenres(requested) {
       state.genres = genres.filter(name=>requested.includes(name));
@@ -4258,6 +4700,68 @@ article { scroll-margin-top:12px }
       }
       if(id!=='trauma-shake') platform();
       switch(id) {
+        case 'physics-playground':
+        case 'tunnelling':
+          crate(130,85);line(125,28,125,85,red,4);dot(12+108*t,63,5,gold);line(8,63,9+102*t,63,mint); break;
+        case 'ground-snap':
+        case 'step-up':
+          for(let j=0;j<6;j++)box(12+29*j,42+7*j,29,43-7*j,blue);actor(24+145*t,42+7*Math.round(t*5)); break;
+        case 'platform-velocity':
+        case 'moving-frame':
+          box(20+74*t,69,76,9,mint);actor(50+74*t,69-wave*28);trail(50,69,74,28); break;
+        case 'slope-limit':
+        case 'surface-grip':
+          line(10,33,170,86,ice,5);dot(12+150*t,23+50*t,10,gold); break;
+        case 'stand-clearance':
+          box(0,28,109,26,ink);box(0,54,109,4,red);actor(run,85);line(117,54,117,83,mint); break;
+        case 'seam-contacts':
+        case 'terrain-contact':
+          for(let j=0;j<5;j++)box(j*40,80+(j===2?5:0),39,8,mint);actor(run,80);line(79,80,72,54,gold); break;
+        case 'push-crates':
+        case 'conveyor':
+          actor(36+65*t,85);crate(48+65*t,85);for(let j=0;j<8;j++)dot(20+j*22,91,5,blue); break;
+        case 'local-gravity':
+          dot(98,67,36,mint);dot(98,67,31,ink);dot(98+Math.sin(t*4-2)*(43+wave*15),67-Math.cos(t*4-2)*(43+wave*15),6,gold); break;
+        case 'one-way':
+          box(30,55,128,5,mint);actor(38+110*t,85-30*t-wave*40); break;
+        case 'crate-stack':
+        case 'mass-ratio':
+        case 'body-sleep':
+          for(let j=0;j<3;j++)crate(82+wave*j*4,85-24*j,24);label(id==='body-sleep'?'Zzz':'× 3',122,36); break;
+        case 'mass-centre':
+          crate(75,85,50);dot(84+30*t,54,5,mint);line(84+30*t,54,84+30*t,86,ice); break;
+        case 'hinge-door':
+          box(64,21,7,66,ink);box(71,23,50-43*t,62,gold);dot(74,56,3,ink); break;
+        case 'spring-response':
+        case 'suspension':
+        case 'anti-roll':
+          for(let j=0;j<8;j++)line(80+j%2*22,74-j*(5-wave*2),80+(1-j%2)*22,74-(j+1)*(5-wave*2),ice);box(48,22+16*wave,90,13,blue);dot(90,75,10,ink); break;
+        case 'rope-bridge':
+        case 'gear-ratio':
+          line(96,5,50+96*t,54+20*wave,ice);dot(50+96*t,54+20*wave,12,ink);crate(145,85,24); break;
+        case 'trigger-filter':
+        case 'layer-matrix':
+          box(92,22,38,63,t>.45&&t<.7?mint:blue);actor(run,85);label('Trigger',69,18); break;
+        case 'wheel-probe':
+        case 'bike-lean':
+        case 'tank-tracks':
+          box(64,65,82,16,red);for(let x of [72,133]){dot(x,78,11,ink);line(x,78,x+8*Math.cos(t*12),78+8*Math.sin(t*12),gold)} break;
+        case 'buoyancy':
+        case 'wave-drag':
+          box(0,61,196,47,blue);box(57,50+7*wave,84,15,ink);crate(86,50+7*wave,22);line(95,85,95,64,mint,4); break;
+        case 'cloth-bend':
+        case 'cloth-pins':
+          for(let j=0;j<12;j++)box(38+j*10,22+Math.sin(j*Math.PI/11)*wave*25,9,42,blue);dot(38,22,4,gold);dot(150,22,4,gold); break;
+        case 'soft-pressure':
+          box(78-16*wave,45+24*wave,40+32*wave,40-24*wave,mint); break;
+        case 'hair-motion':
+        case 'joint-impact':
+          actor(94,85);for(let j=0;j<5;j++)dot(86-j*5,57+j*wave*5,4,gold);line(116,40,98,62,red,3); break;
+        case 'collider-fit':
+          crate(79,85,39);c.strokeStyle=mint;c.strokeRect(73,40,51,46); break;
+        case 'origin-shift':
+          actor(50+wave*4,85);flag(154,85);label('10 km',73,38);line(48,46,148,46,ice); break;
+
         case 'frame-budget':
         case 'asset-budget':
         case 'web-cache':
@@ -4869,9 +5373,329 @@ article { scroll-margin-top:12px }
       };
       controls.oninput();
     }
+    // Illustrative experiments use pixels and seconds. One tick is 1/60 s.
+    const physicsLabs={
+      stairs:['Watch the feet on each landing. Steps over 12 px stop the climb.',{'Step height':[6,10,14],'Ground snap':['Off','On']}],
+      lift:['The dot marks take-off. Compare where the rider lands.',{Speed:[30,60,90],Momentum:['Drop','Keep']}],
+      bullet:['Each dot is a sampled position. A sweep also checks the path between dots.',{'Pixels per tick':[6,20,40],Thickness:[3,12,30],Detection:['Discrete','Sweep']}],
+      car:['Watch the spring travel after the wheel crosses the bump.',{Stiffness:[35,85,160],Damping:[2,10,24],Mass:[1,2,4]}],
+      grip:['Compare how far the same push carries a puck down the ramp.',{Material:['Wood','Ice','Rubber'],Incline:[10,20,30]}],
+      boat:['Compare bow and stern lift. Density above 1 exceeds the available buoyancy.',{Density:[0.6,0.9,1.2],'Water level':[65,85,105],Waves:['Off','On']}],
+      tower:['A heavy top crate puts more load on the stack. More passes reduce overlap.',{'Mass ratio':[1,8,40],Iterations:[2,6,20]}],
+      pendulum:['Compare the crate travel after the first impact.',{Mass:[1,3,6],Length:[65,90,108],Damping:[0,0.3,0.7]}],
+      fit:['Compare the mint collision outline with the stepped silhouette.',{Collider:['Box','Capsule','Convex hull','Mesh']}],
+      planet:['The arrow points towards the centre. Compare airtime and landing angle.',{Gravity:[180,240,300],Radius:[28,40,50]}],
+      soft:['Watch the width and height recover after impact.',{Pressure:[1,2,4],Stiffness:[40,100,240]}],
+      debug:['Pause at contact and step forward. The arrows show support and weight.',{Contacts:['On','Off'],Normals:['On','Off'],Forces:['On','Off']}],
+      play:['Drag a ball or spawn one with the selected mass. Link joins the last two balls. Fire tests the thin wall.',{Gravity:[160,320,0],'Spawn mass':[1,3,6],Friction:[0.2,0,0.8],Bounce:[0.6,0,1],Detection:['Discrete','Sweep'],Overlay:['Off','On']}]
+    };
+    let stopPhysics;
+    function mountPhysics(key,stage) {
+      const [tip,settings]=physicsLabs[key];
+      $('tip').textContent='Illustrative simulation. '+tip;
+      stage.innerHTML=`<canvas class="lab" width="768" height="320"></canvas>
+        <div class="demo-controls">${Object.entries(settings).map(([name,values])=>
+          `<label>${name} <select>${values.map(v=>`<option>${v}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="demo-controls"></div><output aria-live="off"></output>`;
+      const canvas=stage.querySelector('canvas'), c=canvas.getContext('2d');
+      c.scale(2,2);
+      const controls=stage.querySelectorAll('.demo-controls')[1], out=stage.querySelector('output');
+      const selects=[...stage.querySelectorAll('select')];
+      const ice='#fff4dd',mint='#71f1c7',gold='#ffce74',red='#ff8176',blue='#81cbff';
+      function box(x,y,w,h,color=ice){c.fillStyle=color;c.fillRect(x,y,w,h)}
+      function dot(x,y,r,color=gold){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+      function line(x,y,u,v,color=mint,w=2){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+      function rider(x,y,stride){
+        c.save();c.translate(x,y);c.scale(2,2);DemoManager.hero(c,0,0,stride);c.restore();
+      }
+      function block(x,y,size=22){
+        box(x,y,size,size,'#be6851');
+        c.strokeStyle=gold;c.strokeRect(x,y,size,size);
+        line(x,y,x+size,y+size,gold);line(x+size,y,x,y+size,gold);
+      }
+      function button(label,fn){
+        const el=document.createElement('button');
+        el.textContent=label;el.onclick=fn;controls.append(el);return el;
+      }
+      let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let tick,values,bodies,links,drag,height,velocity,shot,result,accumulator;
+      const dt=1/60;
+      const pause=button('',()=>setPause(!paused));
+      function setPause(flag){paused=flag;pause.textContent=flag?'▶ Play':'Ⅱ Pause'}
+      setPause(paused);
+      const singleStep=button('Step',()=>{setPause(true);advance();draw()});
+      button('Reset',()=>{
+        if(key==='fit')selects[0].selectedIndex=0;
+        reset();
+      });
+      function reset(){
+        tick=accumulator=velocity=0;
+        height=key==='soft'||key==='debug'?24:0;
+        values=selects.map(el=>Number.isNaN(Number(el.value))?el.value:Number(el.value));
+        bodies=[];links=[];drag=null;shot=null;result='Ready';
+        if(key==='tower')for(let i=0;i<5;i++)bodies.push({y:115-i*23,v:0,m:i===4?values[0]:1});
+        if(key==='play'){spawn(95,55);spawn(147,75);bodies[0].m=1}
+        draw();
+      }
+      selects.forEach((el,i)=>el.onchange=()=>{
+        if(key!=='play'&&key!=='debug')return reset();
+        values[i]=Number.isNaN(Number(el.value))?el.value:Number(el.value);
+        if(i===4){shot=null;result='Ready'}
+        draw();
+      });
+      function spawn(x,y){
+        if(bodies.length<16)bodies.push({x,y,vx:0,vy:0,m:values[1]});
+      }
+      if(key==='play'){
+        button('Spawn',()=>{spawn(35+bodies.length*13,14);draw()});
+        button('Link',()=>{
+          const a=bodies.at(-2),b=bodies.at(-1);
+          if(!links.some(l=>l.a===a&&l.b===b))links.push({a,b});
+          draw();
+        });
+        button('Fire',()=>{shot=20;result='In flight';draw()});
+        button('Copy Unity prompt',e=>copy(e.currentTarget,
+          getUnityContextHeader([CARDS.find(card=>card.demoId==='phys-play')])+
+          'Prototype this isolated 2D Unity C# experiment. Use 100 pixels per metre, a 60 Hz physics tick and '+
+          Object.keys(settings).map((name,i)=>name+' '+values[i]).join(', ')+
+          '. Gravity is downward in px/s². Fire a radius 3 px shot at 40 px/tick towards a 4 px wall at x=310. '+
+          'Use [x, y, mass] from top left for each radius 10 px ball '+JSON.stringify(bodies.map(b=>[Math.round(b.x),Math.round(b.y),b.m]))+
+          '. Connect these zero-based pairs with 52 px distance joints '+JSON.stringify(links.map(l=>[bodies.indexOf(l.a),bodies.indexOf(l.b)]))+
+          '. Provide pause, single tick and contact markers. Compare discrete and swept hits.'));
+        canvas.style.touchAction='none';
+        function move(e){
+          if(e.type==='pointermove'&&!drag)return;
+          const r=canvas.getBoundingClientRect();
+          const x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*160/r.height;
+          if(e.type==='pointerdown'){
+            drag=bodies.find(b=>Math.hypot(x-b.x,y-b.y)<18);
+            if(drag)canvas.setPointerCapture(e.pointerId);
+          }
+          if(drag){drag.x=Math.max(10,Math.min(300,x));drag.y=Math.max(10,Math.min(130,y));drag.vx=drag.vy=0;draw()}
+        }
+        canvas.onpointerdown=canvas.onpointermove=move;
+        canvas.onlostpointercapture=()=>{drag=null};
+      }
+      function advance(){
+        tick++;
+        const [a,b,d]=values;
+        if(key==='play'){
+          for(const ball of bodies)if(ball!==drag){
+            ball.vy+=a*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+          }
+          function constrain(p,q,length,joint){
+            const dx=q.x-p.x,dy=q.y-p.y,r=Math.hypot(dx,dy);
+            if(!joint&&r>=length)return;
+            const x=r?dx/r:1,y=r?dy/r:0;
+            const i=p===drag?0:1/p.m,j=q===drag?0:1/q.m;
+            const delta=(r-length)/(i+j);
+            p.x+=x*delta*i;p.y+=y*delta*i;q.x-=x*delta*j;q.y-=y*delta*j;
+            const v=(q.vx-p.vx)*x+(q.vy-p.vy)*y;
+            const impulse=(joint?v:Math.min(v,0)*(1+values[3]))/(i+j);
+            p.vx+=x*impulse*i;p.vy+=y*impulse*i;q.vx-=x*impulse*j;q.vy-=y*impulse*j;
+          }
+          for(const {a,b} of links)constrain(a,b,52,true);
+          bodies.forEach((p,i)=>{
+            for(const q of bodies.slice(i+1))constrain(p,q,20,false);
+          });
+          for(const p of bodies){
+            if(p.y>=130){p.y=130;p.vy=-Math.abs(p.vy)*values[3];p.vx*=1-d}
+            if(p.y<10){p.y=10;p.vy=Math.abs(p.vy)}
+            if(p.x<10||p.x>300){p.x=Math.max(10,Math.min(300,p.x));p.vx*=-values[3]}
+          }
+          if(shot!==null&&result==='In flight'){
+            shot+=40;
+            if(shot>=307){result=values[4]==='Sweep'?'Hit':'Miss';if(result==='Hit')shot=307}
+          }
+        }
+        if(key==='tower'){
+          for(const p of bodies){p.v+=220*dt;p.y+=p.v*dt}
+          // Resolve from the top down so each pass ends at the fixed floor.
+          for(let pass=0;pass<b;pass++)for(let i=bodies.length-1;i>=0;i--){
+            const p=bodies[i],lower=bodies[i-1],gap=p.y+22-(lower?lower.y:140);
+            if(gap<=0)continue;
+            const share=lower?p.m/(p.m+lower.m):0;
+            p.y-=gap*(1-share);
+            if(lower)lower.y+=gap*share;
+          }
+          // Propagate support upwards even when a low pass count leaves overlap.
+          bodies.forEach((p,i)=>{
+            const lower=bodies[i-1];
+            if(p.y+22>=(lower?.y??140))p.v=Math.min(p.v,lower?.v??0);
+          });
+        }
+        if(key==='car'){
+          const bump=tick>=30&&tick<48?25:0;
+          velocity+=((bump-height)*a-b*velocity)/d*dt;height+=velocity*dt;
+        }
+        if(key==='debug'||key==='soft'){
+          const force=key==='debug'?0:Math.max(0,height-116)*b*a;
+          velocity+=(360-force)*dt;
+          if(force)velocity*=0.84;
+          height+=velocity*dt;
+          if(key==='debug'&&height>=128){height=128;velocity=Math.abs(velocity)<14?0:-velocity*0.55}
+          if(key==='soft'&&height>135){height=135;velocity=0}
+        }
+        if(key!=='play'&&tick>300)reset();
+      }
+      function draw(){
+        const [a,b,d]=values,t=tick*dt;
+        box(0,0,384,160,'#15172e');
+        for(let x=12;x<384;x+=20)for(let y=10;y<140;y+=20)box(x,y,2,2,'#323553');
+        line(0,141,384,141);
+        let message='';
+        switch(key){
+          case 'stairs': {
+            const step=i=>i<=5?60+a*i:60+a*(10-i);
+            for(let i=0;i<=10;i++)box(16+32*i,step(i),31,141-step(i),blue);
+            const u=Math.min(a>12?5.96:10.5,t*2.5),i=Math.floor(u);
+            const gap=i>0&&i<=5&&b==='Off'?Math.max(0,a-80*(u-i)**2):0;
+            rider(16+32*u,step(i)-gap,Math.floor(t*8)%2);
+            message=u===5.96?'Riser exceeds step limit':'Foot gap '+gap.toFixed(1)+' px';
+            break;
+          }
+          case 'lift': {
+            const time=Math.min(t,3),air=Math.min(1.4,Math.max(0,time-1));
+            const x=54+a*(b==='Keep'?time:Math.min(time,1));
+            box(14+a*time,110,80,10,blue);dot(54+a,110,3);
+            const lands=b==='Keep'||a*1.4<=40;
+            rider(x,110-130*air*(1.4-air)+(lands?0:Math.min(30,Math.max(0,time-2.4)*180)),0);
+            message='Jump travel '+Math.round(air*(b==='Keep'?a:0))+' px'+(time>=2.4?(lands?' · landed':' · missed'):'');
+            break;
+          }
+          case 'bullet': {
+            const hitTick=Math.ceil((230-3-20)/a);
+            const hit=d==='Sweep'||20+hitTick*a<=230+b+3;
+            box(230,24,b,116,blue);
+            const samples=Math.min(tick,hit?hitTick:hitTick+1);
+            for(let i=0;i<samples;i++)dot(20+i*a,78,2,ice);
+            const x=tick>=hitTick&&hit?227:Math.min(374,20+tick*a);
+            dot(x,78,3,tick<hitTick?gold:hit?mint:red);
+            message=tick<hitTick?'In flight':hit?'Hit · contact at 227 px':'Miss · crossed between samples';
+            break;
+          }
+          case 'tower':
+            for(const p of bodies)block(176,p.y,22);
+            message='Stack height '+(140-bodies.at(-1).y).toFixed(1)+' px · target 110 px';
+            break;
+          case 'car': {
+            const bump=tick>=30&&tick<48?25:0,top=68-height;
+            box(192+(30-tick)*4,115,72,25,blue);
+            box(130,top-22,124,22,gold);
+            for(let j=0;j<8;j++)line(182+20*(j%2),top+(110-bump-top)*j/8,202-20*(j%2),top+(110-bump-top)*(j+1)/8,ice);
+            dot(192,120-bump,20,'#414669');dot(192,120-bump,8,ice);
+            message='Chassis displacement '+height.toFixed(1)+' px'+(bump-height>20?' · bottomed out':'');
+            break;
+          }
+          case 'grip': {
+            const angle=b*Math.PI/180,mu={Wood:.4,Ice:.05,Rubber:.85}[a];
+            const acc=180*(Math.sin(angle)-mu*Math.cos(angle));
+            const time=acc<0?Math.min(t,-90/acc):t;
+            const x=Math.min(230,90*time+acc*time*time/2);
+            c.save();c.translate(66,140-230*Math.sin(angle));c.rotate(angle);
+            line(0,0,230,0,blue,4);block(x-9,-20,18);c.restore();
+            message='Travel '+Math.round(x)+' px'+(x>=230?' · reached end':time<t?' · stopped':'');
+            break;
+          }
+          case 'boat': {
+            const rise=b-85;
+            const water=x=>85-rise+(d==='On'?10*Math.sin(x/50+3*t):0);
+            for(let x=0;x<384;x+=2)box(x,water(x),2,140-water(x),'#265079');
+            const left=water(132),right=water(252);
+            const y=Math.min(126,(left+right)/2+28*(a-.5)-20*Math.exp(-2*t)*Math.cos(t*5)+Math.max(0,a-1)*70*t);
+            c.save();c.translate(192,y);c.rotate(Math.atan2(right-left,120)*Math.min(1,(126-y)/12));
+            box(-66,-14,132,28,gold);block(-11,-36);c.restore();
+            message=a>1?(y>=126?'On bottom':'Sinking'):'Still-water draft '+Math.round(a*100)+'%';
+            break;
+          }
+          case 'pendulum': {
+            const omega=Math.sqrt(320/b),impact=Math.PI/(2*omega);
+            const after=Math.max(0,t-impact);
+            // Elastic impact with a 2-unit crate. A heavier bob follows through.
+            const angle=(t<impact?-Math.cos(omega*t):(a-2)/(a+2)*Math.sin(omega*after))*Math.exp(-d*t);
+            const initial=2*a/(a+2)*b*omega*Math.exp(-d*impact);
+            // 200 px/s² stops even the fastest crate within the visible floor.
+            const deceleration=200,sliding=Math.min(after,initial/deceleration);
+            const speed=t<impact?0:Math.max(0,initial-deceleration*after);
+            const travel=initial*sliding-deceleration*sliding*sliding/2;
+            const x=135+b*Math.sin(angle),y=128+b*(Math.cos(angle)-1);
+            line(135,128-b,x,y,ice);dot(x,y,12);
+            block(147+travel,116,24);
+            message='Crate travel '+travel.toFixed(1)+' px · speed '+speed.toFixed(1)+' px/s';
+            break;
+          }
+          case 'fit':
+            box(132,34,46,106,gold);box(178,94,74,46,gold);
+            c.strokeStyle=mint;c.lineWidth=3;c.beginPath();
+            if(a==='Box')c.rect(132,34,120,106);
+            else if(a==='Capsule')c.roundRect(132,34,120,106,53);
+            else{
+              c.moveTo(132,34);c.lineTo(178,34);
+              if(a==='Mesh')c.lineTo(178,94);
+              c.lineTo(252,94);c.lineTo(252,140);c.lineTo(132,140);c.closePath();
+            }
+            c.stroke();message=a+' · '+({'Box':'fills the recess',Capsule:'cuts off corners','Convex hull':'bridges the recess',Mesh:'follows the recess'})[a];
+            break;
+          case 'planet': {
+            const air=Math.min(t,160/a),r=b+5+80*air-a*air*air/2,angle=air*65/b;
+            dot(192,80,b,blue);
+            c.save();c.translate(192,80);c.rotate(angle);
+            dot(0,-r,5);line(0,-r+5,0,-r+22,red);line(-4,-r+18,0,-r+22,red);line(4,-r+18,0,-r+22,red);c.restore();
+            message='Airtime '+air.toFixed(2)+' s · angle '+Math.round(angle*180/Math.PI)+'°';
+            break;
+          }
+          case 'soft': {
+            const h=Math.min(48,2*(140-height)),w=48*(48/h)**(a/4);
+            c.beginPath();c.roundRect(192-w/2,height-h/2,w,h,8);c.fillStyle=mint;c.fill();
+            message='Height '+h.toFixed(1)+' px · width '+w.toFixed(1)+' px';
+            break;
+          }
+          case 'debug':
+            dot(192,height,12);
+            if(a==='On'&&height===128)dot(192,140,4,red);
+            if(b==='On'&&height===128){line(192,140,192,85);line(187,91,192,85);line(197,91,192,85)}
+            if(d==='On'){line(216,height-18,216,height+8,red);line(211,height+2,216,height+8,red);line(221,height+2,216,height+8,red)}
+            message=height===128?'Contact · normal up':'Falling or rebounding · gravity down';
+            break;
+          case 'play':
+            box(310,20,4,120,blue);
+            for(const l of links)line(l.a.x,l.a.y,l.b.x,l.b.y,ice);
+            for(const p of bodies){
+              dot(p.x,p.y,10,p===drag?red:gold);
+              c.fillStyle='#15172e';c.font='bold 12px monospace';c.fillText(p.m,p.x-4,p.y+4);
+              if(values[5]==='On'){line(p.x,p.y,p.x+p.vx/5,p.y+p.vy/5);if(p.y>=129)dot(p.x,140,3,red)}
+            }
+            line(20,50,310,50,'#ff817644',1);
+            box(3,45,15,10,red);
+            if(shot!==null)dot(shot,50,3,red);
+            message=bodies.length+' balls · '+links.length+(links.length===1?' link · ':' links · ')+result;
+            break;
+        }
+        out.textContent='Tick '+tick+' · '+message;
+      }
+      reset();
+      let last=performance.now(),frame;
+      function loop(now){
+        if(!paused){
+          accumulator+=Math.min(.05,(now-last)/1000);
+          while(accumulator>=dt){accumulator-=dt;advance()}
+          draw();
+        }
+        last=now;
+        frame=requestAnimationFrame(loop);
+      }
+      if(key==='fit'){pause.remove();singleStep.remove()}
+      else frame=requestAnimationFrame(loop);
+      stopPhysics=()=>{cancelAnimationFrame(frame);stopPhysics=null};
+    }
+
+
     function showDemo(key) {
       const lab=labs[key];
-      if(lab) {
+      if(key.startsWith('phys-')) {
+        $('title').textContent=CARDS.find(c=>c.demoId===key).title;
+        mountPhysics(key.slice(5),$('stage'));
+      } else if(lab) {
         $('title').textContent=CARDS.find(c=>c.demoId===key).title;
         $('tip').textContent='Illustrative browser simulation, not measured Unity performance. '+lab.tip;
         mountLab(lab,$('stage'));
@@ -4884,6 +5708,7 @@ article { scroll-margin-top:12px }
     }
 
     $('demo').onclose=()=>{
+      stopPhysics?.();
       DemoManager.destroyAll();
       $('stage').replaceChildren();
       $('stage').onclick=null;

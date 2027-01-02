@@ -69,7 +69,7 @@ assert.match(review,/Review only.*Do not modify code.*existing, not applicable o
 assert.ok(!review.includes(depth.prompt) && review.includes(depth.test));
 assert.doesNotMatch(review,/Mirror|Input System/);
 guide.state.bundle.clear();
-assert.equal(guide.buildBundleText(true).match(/^### /gm).length,163);
+assert.equal(guide.buildBundleText(true).match(/^### /gm).length,202);
 for (const id of ['reflections','anti-aliasing']) guide.state.bundle.add(id);
 for (const assess of [true,false]) {
   assert.doesNotMatch(guide.buildBundleText(assess), /skyline|diagonal rail|stale history/i);
@@ -294,6 +294,65 @@ const result = execFileSync(chrome, [
   'data:text/html;charset=utf-8;base64,' + Buffer.from(demoTest).toString('base64')
 ], {encoding:'utf8', timeout:30000});
 assert.equal(result.match(/<main>([\s\S]*?)<\/main>/)?.[1].slice(0,120), 'Comparisons passed');
+// Run the actual experiment controls in Chrome without relying on animation timing.
+const experiments = guide.CARDS.filter(card => card.demoId?.startsWith('phys-'));
+assert.equal(experiments.length, 13);
+assert.equal(guide.CARDS.filter(c => c.keywords?.includes('Jolt physics')).length, 47);
+const physicsTest = `<main></main><script>
+  const stage = document.querySelector('main');
+  window.onerror = message => { stage.textContent = message; };
+  const $ = () => document.createElement('p');
+  const DemoManager = {hero() {}};
+  let prompt;
+  const copy = (_, value) => { prompt = value; };
+  ${script.slice(script.indexOf('const physicsLabs='), script.indexOf('function showDemo('))}
+  const click = text => [...stage.querySelectorAll('button')].find(b => b.textContent === text).click();
+  const setting = (i,value) => {
+    const select = stage.querySelectorAll('select')[i];
+    select.value = value;
+    if (!select.value) throw Error('Missing option ' + value);
+    select.onchange();
+  };
+  function step(count, expected) {
+    for(let i=0;i<count;i++) click('Step');
+    const text = stage.querySelector('output').textContent;
+    if (!text.includes(expected) || /NaN|Infinity/.test(text)) throw Error(expected + ' got ' + text);
+  }
+  for(const id of ${JSON.stringify(experiments.map(c=>c.demoId.slice(5)))}) {
+    mountPhysics(id,stage);
+    if(id === 'fit') {
+      setting(0,'Mesh');
+      step(0,'follows the recess');
+    } else step(120,'Tick 120 ');
+    click('Reset');
+    step(0,'Tick 0 ');
+    if(id === 'bullet') {
+      setting(0,40);
+      step(24,'Miss');
+      setting(2,'Sweep');
+      step(24,'Hit');
+    }
+    if(id === 'stairs') {
+      step(24,'Foot gap 6.0');
+      setting(1,'On');
+      step(24,'Foot gap 0.0');
+    }
+    if(id === 'play') {
+      click('Spawn');click('Link');click('Fire');step(8,'3 balls · 1 link · Miss');
+      setting(4,'Sweep');click('Fire');step(8,'Hit');
+      click('Copy Unity prompt');
+      if(!prompt.includes('Sweep') || !prompt.includes('[[1,2]]')) throw Error(prompt);
+      click('Reset');step(0,'2 balls · 0 links · Ready');
+    }
+    stopPhysics();
+  }
+  stage.textContent='Physics passed';
+</script>`;
+const physicsResult = execFileSync(chrome, [
+  '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
+  'data:text/html;charset=utf-8;base64,' + Buffer.from(physicsTest).toString('base64')
+], {encoding:'utf8', timeout:30000});
+assert.equal(physicsResult.match(/<main>([\s\S]*?)<\/main>/)?.[1].slice(0,160),'Physics passed');
 
 function search(query, filters = '') {
   const output = execFileSync(chrome, [
@@ -330,7 +389,7 @@ const library = dom.split('<section id="cards"')[1].split('</section>')[0];
 assert.doesNotMatch(dom.split('<section id="picker"')[1].split('</section>')[0], /checkbox/);
 assert.equal(library.match(/class="universal">Universal/g)?.length, picker.universal.size);
 const cards = library.match(/<article\b[\s\S]*?<\/article>/g) || [];
-assert.equal(cards.length, 163, 'The complete guide must render offline');
+assert.equal(cards.length, 202, 'The complete guide must render offline');
 const ids = [...dom.split('<script>')[0].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Card IDs must not shadow controls');
 const situations = new Set();
@@ -347,10 +406,10 @@ for (const card of cards) {
 assert.equal(situations.size, cards.length, 'Each concept needs a distinct use case');
 assert.equal(playtests.size, cards.length, 'Each concept needs its own playtest');
 const demoCount = cards.filter(card => card.includes('class="watch"')).length;
-assert.equal(demoCount, 30);
+assert.equal(demoCount, 43);
 assert.ok(dom.includes(`Explore ${cards.length} concepts and ${demoCount} demos.`));
 assert.ok(dom.includes('your selected genres or the whole guide'));
 for (const card of cards) {
   assert.match(card, /<button data-bundle="[^"]+"[^>]*>[^<]+<\/button>\s*<details>/);
 }
-console.log('Verified 163 illustrated prompts, 163 playtests and 30 demo controls in Chrome.');
+console.log('Verified 202 illustrated prompts, 202 playtests and 43 demo controls in Chrome.');

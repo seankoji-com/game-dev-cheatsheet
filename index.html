@@ -5153,16 +5153,16 @@ article { scroll-margin-top:12px }
         case 'natural-eye-blinks':
           for(let i=0;i<3;i++){
             const x=36+i*62;
-            c.beginPath();
-            c.moveTo(x-24,61);
-            c.quadraticCurveTo(x,29+24*i,x+24,61);
-            c.quadraticCurveTo(x,77,x-24,61);
+            const lid=new Path2D();
+            lid.moveTo(x-24,61);
+            lid.quadraticCurveTo(x,29+24*i,x+24,61);
+            lid.quadraticCurveTo(x,77,x-24,61);
             c.save();
-            c.clip();
+            c.clip(lid);
             box(x-24,44,48,26,ice);
             dot(x,57,12,mint);dot(x,57,7,ink);dot(x-3,54,2,ice);
             c.restore();
-            c.strokeStyle=gold;c.lineWidth=3;c.stroke();
+            c.strokeStyle=gold;c.lineWidth=3;c.stroke(lid);
           }
           tag('Open, halfway, shut');break;
         case 'foot-sliding':

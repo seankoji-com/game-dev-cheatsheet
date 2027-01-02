@@ -189,6 +189,22 @@ const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   : 'google-chrome');
 
+// Drawing the pupil must not replace the eyelid outline, even when fully shut.
+const blinkTest = `<canvas width="392" height="220"></canvas><script>
+  ${paint.toString()}
+  const canvas = document.querySelector('canvas');
+  paintScene(canvas, 'natural-eye-blinks', .56);
+  const ctx = canvas.getContext('2d');
+  const lids = [45, 57, 69].map((y, i) =>
+    ctx.getImageData(2*(36+62*i), 2*y, 1, 1).data.join(','));
+  document.body.textContent = lids.join('|');
+</script>`;
+const blinkDom = execFileSync(chrome, [
+  '--headless', '--disable-gpu', '--no-first-run', '--dump-dom',
+  'data:text/html;charset=utf-8;base64,' + Buffer.from(blinkTest).toString('base64')
+], {encoding:'utf8', timeout:30000});
+assert.equal(blinkDom.match(/<body>(.*?)<\/body>/s)?.[1], Array(3).fill('255,206,116,255').join('|'));
+
 // Exercise the same simulation math and motion preference branch as the page.
 const labs = new Script(script.slice(script.indexOf('const labs='), script.indexOf('function mountLab('))
   + '\nlabs').runInNewContext();

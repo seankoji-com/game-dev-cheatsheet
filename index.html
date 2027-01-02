@@ -1006,14 +1006,14 @@ article { scroll-margin-top:12px }
       {
         id: 'foot-sliding',
         category: 'World, Audio & UX',
-        keywords: "Root motion vs code-driven speed, foot sliding, Animator, NavMeshAgent",
+        keywords: "Root motion vs code-driven speed, foot sliding, Animator, NavMeshAgent, run cycle, foot IK, keyframes, arm swing, loop seam",
         title: "Feet that grip the ground",
         when: "a running character skates across the floor.",
         timing: "polish",
         blurb: "Match stride speed to distance travelled.",
-        idea: "Watch a boot against a floor tile. If the body slows on a slope while the legs keep sprinting, the boot slides backwards.",
-        test: "Walk, sprint and stop against a wall. Does the planted foot stay on the same tile?",
-        prompt: "Choose one owner for Unity movement. For code-driven motion, scale locomotion playback by actual planar Rigidbody or NavMeshAgent speed relative to clip speed, with an idle threshold. For root motion, apply Animator deltas once and synchronise navigation without double movement."
+        idea: "Watch a boot against a floor tile. If the body slows on a slope while the legs keep sprinting, the boot slides backwards. Mark landing, toe-off and flight. Only the part of the boot touching the ground should stay fixed.",
+        test: "Walk, sprint and stop against a wall. Does the planted foot stay on the same tile? Scrub across the loop seam. Does a knee snap or an arm hitch?",
+        prompt: "Before keyframing a run, describe how the pelvis turns and the opposite arm swings forward. Mark each foot’s landing and toe-off and the frames when both feet are airborne. Set pose targets for this rig. Try 90° of knee flexion during recovery and loosely curled fingers. Turn the chest against the pelvis and keep the gaze steady. At 30 fps, try letting the elbow trail the shoulder by two frames and the wrist trail the elbow by two more. Adjust to the stride. Blend foot IK in at contact, let the heel rise as the foot rolls onto the toes and release by toe-off. Leave both feet free in flight.\n\nChoose one owner for Unity movement. For code-driven motion, scale locomotion playback by actual planar Rigidbody or NavMeshAgent speed relative to clip speed, with an idle threshold. For root motion, apply Animator deltas once and synchronise navigation without double movement.\n\nPlay the loop twice over a floor grid. Check for drift during contact, sudden joint jumps and changes in pose or speed at the seam. Correct the affected keys or timing and replay the same test."
       },
       {
         id: 'sightlines-tutorials',

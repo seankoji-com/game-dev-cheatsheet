@@ -11,7 +11,12 @@ try {
   });
   await page.goto(process.argv[2]||new URL('../index.html',import.meta.url).href);
   const count=()=>page.locator('#rack .tune').count();
-  assert.equal(await page.locator('.pick').count(),202);
+  const catalogueSize=await page.locator('#cards article').count();
+  assert.ok(catalogueSize>0);
+  assert.equal(await page.locator('.pick').count(),catalogueSize);
+  await page.fill('#findPrompt','missing phrase 987654');
+  assert.ok(await page.locator('#groups > p').evaluate(p=>parseFloat(getComputedStyle(p).paddingLeft)>0));
+  await page.fill('#findPrompt','');
   assert.equal(await page.isDisabled('#exportBundle'),true);
   await page.click('#liveOnly');
   assert.equal(await page.locator('.pick').count(),9);
@@ -44,7 +49,7 @@ try {
   await page.evaluate(()=>localStorage.setItem('unity-cheatsheet.genres.v1','genre=Platformer'));
   await page.click('#guideLink');
   await page.waitForSelector('#cards');
-  assert.ok(await page.locator('#cards article').count()<202);
+  assert.ok(await page.locator('#cards article').count()<catalogueSize);
   await page.click('#backToGame');
   await page.waitForSelector('#level');
   await page.evaluate(()=>location.hash='coyote-buffer');

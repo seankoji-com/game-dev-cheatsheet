@@ -220,7 +220,8 @@ body.playing {max-width:none;padding:0;overflow:hidden}
 .pick button:last-child {font-size:19px;padding:4px;width:40px}
 .pick span {display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
 .pick em {color:var(--mint);font-style:normal}
-#groups>p,#mechanic p {padding:14px 0}
+#groups>p {padding:14px 20px}
+#mechanic p {padding:14px 0}
 #mechanic input {width:100%;accent-color:var(--mint)}
 @media(max-width:1050px){
  .controls span,#playground small {display:none}
@@ -6349,7 +6350,11 @@ body.playing {max-width:none;padding:0;overflow:hidden}
       }
       $('groups').append(group);
     }
-    if(!buttons.size) $('groups').textContent='No matches. Try another search or turn off Live.';
+    if(!buttons.size){
+      const empty=document.createElement('p');
+      empty.textContent=live?'No matches. Try another search or turn off Live.':'No matches. Try another search.';
+      $('groups').append(empty);
+    }
     $('library').scrollTop=0;
     sync();
   }

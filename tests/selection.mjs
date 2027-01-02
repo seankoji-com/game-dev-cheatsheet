@@ -339,6 +339,70 @@ async function focusAndGenres(width){
   console.log(width,'default off, settings, state labels, focus and input passed');
 }
 
+async function categories(width){
+  const {page,row,hit,shot,ticks,check}=await visit(width,false,true);
+  const header=name=>'.groupTitle[title="'+name+'"]';
+  const toggle=name=>hit(header(name)+' + .groupToggle');
+  const expect=async(name,count,action)=>{
+    assert.equal(await page.textContent(header(name)+' span'),count,name);
+    assert.equal(await page.textContent(header(name)+' + .groupToggle'),action,name);
+    assert.ok(await page.isVisible('#level:focus'));
+  };
+  await expect('Movement','0/10 active','All on');
+  assert.equal(await page.textContent(header('Separate labs')+' span'),'33 labs');
+  assert.equal(await page.locator(header('Separate labs')+' + button').count(),0);
+  await row('outline');
+  await row('corner-correction');
+  await expect('Movement','1/10 active','All on');
+  await page.keyboard.down('ArrowRight');
+  const run=await ticks(80);
+  assert.ok(run.loot&&run.same);
+  await toggle('Movement');
+  await expect('Movement','10/10 active','All off');
+  assert.equal(await page.textContent('#bundleCount'),'11');
+  await hit('[data-effect=corner-correction]');
+  await expect('Movement','9/10 active','All on');
+  await toggle('Movement');
+  await toggle('Movement');
+  await check(['outline']);
+  assert.deepEqual(await ticks(0),run);
+  await page.keyboard.up('ArrowRight');
+  await toggle('Traversal');
+  await expect('Traversal','6/7 active','All off');
+  assert.equal(await page.textContent('[data-effect=shortcut]'),'Locked');
+  await toggle('Traversal');
+  await toggle('Feedback');
+  await expect('Feedback','10/14 active','All off');
+  await toggle('Feedback');
+  await toggle('Audio');
+  await expect('Audio','0/8 active','All off');
+  assert.equal(await page.locator('[data-effect]:text-is("Muted")').count(),8);
+  await toggle('Audio');
+  await check(['outline']);
+  await page.goto(url.href+'#genre=All&search=corner-correction');
+  const movement='Movement & Physics';
+  await expect(movement,'0/1 active','All on');
+  await toggle(movement);
+  await expect(movement,'1/1 active','All off');
+  if(width===390)await page.setViewportSize({width:320,height:640});
+  await page.goto(url.href+'#genre=All');
+  await expect(movement,'1/42 active','All on');
+  await toggle(movement);
+  await expect(movement,'42/42 active','All off');
+  assert.equal(await page.textContent('#bundleCount'),'43');
+  await hit(header('Visuals & Camera'));
+  await page.waitForFunction(()=>{
+    const first=document.querySelector('#groups section:nth-child(2) .pick');
+    return Math.abs(first.getBoundingClientRect().top-document.querySelector('#stack').getBoundingClientRect().bottom)<2;
+  });
+  await expect('Visuals & Camera','1/34 active','All on');
+  await shot('categories');
+  await toggle(movement);
+  await check(['outline']);
+  await page.close();
+  console.log(width,'category counts, bulk actions, suppression, filters and run continuity passed');
+}
+
 async function catalogue(width){
   const {page,row,check}=await visit(width,false);
   const ids=await page.locator('.courseRow .pick').evaluateAll(bs=>bs.map(b=>b.dataset.skill));
@@ -373,6 +437,7 @@ async function catalogue(width){
 }
 try{
   for(const width of [1920,390]){
+    await categories(width);
     await focusAndGenres(width);
     for(const preset of [false,true])await selection(width,preset);
     await traversal(width);

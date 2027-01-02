@@ -243,18 +243,18 @@ try {
     await page.waitForSelector('#library',{state:'visible'});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
     await page.evaluate(()=>document.querySelector('#library').scrollTop=1e6);
-    await page.waitForFunction(()=>document.querySelectorAll('#stack button').length===document.querySelectorAll('#groups .groupTitle').length);
-    const size=await page.locator('#stack button').count();
+    await page.waitForFunction(()=>document.querySelectorAll('#stack .groupTitle').length===document.querySelectorAll('#groups > section').length);
+    const size=await page.locator('#stack .groupTitle').count();
     assert.ok(size>8);
     for(const i of [size-1,3,0]){
-      await page.locator('#stack button').nth(i).press('Enter');
+      await page.locator('#stack .groupTitle').nth(i).press('Enter');
       await page.waitForFunction(i=>{
         const first=document.querySelectorAll('#groups section')[i].querySelector('.pick');
         const top=first.getBoundingClientRect().top;
         return Math.abs(top-document.querySelector('#stack').getBoundingClientRect().bottom)<2;
       },i);
     }
-    assert.equal(await page.locator('#stack button').count(),1);
+    assert.equal(await page.locator('#stack .groupTitle').count(),1);
   }
   await openBundle();await page.click('#clear');
   // Exercise every details view, row, course activation, separate lab and removal.

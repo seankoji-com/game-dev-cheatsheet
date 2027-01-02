@@ -12,6 +12,8 @@ function audit(){
     for(const id of ids.split(' ')){
       const run=off=>{
         active=new Set(courseIds);if(off)active.delete(id);
+        // Reduced motion intentionally suppresses animated pose and camera cues.
+        if(probe===art||id==='idle')active.delete('accessibility-toggles');
         world=expedition();world.seed=119;player=spawn();configure();
         const result=probe(world,player,enabled,id);
         return JSON.stringify(result);
@@ -26,7 +28,7 @@ function audit(){
     }
   };
   course=true;game.classList.add('course');canvas.width=540;canvas.height=350;
-  $('courseTrace').checked=true;
+
   const tick=(s,on,key={dir:1},ticks=1)=>{
     for(let i=0;i<ticks;i++)advance(s,key,on);
     return s;
@@ -51,7 +53,7 @@ function audit(){
   check('feedback',(w,s,on)=>tick({...s,ground:-1,y:70},on,{dir:0,press:true}).cue);
   check('controls remap captions',(w,s,on,id)=>advice({...s,x:id==='captions'?6050:64},on));
   check('readable',()=>{paintCourse();return $('courseNote').classList.contains('large')});
-  check('accessibility-toggles',()=>{refreshCourse();return $('courseCalm').disabled});
+  check('accessibility-toggles',()=>skillState('trauma-shake'));
   check('safe-touch',()=>getComputedStyle(game.querySelector('.controls')).paddingLeft);
   function art(w,s,on,id){
     const position={trail:6140,'sightlines-tutorials':2800,shapes:2800};
@@ -185,7 +187,7 @@ function audit(){
     w.capture=true;w.prevFrame=30;metrics(w,on,57,performance.now(),.5);
     return Object.keys(w.stats);
   });
-  check('lifecycle-audit',(w,s,on)=>{activate(undefined,false,true);return w.stats['Course mounts']});
+  check('lifecycle-audit',(w,s,on)=>{activate();return w.stats['Course mounts']});
   check('gc-allocations object-pooling',(w,s,on)=>{
     burst(w,on,2,2,5);for(let i=0;i<29;i++)updateWorld(w,s,on,{dir:0});
     burst(w,on,2,2,5);return [w.made,w.stats['New burst objects']];
@@ -260,7 +262,7 @@ async function mixed(browser,width){
   const effect=id=>click('[data-effect="'+id+'"]');
   const shown=selector=>page.textContent(selector);
   const key=code=>page.keyboard.press(code);
-  const activeCount=()=>page.locator('[data-effect][aria-pressed=true]').count();
+  const selectedCount=()=>page.locator('[data-effect]:not([aria-pressed=false])').count();
   async function checkLabels(){
     if(width!==390)return;
     for(const phone of [320,360,390]){
@@ -279,38 +281,32 @@ async function mixed(browser,width){
     }
   }
   await checkLabels();
-  const sizes=await page.evaluate(()=>{
-    const sizes={},expected=new Set(Array.from(document.querySelectorAll('[data-effect][aria-pressed=true]'),b=>b.dataset.effect));
-    for(const name of genres){
-      document.querySelector('#mix').value=name;
-      document.querySelector('#addMix').click();
-      for(const id of genrePicks[name].join(' ').split(' ')){
-        if(document.querySelector('[data-effect="'+id+'"]'))expected.add(id);
-      }
-      const actual=document.querySelectorAll('[data-effect][aria-pressed=true]');
-      if(actual.length!==expected.size||[...actual].some(b=>!expected.has(b.dataset.effect)))throw Error(name);
-      sizes[name]=expected.size;
-    }
-    return sizes;
+  assert.equal(await selectedCount(),0);
+  // Every effect must be reachable through its public button, with no preset.
+  await page.evaluate(()=>{
+    for(const b of document.querySelectorAll('[data-effect]'))b.click();
   });
-  assert.equal(Object.keys(sizes).length,16);
-  assert.ok(sizes.Fighting>200);
-  await click('#fullStack');await run(1);
-  assert.equal(await activeCount(),213);
+  await run(1);
+  assert.equal(await selectedCount(),213);
+  assert.equal(await page.locator('[data-effect]:text-is("Muted")').count(),8);
+  assert.equal(await page.locator('[data-effect]:text-is("Reduced")').count(),8);
+  assert.equal(await shown('[data-effect=shortcut]'),'Locked');
+  assert.equal(await page.locator('[data-effect][aria-pressed=true]').count(),196);
   await checkLabels();
   await page.keyboard.down('ArrowRight');await run(82);await page.keyboard.up('ArrowRight');
   await run(20);
   assert.match(await shown('#courseNote'),/1\/30 coins/);
   const canvas=await page.locator('#level').elementHandle();
   await effect('hit-confirmation');await effect('hit-confirmation');
-  await effect('posture');await click('[data-skill=posture]');await click('#trySkill');
+  await effect('posture');await click('[data-skill=posture]');
+  assert.equal(await page.locator('dialog[open]').count(),0);
   await page.evaluate(()=>{
     const dataTransfer=new DataTransfer();
     dataTransfer.setData('application/x-unity-concept','weak-point');
     document.querySelector('#game').dispatchEvent(new DragEvent('drop',{dataTransfer}));
   });
-  assert.equal(await activeCount(),213);
-  assert.equal(await shown('#bundleCount'),'0');
+  assert.equal(await selectedCount(),213);
+  assert.equal(await shown('#bundleCount'),'2');
   assert.ok(await canvas.evaluate(c=>c===document.querySelector('#game.course #level')));
   await key('f');await run(28);await key('e');await run(4);
   await click('#fieldButton');
@@ -333,9 +329,13 @@ async function mixed(browser,width){
   assert.match(await pack(),/Local peer/);
   assert.match(await pack(),/New burst objects/);
   await click('#field form button');await run(64);
-  await click('#replayRun');await run(160);
+  await click('[data-effect=accel-friction] + .details');
+  await click('[data-omit=accel-friction]');await run(160);
+  assert.equal(await shown('[data-effect=accel-friction]'),'Excluded');
+  assert.equal(await shown('[data-effect=corner-correction]'),'Replay');
   assert.match(await shown('#courseNote'),/Gold ghost/);
-  await click('#replayRun');await run(1);
+  await page.locator('#compareGame').press('Enter');await run(1);
+  assert.equal(await shown('[data-effect=accel-friction]'),'On');
   assert.match(await shown('#courseNote'),/1\/30 coins/);
   await click('#fieldButton');await click('[data-tab=Scout]');
   assert.match(await pack(),/Cache unlocked/);
@@ -343,7 +343,7 @@ async function mixed(browser,width){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(process.env.COURSE_SHOTS)await page.screenshot({path:process.env.COURSE_SHOTS+'/mixed'+width+'.png'});
   assert.deepEqual(errors,[]);
-  console.log(width,'cumulative genre sizes',sizes);
+  console.log(width,'combined course switches, combat, crafting, replay and saved field state');
   await page.close();
 }
 

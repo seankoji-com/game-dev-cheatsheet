@@ -106,41 +106,56 @@ assert.match(outcome('missing-media',2,2,false),/Stale face · blocked/);
 for(const [n,word] of [[1,'klucz'],[2,'klucze'],[5,'kluczy'],[12,'kluczy'],[22,'klucze']])
   assert.equal(outcome('plural-lines',n,1),'Polish · '+n+' '+word);
 
-// Drive the real fixed-step platformer through a fall, a late jump, movement
-// and a landing. Each selected effect has a distinct physical or drawing cue.
+// Exercise each live slider in the same course that the row activates. Check
+// both disabling the effect and tuning it between the two supported limits.
 const runner=new Script(
-  html.slice(html.indexOf('const platforms=[['),html.indexOf("  $('restart').onclick"))+
-  html.slice(html.indexOf('  function step(dt){',html.indexOf('const platforms=[[')),html.indexOf('  new ResizeObserver(()=>{\n    canvas.width'))+
+  html.slice(html.indexOf('  const extraGroups='),html.indexOf('  let course=false'))+
+  html.slice(html.indexOf('  const mint=',html.indexOf('  const reduced=matchMedia')),html.indexOf('  function advice('))+
+  html.slice(html.indexOf('  function rect(color,x,y,w,h)'),html.indexOf('  new ResizeObserver(()=>{\n    canvas.width'))+
   `
+  const world=expedition(),replay=null,compare=false,still=false,scale=1,h=315,left=0;
   (id,original)=>{
-    state.bundle=new Set([id]);
-    compare=original;reset();
-    keys.clear(); keys.add('ArrowRight');
-    step(1/120);
-    const speed=vx,pan=camera;
-    x=193;ground=false;queued=.001;
-    step(1/120);
-    const lateJump=vy<0;
-    x=85;y=170;vy=100;queued=0;
-    step(1/120);
-    const fall=vy;
-    y=204;vy=240;
-    step(1/120);paint();
-    return {speed,pan,lateJump,fall,freeze};
-  }`).runInNewContext({state:{},mounted:false,controls,ctx:canvas,canvas:canvas.canvas,devicePixelRatio:1,
-    game:{classList:{contains:()=>true}},$:()=>({})});
+    tuning=readTuning();
+    const on=name=>name===id&&!original;
+    const s=spawn();
+    advance(s,{dir:1},on);
+    const speed=s.vx,pan=s.look;
+    Object.assign(s,{ground:-1,edge:0});
+    advance(s,{dir:0,press:true},on);
+    const lateJump=s.vy<0;
+    Object.assign(s,{y:170,vy:100,vx:150,ground:-1});
+    advance(s,{dir:-1},on);
+    const fall=s.vy,air=s.vx;
+    Object.assign(s,{x:380,y:185,vy:-210,vx:0});
+    advance(s,{dir:0},on);
+    const corner=s.vy;
+    Object.assign(s,{x:210,y:209,vy:400});
+    advance(s,{dir:0},on);
+    `+html.slice(html.indexOf('    const shake=still||'),html.indexOf('    const live=!replay'))+
+    html.slice(html.indexOf('    ctx.save();ctx.setTransform(scale,0,0,scale,(-left+shake)'),html.indexOf('    scenery(left,w,still?'))+`
+    scenery(left,415,s.t,on,false);
+    drawRunner(s,on,false,false);
+    return {speed,pan,lateJump,fall,freeze:s.freeze,air,corner};
+  }`).runInNewContext({controls,platform,ctx:canvas});
 const expectations={
   'coyote-buffer':'lateJump','dynamic-camera':'pan','accel-friction':'speed',
   'asymmetric-gravity':'fall','hitstop-flash':'freeze',
+  'corner-correction':'corner','momentum-airstrafe':'air',
   'squash-stretch':'scale','trauma-shake':'setTransform',outline:'fillRect',atmosphere:'addColorStop'
 };
 gradient.addColorStop=(...args)=>strokes.push(['addColorStop',...args]);
-for(const id of platform){
+for(const [id,field] of Object.entries(expectations)){
   function cue(original){
     strokes=[];
-    const state=runner(id,original),field=expectations[id];
+    const state=runner(id,original);
     return state[field]??strokes.filter(([op])=>op===field);
   }
   assert.notDeepEqual(cue(false),cue(true),id);
+  const slider=controls[id][0],saved=slider[1];
+  slider[1]=slider[2];
+  const min=cue(false);
+  slider[1]=slider[3];
+  assert.notDeepEqual(min,cue(false),id+' tuning');
+  slider[1]=saved;
 }
-console.log(scenes.size+' scenarios with independent graphical changes for tuning and comparison, '+platform.size+' platformer effects, '+embedded.length+' embedded experiments.');
+console.log(scenes.size+' scenario renderers, '+Object.keys(expectations).length+' live course settings, '+embedded.length+' embedded experiments.');

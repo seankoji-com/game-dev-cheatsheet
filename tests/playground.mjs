@@ -48,10 +48,9 @@ try {
   await page.keyboard.press('ArrowUp');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'inspectBundle');
   await page.keyboard.press('Enter');
-  assert.match(await page.textContent('#preview'),/Try in game/);
+  assert.match(await page.textContent('#preview'),/Tap a row/);
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'adeChoice');
-  assert.equal(await page.locator('#adeChoice').evaluate(el=>getComputedStyle(el).outlineColor),'rgb(103, 239, 195)');
+  await page.waitForSelector('#level:focus');
   await page.emulateMedia({colorScheme:'light'});
   await checkTheme('light');
   await page.waitForFunction(()=>parseInt(document.querySelector('#fps').textContent)>0);
@@ -59,9 +58,9 @@ try {
   for(let i=0;i<2;i++) await first.dragTo(page.locator('#level'));
   assert.equal(await count(),1);
   await page.locator('.pick').nth(1).press('Enter');
-  await page.click('#trySkill');
   assert.equal(await page.locator('.pick[aria-pressed=true]').count(),2);
-  await first.click();
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await page.locator('[data-chip=coyote-buffer] button').first().click();
   await page.locator('#mechanic input').first().press('ArrowRight');
   assert.equal(await page.locator('#mechanic label').first().textContent(),'Coyote time 130ms');
   await page.getByRole('button',{name:'Done',exact:true}).click();
@@ -80,7 +79,7 @@ try {
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(395);
   await page.keyboard.down('Space');
-  await page.waitForSelector('#gameStatus:text("Flag reached!")');
+  await page.waitForSelector('#courseNote:text("Original")');
   await page.mouse.up();
   await page.keyboard.up('Space');
   await page.keyboard.up('ArrowRight');
@@ -97,37 +96,45 @@ try {
   await page.click('#exportBundle');
   assert.doesNotMatch(await page.evaluate(()=>window.copied),/Coyote time 130ms/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  const pick=async id=>{
-    await page.locator('[data-skill="'+id+'"]').evaluate(el=>el.click());
-    await page.click('#trySkill');
-    assert.equal(await page.getAttribute('#game','data-current'),id);
+  const pick=async (id,pressed='true')=>{
+    const row=page.locator('[data-skill="'+id+'"]');
+    await row.evaluate(el=>el.click());
+    assert.equal(await row.getAttribute('aria-pressed'),pressed);
+    assert.equal(await page.locator('#game.course').count(),1);
+    assert.equal(await page.locator('dialog[open]').count(),0);
   };
-  await pick('shortcut');
-  await page.click('#level');
-  await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Gate open'));
-  await page.locator('#compareGame').press('Space');
+  await pick('ability-gate');
+  await pick('shortcut','mixed');
+  assert.match(await page.textContent('[data-chip=shortcut] span'),/^Locked/);
   await pick('physics-playground');
-  await page.locator('#stage select').first().selectOption('320');
+  const active=page.locator('#rack .current');
+  assert.equal(await active.count(),2);
+  assert.ok(await active.last().evaluate(el=>{
+    const {left,right}=el.getBoundingClientRect(),rack=el.parentNode.getBoundingClientRect();
+    return left>=rack.left-1&&right<=rack.right+1;
+  }),'New prompt stays visible in the rack');
+  await page.reload();
+  await page.locator('[data-chip=physics-playground] button').first().click();
+  assert.equal(await page.locator('#mechanic canvas,#soloLab').count(),0);
+  assert.equal(await active.count(),0);
+  await page.keyboard.press('Escape');
+  // A separate lab retains its own settings without replacing the saved run.
+  await page.locator('[data-skill=local-gravity]').evaluate(el=>el.click());
+  await page.click('#trySkill');
+  const select=page.locator('#stage select').first();
+  await select.selectOption({index:1});
+  const savedValue=await select.inputValue();
   await page.click('#pinFrame');
   await page.focus('#compareGame');
   await page.keyboard.down('Space');
   assert.equal(await page.locator('.pinned').count(),1);
   await page.keyboard.up('Space');
   assert.equal(await page.locator('.pinned').count(),0);
-  await page.click('#exportBundle');
-  assert.match(await page.evaluate(()=>window.copied),/Gravity 320/);
-  await pick('asymmetric-gravity');
-  const active=page.locator('#rack .current');
-  assert.ok(await active.evaluate(el=>{
-    const {left,right}=el.getBoundingClientRect(),rack=el.parentNode.getBoundingClientRect();
-    return left>=rack.left-1&&right<=rack.right+1;
-  }),'Reselected prompt stays visible in the rack');
-  assert.notEqual(await active.locator('span').evaluate(el=>getComputedStyle(el).color),
-    await page.locator('#rack .tune:not(.current) span').first().evaluate(el=>getComputedStyle(el).color));
   await page.reload();
-  await page.locator('#rack .tune').filter({hasText:'Physics playground'}).locator('button').first().click();
-  if(await page.locator('#mechanic').isVisible())await page.keyboard.press('Escape');
-  assert.equal(await page.inputValue('#stage select:first-of-type >> nth=0'),'320');
+  await page.locator('[data-chip=local-gravity] button').first().click();
+  assert.equal(await select.inputValue(),savedValue);
+  await page.click('#resumeCourse');
+  assert.equal(await active.count(),0);
 
   await page.click('#settings');
   await page.click('#copyInspection');
@@ -156,7 +163,7 @@ try {
   await page.keyboard.press('Escape');
   await openBundle();
   await page.click('#clear');
-  await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+  await page.locator('[data-skill=body-sleep] ~ .details').evaluate(el=>el.click());
   await page.click('#mechanic summary');
   await page.click('#mechanic details button');
   assert.match(await page.evaluate(()=>window.copied),/Investigate why idle props/);
@@ -176,7 +183,7 @@ try {
     await openBundle();
     assert.equal(await page.getAttribute('#openAgent','target'),target);
     await page.keyboard.press('Escape');
-    await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+    await page.locator('[data-skill=body-sleep] ~ .details').evaluate(el=>el.click());
     assert.equal(await page.getAttribute('#mechanic .singleSend','target'),target);
     const single=decodeURIComponent((await page.getAttribute('#mechanic .singleSend','href')).slice(prefix.length));
     assert.match(single,/Investigate why idle props/);
@@ -192,7 +199,7 @@ try {
   await page.fill('#answer','Budget='+'界'.repeat(100)+'\nTarget='+'界'.repeat(80));
   await page.click('#applyProject');
   await page.keyboard.press('Escape');
-  await page.locator('[data-skill="body-sleep"]').evaluate(el=>el.click());
+  await page.locator('[data-skill=body-sleep] ~ .details').evaluate(el=>el.click());
   await page.click('#mechanic summary');
   assert.match(await page.textContent('#mechanic details'),/Too long for a draft link/);
   assert.equal(await page.getAttribute('#mechanic .singleSend','href'),'https://chatgpt.com/codex');
@@ -250,18 +257,23 @@ try {
     assert.equal(await page.locator('#stack button').count(),1);
   }
   await openBundle();await page.click('#clear');
-  // Go through each actual modal and exercise the browser renderer and controls.
+  // Exercise every details view, row, course activation, separate lab and removal.
   const audit=await page.evaluate(async()=>{
     const next=()=>new Promise(requestAnimationFrame),failures=[];
     for(const c of CARDS){
       const row=document.querySelector('[data-skill="'+c.id+'"]');
-      row.click();
+      const info=row.parentNode.classList.contains('courseRow')&&row.parentNode.querySelector('.details');
+      (info||row).click();
       const modal=document.querySelector('#mechanic');
-      if(!modal.open||!modal.textContent.includes(c.test)||!modal.textContent.includes(c.prompt))failures.push(c.id+' modal');
-      document.querySelector('#trySkill').click();
+      if(!modal.open||!modal.textContent.includes(c.test)||!modal.textContent.includes(c.prompt))failures.push(c.id+' details');
+      if(info){
+        if(modal.matches(':modal')||modal.querySelector('canvas'))failures.push(c.id+' isolated preview');
+        modal.querySelector('.actions button:last-child').click();
+        row.click();
+      }else modal.querySelector('#trySkill').click();
       await next();await next();
       const game=document.querySelector('#game'),embedded=game.classList.contains('embedded');
-      if(game.dataset.current!==c.id||row.getAttribute('aria-pressed')!=='true')failures.push(c.id+' activation');
+      if(game.dataset.current!==(info?'':c.id)||row.getAttribute('aria-pressed')==='false')failures.push(c.id+' activation');
       const canvas=game.querySelector(embedded?'#stage canvas':'#level');
       if(!canvas||!canvas.clientWidth||!canvas.width)failures.push(c.id+' canvas');
       if(embedded){
